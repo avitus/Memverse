@@ -9,6 +9,43 @@ RSpec.describe 'Heritage memory verse detail', type: :feature, js: true do
     ENV['MEMVERSE_HERITAGE'] = original
   end
 
+  it 'keeps the three cards and the Next verse target stationary across different verse lengths' do
+    user = FactoryBot.create(:user, confirmed_at: Time.current)
+    verses = ['A short verse.', ('A long verse with many words. ' * 40).strip, 'The last verse.']
+    records = verses.each_with_index.map do |text, index|
+      verse = FactoryBot.create(:verse, book: 'Psalms', chapter: 121, versenum: index + 1, text: text)
+      FactoryBot.create(:memverse, verse: verse, user: user)
+    end
+    login_as(user, scope: :user)
+    browser = page.driver.browser
+    [1200, 390, 320].each do |width|
+      browser.execute_cdp('Emulation.setDeviceMetricsOverride', width: width, height: 640, deviceScaleFactor: 1, mobile: false)
+      visit memory_verse_path(records.first)
+      page.execute_script("window.scrollTo(0, 110)")
+      bounds = <<~JS
+        Array.from(document.querySelectorAll('.verse-folio, .verse-panel, a[rel=next]'), el => {
+          const r = el.getBoundingClientRect();
+          return [r.x, r.y, r.width, r.height];
+        })
+      JS
+      before = page.evaluate_script(bounds)
+      find('a[rel=next]').click
+      expect(page).to have_current_path(memory_verse_path(records.second))
+      expect(page.evaluate_script(bounds)).to eq(before)
+      reading = find('.verse-reading')
+      expect(reading.evaluate_script('this.scrollHeight > this.clientHeight')).to be(true)
+      reading.execute_script('this.scrollTop = this.scrollHeight')
+      expect(reading.evaluate_script('this.scrollTop')).to be_positive
+      expect(page.evaluate_script(bounds)).to eq(before)
+      expect(find('.verse-scripture').text).to eq(verses.second)
+      expect(find('.verse-scripture').evaluate_script('getComputedStyle(this).fontSize')).to eq('25px')
+      expect(find('h1').evaluate_script('getComputedStyle(this).fontFamily')).to start_with('Georgia')
+      expect(find('h1').evaluate_script('getComputedStyle(this).fontSize')).to eq(width > 760 ? '48px' : '38px')
+    end
+  ensure
+    browser&.execute_cdp('Emulation.clearDeviceMetricsOverride')
+  end
+
   it 'shows the saved Scripture, navigates the collection, and lets its owner manage reviews and tags' do
     user = FactoryBot.create(:user, confirmed_at: Time.current)
     first, middle, last = (1..3).map do |number|

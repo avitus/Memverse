@@ -1,0 +1,123 @@
+/* Heritage typography, from the Memverse design system's Typography & rhythm specimen. */
+.mv-heritage {
+  --mv-sans: Arial, Helvetica, sans-serif;
+  --mv-serif: Georgia, 'Times New Roman', serif;
+  --mv-type-display: 400 48px/56px var(--mv-serif);
+  --mv-type-section: 400 28px/36px var(--mv-serif);
+  --mv-type-reading: 400 25px/44px var(--mv-serif);
+  --mv-type-body: 400 16px/1.75 var(--mv-sans);
+  --mv-type-control: 400 14px/20px var(--mv-sans);
+  --mv-type-meta: 400 12px/1.5 var(--mv-sans);
+  --mv-type-eyebrow: 400 11px/16px var(--mv-sans);
+  --mv-type-brand: 600 25px/1 var(--mv-sans);
+}
+@media (max-width: 760px) {
+  .mv-heritage { --mv-type-display: 400 38px/1.16 var(--mv-serif); }
+}
+
+.mv-heritage .white-box-with-margins > h1,
+.mv-heritage .heritage-page-heading h1,
+.mv-heritage .heritage-review-home h1,
+.mv-heritage .lp.heritage .hero-copy h1,
+.mv-heritage .mv-manage .top-heading h2,
+.mv-heritage .verse-detail .verse-reading h1,
+.mv-heritage #bloggity_container .heritage-page-heading h1,
+.mv-heritage #bloggity_container .one_blog h1,
+.mv-heritage #heritage-add-verse .av-heading h1,
+#inner1-body.mv-heritage.passages.review .heritage-passage-heading .passage-title {
+  font: var(--mv-type-display);
+}
+
+.mv-heritage .verse-detail .verse-panel h2,
+.mv-heritage .heritage-dashboard-review h2,
+.mv-heritage .white-box-with-margins > h2,
+.mv-heritage .heritage-page-heading h2,
+.mv-heritage #edit-profile-form .profile-section h2,
+.mv-heritage #bloggity_container .one_blog h2,
+.mv-heritage #bloggity_container #side_nav_container h2,
+.mv-heritage #heritage-add-verse .av-manual h2,
+.mv-heritage .lp.heritage .belief-strip h2,
+.mv-heritage .lp.heritage .section-intro h2,
+.mv-heritage .lp.heritage .landing-demo h2,
+.mv-heritage .lp.heritage .landing-community h2,
+.mv-heritage .lp.heritage .final-invitation h2 {
+  font: var(--mv-type-section);
+}
+
+.mv-heritage .verse-detail .verse-scripture,
+.mv-heritage .heritage-scripture,
+.mv-heritage .lp.heritage .verse-window-content > p,
+.mv-heritage .lp.heritage .demo-card > p {
+  font: var(--mv-type-reading);
+}
+
+.mv-heritage,
+.mv-heritage .heritage-page-heading p,
+.mv-heritage .verse-detail,
+.mv-heritage .heritage-dashboard-review p,
+.mv-heritage .lp.heritage,
+.mv-heritage .lp.heritage .hero-copy > p,
+.mv-heritage .lp.heritage .how-grid p,
+.mv-heritage .lp.heritage .section-intro p,
+.mv-heritage .lp.heritage .landing-community p,
+.mv-heritage .lp.heritage .belief-strip p,
+.mv-heritage .lp.heritage .landing-demo > div > p,
+.mv-heritage .lp.heritage .final-invitation p,
+.mv-heritage #bloggity_container .one_blog p,
+.mv-heritage #bloggity_container #side_nav_container > p {
+  font: var(--mv-type-body);
+}
+
+.mv-heritage .heritage-header nav a,
+.mv-heritage .heritage-header-actions > button,
+.mv-heritage .heritage-header-actions summary,
+.mv-heritage .verse-detail .verse-back,
+.mv-heritage .heritage-primary,
+.mv-heritage .heritage-secondary,
+.mv-heritage .heritage-profile-nav a,
+.mv-heritage #heritage-add-verse .av-heading a,
+.mv-heritage .lp.heritage .landing-header nav a,
+.mv-heritage .lp.heritage .account-actions a,
+.mv-heritage .lp.heritage .hero-actions a,
+.mv-heritage .lp.heritage .demo-controls button,
+.mv-heritage .lp.heritage .cta,
+.mv-heritage .lp.heritage .text-cta,
+.mv-heritage .lp.heritage .landing-concept button,
+.mv-heritage .heritage-header-actions details a,
+.mv-heritage .verse-detail .verse-action,
+.mv-heritage .verse-detail .verse-tag-editor summary {
+  font: var(--mv-type-control);
+}
+
+.mv-heritage .heritage-footer small,
+.mv-heritage .verse-detail .verse-neighbors small,
+.mv-heritage .heritage-passage-version,
+.mv-heritage .heritage-niv-credit,
+.mv-heritage #bloggity_container .info,
+.mv-heritage #heritage-add-verse .av-results-head h2,
+.mv-heritage .lp.heritage .hero-note,
+.mv-heritage .lp.heritage .landing-footer,
+.mv-heritage .lp.heritage .community-links small,
+.mv-heritage .lp.heritage .hero-kicker a,
+.mv-heritage .lp.heritage .return-card small,
+.mv-heritage .lp.heritage .sample-status,
+.mv-heritage .lp.heritage .illustration-label,
+.mv-heritage .heritage-article-taxonomy,
+.mv-heritage #edit-profile-form .setting-help {
+  font: var(--mv-type-meta);
+}
+
+.mv-heritage .heritage-eyebrow,
+.mv-heritage .verse-detail .verse-version,
+.mv-heritage .heritage-passage-kicker,
+.mv-heritage .lp.heritage .hero-kicker,
+.mv-heritage .lp.heritage .kicker {
+  font: var(--mv-type-eyebrow);
+  letter-spacing: .13em;
+}
+
+.mv-heritage .heritage-brand,
+.mv-heritage .heritage-review-brand,
+.mv-heritage .lp.heritage .landing-header .brand {
+  font: var(--mv-type-brand);
+}

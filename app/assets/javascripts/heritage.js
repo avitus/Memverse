@@ -128,3 +128,29 @@ $(function () {
     if (!window.confirm(this.dataset.removeTagConfirmation)) event.preventDefault();
   });
 });
+
+// Adjacent verses are separate Rails pages. Keep their shared navigation rail
+// at the same viewport position when someone browses partway down the page.
+document.addEventListener('DOMContentLoaded', function () {
+  var rail = document.querySelector('.verse-detail .verse-neighbors');
+  if (!rail) return;
+  var storageKey = 'heritage-adjacent-verse';
+  try {
+    var previous = JSON.parse(sessionStorage.getItem(storageKey));
+    sessionStorage.removeItem(storageKey);
+    if (previous && previous.to === location.href && previous.from === document.referrer &&
+        Number.isFinite(previous.top)) {
+      window.scrollBy({ top: rail.getBoundingClientRect().top - previous.top, behavior: 'instant' });
+    }
+  } catch (_) { /* Native navigation also works with storage disabled. */ }
+  rail.addEventListener('click', function (event) {
+    var link = event.target.closest('a[rel="next"], a[rel="prev"]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey || link.target) return;
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({
+        from: location.href, to: link.href, top: rail.getBoundingClientRect().top
+      }));
+    } catch (_) { /* Use the default scroll position. */ }
+  });
+});

@@ -63,37 +63,38 @@ passages use keyboard-accessible buttons in a scrollable dropdown, above the rea
 Successful rating saves unlock an explicit Next passage action. Awards retain original eligibility
 and bronze/silver/gold finishes, using SVG medallions adapted from the approved canvas.
 
-### Canvas coverage (November 7, 2026)
+### Canvas coverage (November 28, 2026)
 
-The Memverse canvas (project `462325534328770560`) has 21 components. Twenty represent
-application pages or route states; the design-system component supplies shared foundations.
+The Memverse canvas (project `462325534328770560`) has 21 implemented pages or route states, three
+alternate page designs, and one completed design-system reference. The separate inline-scale
+passage concept has no completed revision.
 Canvas-only sample accounts, preview selectors, and simulated saves are replaced with Rails data
 and existing server actions.
 
 | Canvas design | Rails destination | Component / pinned revision |
 | --- | --- | --- |
-| Navy & copper · Landing | Signed-out `/` | 462396588447387648 / 462396588447387649 |
-| Signed-in home · Review cards | Signed-in `/` | 476447666843291648 / 476458529327296512 |
-| Dashboard · Heritage | `/users/:id` | 469887795507384320 / 469892856572694528 |
-| Profile · Heritage settings | `/update_profile` | 469886147158487040 / 469892537562320896 |
-| Manage verses | `/manage_verses` | 469890787795161088 / 469896406883274752 |
-| Memory verse detail · Heritage | `/memory_verse/:id` | 477309810883305472 / 477309810883305473 |
-| Progress | `/progress` | 469897030748221440 / 469898364302028800 |
-| Add verses | `/add_verse` | 469904081952063488 / 477291665074302976 |
-| Passage review | `/review` | 462399451038912512 / 477307219692634112 |
+| Navy & copper · Landing | Signed-out `/` | 462396588447387648 / 477483651936964608 |
+| Signed-in home · Review cards | Signed-in `/` | 476447666843291648 / 477483305172873216 |
+| Dashboard · Heritage | `/users/:id` | 469887795507384320 / 477483713681297408 |
+| Profile · Heritage settings | `/update_profile` | 469886147158487040 / 477483656512937984 |
+| Manage verses | `/manage_verses` | 469890787795161088 / 477483121269420032 |
+| Memory verse detail · Heritage | `/memory_verse/:id` | 477309810883305472 / 477483647008653312 |
+| Progress | `/progress` | 469897030748221440 / 477483115900706816 |
+| Add verses | `/add_verse` | 469904081952063488 / 477483110947229696 |
+| Passage review | `/review` | 462399451038912512 / 477483054957481984 |
 | Sign in | `/users/sign_in` | 469907834654568448 / 469908814318178304 |
 | Create account | `/users/sign_up` | 469907844456681472 / 469908819468750848 |
 | Forgot password | `/users/password/new` | 469907849682780160 / 469911142555353088 |
 | Reset password | `/users/password/edit` with reset token | 469907915847913472 / 469911147458498560 |
 | Confirm email | `/users/confirmation/new` and confirmation feedback | 469907923246661632 / 469911152533594112 |
-| Account access | `/users/edit` | 469907928204333056 / 469907928204333057 |
-| Blog · Index | `/blog/` | 469881757005647872 / 469884771321909248 |
-| Blog · Article and comments | `/blog/:blog/:article` | 469881751557263360 / 469881751557263361 |
-| Blog · Browse and search | `/blog/blog_search` | 469881764224053248 / 469881764224053249 |
-| Blog · Category | Blog index with `category_id` | 469881937390104576 / 469881937390104577 |
-| Blog · Tag | Blog index with `tag_name` | 469881942926577664 / 469881942926577665 |
-| Blog · Older posts | Blog index with `page` | 469881948446273536 / 469881948446273537 |
-| Memverse · Design system | Shared tokens, controls, forms, and charts | 469884063197564928 / 469908824871018496 |
+| Account access | `/users/edit` | 469907928204333056 / 477483173543022592 |
+| Blog · Index | `/blog/` | 469881757005647872 / 477483788960669696 |
+| Blog · Article and comments | `/blog/:blog/:article` | 469881751557263360 / 477483856124063744 |
+| Blog · Browse and search | `/blog/blog_search` | 469881764224053248 / 477483719947603968 |
+| Blog · Category | Blog index with `category_id` | 469881937390104576 / 477483783847825408 |
+| Blog · Tag | Blog index with `tag_name` | 469881942926577664 / 477483793654099968 |
+| Blog · Older posts | Blog index with `page` | 469881948446273536 / 477483724527779840 |
+| Memverse · Design system | Shared tokens, controls, forms, and charts | 469884063197564928 / 477483184406269952 |
 
 The public landing page includes the Scripture illustration, navy belief strip, blue/sage/copper
 feature cards, local Psalm 23:1 practice, community links, and invitation. The signed-in Today page shows two review cards, with the copper action on the first
@@ -113,8 +114,10 @@ The dashboard includes its review entry and collection distribution.
 ### Memory verse detail
 
 The verse detail page centers the translation, reference, and Scripture above links to adjacent
-verses in the collection. The review schedule and tags share a row on desktop and stack on
-phones. Owners can pause or resume reviews and manage their personal tags. Pausing preserves
+verses in the collection. Each adjacent-verse link occupies half the navigation row.
+The reading card keeps a viewport-dependent height while its contents scroll. The review schedule
+and tags each occupy an 18rem card with internal scrolling. They share a row on desktop and
+stack on phones. Moving between adjacent verses retains the navigation row’s viewport position. Owners can pause or resume reviews and manage their personal tags. Pausing preserves
 the interval and review history and displays the next test as unscheduled. Memverse tags link
 to the tag collection and can be copied into personal tags.
 
@@ -175,7 +178,26 @@ Sprockets bundle with the source. The staging asset build serves it locally.
 
 ## Typography
 
-### Font Stack
+### Heritage
+
+The staging stylesheet `_heritage_typography.scss` defines the shared type roles. Sizes below
+are CSS pixels. Editorial page titles use 38px Georgia at widths of 760px and below.
+
+| Role | Family | Size / line height |
+| --- | --- | --- |
+| Page title | Georgia | 48 / 56 |
+| Section title | Georgia | 28 / 36 |
+| Scripture | Georgia | 25 / 44 |
+| Body | Arial | 16 / 28 |
+| Control | Arial | 14 / 20 |
+| Metadata | Arial | 12 / 18 |
+| Eyebrow | Arial | 11 / 16 |
+
+Authentication follows the design system’s compact form heading at 32px on desktop and 29px on
+phones. Passage review respects the reader’s text-size setting. Collection tables, chart labels,
+and numeric summaries use the sizes defined by their component patterns.
+
+### Legacy font stack
 ```scss
 font-family: 'Open Sans', Arial, Helvetica, sans-serif;
 ```

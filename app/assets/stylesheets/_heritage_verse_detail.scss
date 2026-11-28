@@ -17,12 +17,14 @@
   a:hover, .verse-action:hover, summary:hover { color: var(--mv-action); text-decoration: underline; text-underline-offset: 3px; }
 
   .verse-folio, .verse-panel { background: var(--mv-surface); border: 1px solid var(--mv-border); border-radius: 5px; }
-  .verse-folio { position: relative; overflow: hidden; border-top: 3px solid var(--mv-brand); }
+  .verse-folio { position: relative; overflow: hidden; box-sizing: border-box;
+    height: clamp(20rem, 48svh, 28rem); display: grid;
+    grid-template-rows: minmax(0, 1fr) 5.5rem; border-top: 3px solid var(--mv-brand); }
   .verse-folio::before {
     content: ''; position: absolute; right: clamp(22px, 4vw, 52px); top: 0; width: 17px; height: 35px;
     background: var(--mv-action); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
   }
-  .verse-reading { text-align: center; padding: 37px 28px 38px; overflow-wrap: anywhere; }
+  .verse-reading { grid-row: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable both-edges; text-align: center; padding: 37px 28px 38px; overflow-wrap: anywhere; }
   .verse-version {
     display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--mv-action);
     font: 600 10px/18px Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase;
@@ -32,7 +34,7 @@
   .verse-rule::before, .verse-rule::after { content: ''; width: 37px; height: 1px; background: currentColor; opacity: .5; }
   .verse-rule i { width: 5px; height: 5px; background: currentColor; transform: rotate(45deg); }
   .verse-scripture {
-    max-width: 32ch; margin: 20px auto 0; font: 400 clamp(24px, 2.65vw, 38px)/1.4 Georgia, serif;
+    width: 100%; max-width: 46ch; margin: 20px auto 0; font: 400 clamp(24px, 2.65vw, 38px)/1.4 Georgia, serif;
     text-wrap: balance; letter-spacing: -.017em; color: var(--mv-ink);
   }
   .verse-divine-name { white-space: nowrap; }
@@ -40,8 +42,8 @@
   .verse-neighbors {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 25px;
     background: var(--mv-bg); border-top: 1px solid var(--mv-border);
-    a { display: flex; align-items: center; gap: 15px; min-height: 69px; width: fit-content; text-decoration: none; }
-    a[rel=next] { grid-column: 2; justify-self: end; text-align: right; }
+    a { display: flex; align-items: center; gap: 15px; min-width: 0; width: 100%; overflow-wrap: anywhere; text-decoration: none; }
+    a[rel=next] { grid-column: 2; justify-content: flex-end; text-align: right; }
     small, strong { display: block; }
     small { color: var(--mv-muted); font: 11px/1.5 Arial, sans-serif; }
     strong { color: var(--mv-ink); font: 400 18px/1.25 Georgia, serif; }
@@ -49,7 +51,7 @@
   }
 
   .verse-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 23px; }
-  .verse-panel { padding: 19px 25px 22px; min-width: 0; }
+  .verse-panel { box-sizing: border-box; height: 18rem; overflow: auto; scrollbar-gutter: stable; padding: 19px 25px 22px; min-width: 0; }
   h2 {
     display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--mv-border);
     font: 400 26px/1.2 Georgia, serif; letter-spacing: -.035em;
