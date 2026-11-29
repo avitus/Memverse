@@ -28,6 +28,14 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Prepare offline speech assets
+        run: python vosk-model/install_runtime_assets.py
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 

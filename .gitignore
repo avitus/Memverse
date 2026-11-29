@@ -158,3 +158,13 @@ $RECYCLE.BIN/
 .DS_Store
 /packages
 /Memverse.WindowsPhone/BundleArtifacts
+
+# Runtime speech assets and notices are installed by vosk-model/install_runtime_assets.py
+/Memverse.Pwa/wwwroot/speech/*
+!/Memverse.Pwa/wwwroot/speech/common-words.txt
+
+# Track only the Vosk builder, installer, and pronunciation dictionary
+/vosk-model/*
+!/vosk-model/rebuild.py
+!/vosk-model/extra.dic
+!/vosk-model/install_runtime_assets.py
