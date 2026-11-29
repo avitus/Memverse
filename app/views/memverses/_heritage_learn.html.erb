@@ -1,0 +1,6 @@
+<% page_title t('learn_page.title', default: 'Learn a verse') %>
+<% content_for :head do %>
+  <%= javascript_include_tag 'heritage_learn', defer: true %>
+<% end %>
+<%= tag.div id: 'heritage-learn', data: { config: learn_page_config.to_json } %>
+<noscript><p><%= t('learn_page.javascript_required', default: 'Please enable JavaScript to learn a verse.') %></p></noscript>

@@ -16,7 +16,8 @@
     "build:manage-verses": "esbuild app/javascript/manage_verses/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_manage_verses.js",
     "build:progress": "esbuild app/javascript/progress/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_progress_react.js",
     "build:home-dashboard": "esbuild app/javascript/home_dashboard/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_home_dashboard.js",
-    "build:daily-review": "esbuild app/javascript/daily_review/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_daily_review.js"
+    "build:daily-review": "esbuild app/javascript/daily_review/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_daily_review.js",
+    "build:learn": "esbuild app/javascript/learn/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_learn.js"
   },
   "devDependencies": {
     "@vitest/ui": "^3.2.6",

@@ -343,7 +343,8 @@
 }
 
 // Keep the native editing control and its focus decoration out of text layout.
-#inner1-body.mv-heritage.passages.review .recall-word {
+#inner1-body.mv-heritage.passages.review .recall-word,
+#heritage-learn .recall-word {
   position: relative;
   display: inline-block;
   max-width: 100%;
@@ -407,5 +408,34 @@
     .daily-review-heading h1 { font-size:28px; }
     .daily-review-ratings>div { gap:8px; }
     .daily-review-ratings>div button { padding:10px 14px; }
+  }
+}
+
+.mv-heritage {
+  .learn-page { max-width:1100px; margin:auto; }
+  .learn-layout { display:grid; grid-template-columns:minmax(240px,1fr) minmax(0,2fr); gap:40px; margin-top:28px; }
+  .learn-layout h2 { font-size:24px; }
+  .learn-layout small { font:12px Arial,sans-serif; color:var(--mv-muted); }
+  .learn-search label { display:block; margin-bottom:8px; }
+  #learn-query { width:100%; }
+  .learn-results { padding:0; list-style:none; }
+  .learn-results li { padding:16px 0; border-bottom:1px solid var(--mv-border); }
+  .learn-results h3 { font-size:20px; margin:0; }
+  .learn-results p { color:var(--mv-muted); overflow-wrap:anywhere; }
+  .learn-results button:disabled { cursor:default; }
+  .learn-pagination,.learn-level-controls { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:20px 0; }
+  .learn-practice { min-width:0; padding:24px; border:1px solid var(--mv-border); border-radius:6px; background:var(--mv-surface); }
+  .learn-mnemonic { color:var(--mv-muted); overflow-wrap:anywhere; }
+  #learn-word-help { font-size:12px; color:var(--mv-muted); }
+  .learn-exercise { font:24px/1.9 Georgia,serif; overflow-wrap:anywhere; white-space:pre-wrap; }
+  #heritage-learn .recall-word input.blank-word { min-height:0; border-radius:0; max-width:none; }
+  .learn-queue { margin-top:28px; border-top:1px solid var(--mv-border); }
+  .learn-queue ol { padding:0; list-style:none; }
+  .learn-queue li { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0; }
+  .learn-queue li span { overflow-wrap:anywhere; }
+  @media(max-width:700px) {
+    .learn-layout { grid-template-columns:minmax(0,1fr); gap:24px; }
+    .learn-practice { padding:16px; }
+    .learn-exercise { font-size:22px; }
   }
 }

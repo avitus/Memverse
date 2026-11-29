@@ -202,6 +202,27 @@ The legacy page and its tour remain available outside Heritage.
 Run `npm run build:daily-review` and commit
 `vendor/assets/javascripts/heritage_daily_review.js` with source changes.
 
+### Learn a Verse
+
+The Heritage `/learn` page mounts `app/javascript/learn/`. Reference, passage, and
+tag searches use the existing authenticated memory-verse endpoints and reference
+parsers. Search is debounced, supports composition input, cancels stale requests,
+and shows seven results per page. The practice list is held in the current page;
+selecting a verse starts at level 0, and queued verses can be removed or advanced
+without altering review schedules or saving ratings.
+
+Levels 1–10 reuse `verseBlankTokens`, hiding the longest words at ten-percent
+increments, including every occurrence of a selected word. Correct words use the
+existing `scrub_text` comparison, and completing a level advances automatically.
+At level 10 the exercise repeats; moving to another queued verse remains manual.
+Down Arrow briefly reveals the focused word without marking it correct. The shared
+React `PassageWord` component preserves each word's width and baseline. Verse text,
+prompts, and search results are rendered as text. The legacy learning page remains
+available outside Heritage.
+
+Run `npm run build:learn` and commit `vendor/assets/javascripts/heritage_learn.js`
+with source changes.
+
 ## Color Palette
 
 ### Primary Colors
