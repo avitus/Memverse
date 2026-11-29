@@ -1,0 +1,10 @@
+<% page_title t('page_titles.memory_verse_review') %>
+<% content_for :head do %>
+  <%= javascript_include_tag 'heritage_daily_review', defer: true %>
+<% end %>
+<%= tag.div id: 'heritage-daily-review', data: { config: daily_review_config.to_json } %>
+<details id="daily-review-help" class="daily-review-help" <%= 'open' if current_user.progression <= 4 %>>
+  <summary><%= t('daily_review.help', default: 'Review help and keyboard shortcuts') %></summary>
+  <%= render 'rating_explanation' %>
+</details>
+<noscript><p><%= t('daily_review.javascript_required', default: 'Please enable JavaScript to review your verses.') %></p></noscript>

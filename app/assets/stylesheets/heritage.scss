@@ -372,3 +372,40 @@
   cursor: pointer;
   &:disabled { opacity: .6; cursor: wait; }
 }
+
+.mv-heritage {
+  .daily-review { max-width:1000px; margin:auto; }
+  .daily-review-heading { display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap; }
+  .daily-review-heading h1 { margin:8px 0; }
+  .daily-review-heading h1 small { font:14px Arial,sans-serif; color:var(--mv-muted); }
+  .daily-review-heading a { font-size:12px; }
+  .daily-review-status { min-height:24px; margin:12px 0; }
+  .daily-review-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:40px; }
+  .daily-review-tools { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+  #daily-review-prompts { overflow-wrap:anywhere; color:var(--mv-muted); }
+  .daily-review label { display:block; margin:12px 0; }
+  #daily-review-guess { width:100%; min-height:180px; font:20px/1.7 Georgia,serif; resize:vertical; }
+  .daily-review-ratings { border:0; padding:0; margin:20px 0; min-width:0; }
+  .daily-review-ratings legend { margin-bottom:12px; }
+  .daily-review-ratings>div { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+  .daily-review-ratings>div button { min-width:44px; }
+  .daily-review-ratings>button { max-width:100%; overflow-wrap:anywhere; }
+  .daily-review-feedback { padding:20px; border:1px solid var(--mv-border); border-radius:6px; background:var(--mv-surface); overflow-wrap:anywhere; }
+  .daily-review-feedback h2 { margin:0 0 20px; font-size:22px; }
+  .daily-review-feedback p { font:22px/1.8 Georgia,serif; white-space:pre-wrap; }
+  .daily-review-feedback .daily-review-prior { color:var(--mv-muted); }
+  .daily-review-feedback .daily-review-correct { min-height:28px; color:var(--mv-success); font:600 14px/1.8 Arial,sans-serif; }
+  .daily-review-queue { border-top:1px solid var(--mv-border); margin-top:24px; padding-top:20px; }
+  .daily-review-queue h2 { font-size:22px; }
+  .daily-review-queue ul { display:flex; flex-wrap:wrap; gap:12px 24px; padding:0; list-style:none; }
+  .daily-review-error { padding:16px; border:1px solid var(--mv-action); margin:16px 0; }
+  .daily-review-help { max-width:1000px; margin:32px auto; }
+  .daily-review-help summary { cursor:pointer; min-height:44px; }
+  .daily-review-help #shortcuts { float:none; width:auto; }
+  @media(max-width:700px) {
+    .daily-review-columns { grid-template-columns:minmax(0,1fr); gap:16px; }
+    .daily-review-heading h1 { font-size:28px; }
+    .daily-review-ratings>div { gap:8px; }
+    .daily-review-ratings>div button { padding:10px 14px; }
+  }
+}

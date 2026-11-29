@@ -8,3 +8,4 @@
 //= link heritage_manage_verses.js
 //= link heritage_progress_react.js
 //= link heritage_home_dashboard.js
+//= link heritage_daily_review.js

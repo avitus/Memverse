@@ -30,6 +30,30 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
+  daily_review:
+    title: "Daily verse review"
+    help: "Review help and keyboard shortcuts"
+    javascript_required: "Please enable JavaScript to review your verses."
+    typeVerse: "Type the verse from memory"
+    rate: "Rate your performance"
+    showPrompts: "Show prompts"
+    hidePrompts: "Hide prompts"
+    waiting: "Waiting for you to begin typing..."
+    feedbackDisabled: "Feedback disabled"
+    correct: "Correct"
+    skip: "Skip to"
+    cannotSkip: "You cannot skip this verse. It is due for review today."
+    loading: "Loading the next verse…"
+    saving: "Saving your rating…"
+    finishing: "Saving your progress…"
+    nextError: "The next verse could not be loaded. Your rating has not been submitted. Please try again."
+    saveError: "We could not confirm that your review was saved. Reload to check your current review queue before continuing."
+    reload: "Reload review"
+    queueError: "Upcoming verses could not be refreshed. Your saved rating is unaffected."
+    retry: "Retry upcoming verses"
+    reviewed: "Reviewed this session"
+    more: "More verses"
+    none: "None"
   home_dashboard:
     title: "Today · Memverse"
     heading: "Today’s review"

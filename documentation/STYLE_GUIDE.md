@@ -177,6 +177,31 @@ signed-out landing page, and legacy dashboard outside Heritage.
 Run `npm run build:home-dashboard` and commit
 `vendor/assets/javascripts/heritage_home_dashboard.js` with source changes.
 
+### Daily Verse Review
+
+The Heritage single-verse review page (`/test_verse_quick`) mounts
+`app/javascript/daily_review/`. Rails still selects verses, calculates schedules,
+and saves ratings and progress through the existing endpoints. React owns typed
+answers, reveal and mnemonic controls, ratings, prior-verse context, and the upcoming
+queue. It reuses `verseFeedback` in plain-text mode so punctuation, multilingual,
+first-letter, and disabled-feedback behavior stays consistent with the legacy reader.
+Verse text is rendered as text, including feedback; it is never inserted as HTML.
+
+The next verse is selected before saving the current rating, and the screen advances
+only after the save succeeds. Rating and skip actions are locked while a request is
+pending. A failed next-verse lookup can be retried without submitting a rating; an
+uncertain save requires reloading the review queue instead of resubmitting it.
+Upcoming-list retries do not repeat ratings. Completion waits for the progress report
+before navigating to Progress. The session count reflects ratings made on this page.
+
+Shift + Plus + 1–5 rates a verse; V reveals it; P or H toggles prompts; > skips an
+optional verse. Due verses cannot be skipped. All controls also work with ordinary
+Tab and Enter navigation. The help panel is expanded for first-time reviewers.
+The legacy page and its tour remain available outside Heritage.
+
+Run `npm run build:daily-review` and commit
+`vendor/assets/javascripts/heritage_daily_review.js` with source changes.
+
 ## Color Palette
 
 ### Primary Colors

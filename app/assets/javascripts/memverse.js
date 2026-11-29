@@ -241,7 +241,7 @@ function splitByWords(text){
 	return text.match(/[-—\s]*(?:[^\u4E00-\u9FFF\u1100-\u11ff\uAC00-\uD7A3\s]+|[\u4E00-\u9FFF\u1100-\u11ff\uAC00-\uD7A3][^\u4E00-\u9FFF\u1100-\u11ff\uAC00-\uD7A3\s]*)\s*(?:[-—\s]+$)?/g) || [];
 }
 
-function verseFeedback(correctvs, verseguess, echo, firstletter) {
+function verseFeedback(correctvs, verseguess, echo, firstletter, plainText) {
 
 	firstletter = (typeof firstletter == "undefined") ? false : firstletter;
 
@@ -293,7 +293,7 @@ function verseFeedback(correctvs, verseguess, echo, firstletter) {
 		if (!echo) {
 			feedback = '< Feedback disabled >';
 		}
-		feedback += '<div id="matchbox"><span>Correct</span></div>';
+		if (!plainText) feedback += '<div id="matchbox"><span>Correct</span></div>';
 	} else { // at this point it must be incorrect; we still need to set correct to false in case user guess has been correct thus far bust still incomplete
 		correct = false;
 		if (!echo) {	// incorrect and feedback disabled
