@@ -1,0 +1,5 @@
+<% content_for :head do %>
+  <%= javascript_include_tag 'heritage_manage_verses', defer: true %>
+<% end %>
+<%= tag.div id: 'heritage-manage-verses', data: { config: verse_collection_config(@my_verses).to_json } %>
+<noscript><p><%= t('verse_collection.javascript_required', default: I18n.t('verse_collection.javascript_required', locale: :en)) %></p></noscript>

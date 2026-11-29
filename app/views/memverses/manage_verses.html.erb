@@ -1,5 +1,9 @@
 <% page_title I18n.t :my_memory_verses, :scope => 'page_titles' %>
 
+<% if heritage_enabled? %>
+  <%= render 'react_collection' %>
+<% else %>
+
 <div class="white-box-bg">
 <div class="mv-manage">
 
@@ -126,3 +130,5 @@ $(document).ready(function(){
 
 });
 </script>
+
+<% end %>

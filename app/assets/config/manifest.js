@@ -4,3 +4,5 @@
 //= link bloggity/scripturestickiesad.jpg
 //= link heritage_add_verse.js
 //= link heritage_passage_words.js
+
+//= link heritage_manage_verses.js

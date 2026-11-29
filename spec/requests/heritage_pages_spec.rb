@@ -44,7 +44,7 @@ RSpec.describe 'Heritage staging pages', type: :request do
       expect(response).to have_http_status(:ok), "#{path}: #{response.status}"
       expect(response.body).to include('mv-heritage', 'heritage_application', 'heritage-footer')
       expect(response.body).not_to include('designs.magicpath.ai', 'Experimental - Use with Caution!')
-      expect(response.body).to include('data-heritage-collection') if path == manage_verses_path
+      expect(response.body).to include('heritage-manage-verses') if path == manage_verses_path
       if path == passage_review_path
         document = Nokogiri::HTML(response.body)
         expect(document.css('.upcoming-passages').length).to eq(1)

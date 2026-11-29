@@ -133,6 +133,21 @@ Scripture runs at full width underneath. The saved state occupies the same actio
 After editing the JSX, run `npm ci` and `npm run build:add-verse`, and commit the resulting
 Sprockets bundle with the source. The staging asset build serves it locally.
 
+### My verses
+
+The Heritage My Verses page mounts React from `app/javascript/manage_verses/` using
+escaped, server-rendered collection data. React owns filtering, sorting, pagination,
+selection, and status/error-flag feedback. Selected IDs remain selected across pages
+and filters and are submitted once each through the existing Rails forms, including
+print and prompt actions. Delete confirms the entire selection, including hidden rows.
+A failed toggle requires a reload before another attempt because the server may have
+saved the change even if the response was lost. The legacy ERB page remains available
+when `MEMVERSE_HERITAGE=0`.
+
+Rebuild and commit `vendor/assets/javascripts/heritage_manage_verses.js` with
+`npm run build:manage-verses` after editing the React source. UI labels come from Rails
+translations with English fallback for collection labels not yet translated.
+
 ## Color Palette
 
 ### Primary Colors
