@@ -148,6 +148,21 @@ Rebuild and commit `vendor/assets/javascripts/heritage_manage_verses.js` with
 `npm run build:manage-verses` after editing the React source. UI labels come from Rails
 translations with English fallback for collection labels not yet translated.
 
+### Progress
+
+The Heritage Progress page mounts `app/javascript/progress/` with server-calculated
+statistics and translated labels. React loads the existing chart endpoints with native
+fetch, aborts requests on unmount, and offers independent retry controls. The memory
+chart and its accessible table share the selected date range, including the first day
+of the preceding year; consistency always shows the full history of annual session counts.
+The existing Highcharts renderer is isolated in a React lifecycle wrapper and is destroyed
+and recreated when the range or Heritage theme changes. If chart rendering is unavailable,
+the data table remains readable. Empty collections and accounts awaiting a first review
+do not request chart history. The legacy Progress page remains available outside Heritage.
+
+Run `npm run build:progress` and commit `vendor/assets/javascripts/heritage_progress_react.js`
+with source changes. React replaces the previous `heritage_progress.js` behavior.
+
 ## Color Palette
 
 ### Primary Colors

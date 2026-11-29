@@ -13,7 +13,8 @@
     "test:coverage": "vitest run --coverage",
     "build:add-verse": "esbuild app/javascript/add_verse/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_add_verse.js",
     "build:passage-words": "esbuild app/javascript/passage_review/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_passage_words.js",
-    "build:manage-verses": "esbuild app/javascript/manage_verses/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_manage_verses.js"
+    "build:manage-verses": "esbuild app/javascript/manage_verses/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_manage_verses.js",
+    "build:progress": "esbuild app/javascript/progress/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_progress_react.js"
   },
   "devDependencies": {
     "@vitest/ui": "^3.2.6",

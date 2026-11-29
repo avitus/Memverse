@@ -6,3 +6,4 @@
 //= link heritage_passage_words.js
 
 //= link heritage_manage_verses.js
+//= link heritage_progress_react.js
