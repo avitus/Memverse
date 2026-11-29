@@ -163,6 +163,20 @@ do not request chart history. The legacy Progress page remains available outside
 Run `npm run build:progress` and commit `vendor/assets/javascripts/heritage_progress_react.js`
 with source changes. React replaces the previous `heritage_progress.js` behavior.
 
+### Home Dashboard
+
+The Heritage Today dashboard mounts `app/javascript/home_dashboard/`. Rails continues
+to calculate due verse/reference counts, the review streak, and collection totals;
+the view passes an escaped snapshot with localized labels and formatted numbers.
+React preserves the existing review cards and summary layout. Verse review is primary
+when verses are due; otherwise reference review becomes primary if references are due.
+Completed cards are noninteractive sections. Empty collections have no progress meter.
+The dashboard makes no additional requests and retains the existing onboarding redirect,
+signed-out landing page, and legacy dashboard outside Heritage.
+
+Run `npm run build:home-dashboard` and commit
+`vendor/assets/javascripts/heritage_home_dashboard.js` with source changes.
+
 ## Color Palette
 
 ### Primary Colors

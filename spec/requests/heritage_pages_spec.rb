@@ -151,33 +151,35 @@ RSpec.describe 'Heritage staging pages', type: :request do
     get '/'
     expect(response).to have_http_status(:ok)
     document = Nokogiri::HTML(response.body)
-    home = document.at_css('.heritage-review-home')
-    expect(home.at_css('h1').text).to eq('Today’s review')
-    expect(home.css('a.review-card').map { |a| [a['aria-label'], a['href']] }).to eq([
+    home = JSON.parse(document.at_css('#heritage-home-dashboard')['data-config'])
+    expect(home['heading']).to eq('Today’s review')
+    expect(home['cards'].map { |card| [card['accessibleLabel'], card['path']] }).to eq([
       ['Review 1 verse due today', passage_review_path],
       ['Review 1 reference due today', test_ref_path]
     ])
-    expect(home.at_css('.first-due')['href']).to eq(passage_review_path)
-    expect(home.css('dd').map { |dd| dd.text.squish }).to eq(['1 day', '1 of 1'])
-    expect(%w[value max].map { |key| home.at_css('progress')[key] }).to eq(%w[1 1])
+    expect(home['cards'].map { |card| card['primary'] }).to eq([true, false])
+    expect(home['streak']).to include('value' => '1', 'unit' => 'day')
+    expect(home['collection']).to include('memorized' => 1, 'total' => 1, 'value' => '1', 'remainingText' => 'of 1')
+    expect(response.body).to include('heritage_home_dashboard')
     navigation = document.at_css('nav[aria-label="Main navigation"]')
     expect(navigation.css('a').find { |link| link.text == 'Review' }['href']).to eq(passage_review_path)
     expect(navigation.css('a').find { |link| link.text == 'Today' }['href']).to eq(root_path)
 
     verse.update_columns(next_test: Date.tomorrow)
     get '/'
-    home = Nokogiri::HTML(response.body).at_css('.heritage-review-home')
-    expect(home.at_css('section.review-card').text.squish).to include('0 verses due', 'Review complete')
-    expect(home.at_css('.first-due')['href']).to eq(test_ref_path)
+    home = JSON.parse(Nokogiri::HTML(response.body).at_css('#heritage-home-dashboard')['data-config'])
+    expect(home['cards'].map { |card| card['count'] }).to eq([0, 1])
+    expect(home['cards'].map { |card| card['primary'] }).to eq([false, true])
   end
 
   it 'shows two completed cards and zero progress for an empty collection' do
     sign_in FactoryBot.create(:user, confirmed_at: Time.current, translation: 'KJV')
     get '/'
-    home = Nokogiri::HTML(response.body).at_css('.heritage-review-home')
-    expect(home.css('a, progress')).to be_empty
-    expect(home.css('.review-complete').length).to eq(2)
-    expect(home.css('dd').map { |dd| dd.text.squish }).to eq(['0 days', '0 of 0'])
+    home = JSON.parse(Nokogiri::HTML(response.body).at_css('#heritage-home-dashboard')['data-config'])
+    expect(home['cards'].map { |card| card['count'] }).to eq([0, 0])
+    expect(home['cards'].map { |card| card['primary'] }).to eq([false, false])
+    expect(home['streak']).to include('value' => '0', 'unit' => 'days')
+    expect(home['collection']).to include('memorized' => 0, 'total' => 0)
   end
 
   it 'renders the canvas blog browse, category, tag, and archive states' do

@@ -30,6 +30,37 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
+  home_dashboard:
+    title: "Today · Memverse"
+    heading: "Today’s review"
+    complete: "Review complete"
+    streak: "Current streak"
+    memorized: "Verses memorized"
+    collection_total: "of %{total}"
+    days:
+      one: "day"
+      other: "days"
+    verse:
+      due:
+        one: "verse due"
+        other: "verses due"
+      action:
+        one: "Review verse"
+        other: "Review verses"
+      accessible:
+        one: "Review %{displayed_count} verse due today"
+        other: "Review %{displayed_count} verses due today"
+    reference:
+      due:
+        one: "reference due"
+        other: "references due"
+      action:
+        one: "Review reference"
+        other: "Review references"
+      accessible:
+        one: "Review %{displayed_count} reference due today"
+        other: "Review %{displayed_count} references due today"
+    javascript_required: "Please enable JavaScript to view your dashboard."
   progress_page:
     title: "Your progress"
     eyebrow: "A practice that grows"
