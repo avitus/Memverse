@@ -3,6 +3,15 @@
 # - 1 scheduler process (loads cron jobs)
 # - Multiple worker processes (job execution only)
 
+def sidekiq_start_held?
+  test(:test, '-f', shared_path.join('sidekiq-fenced'))
+end
+
+def stop_sidekiq_units
+  execute :sudo, "systemctl stop sidekiq-scheduler"
+  execute :sudo, "systemctl stop 'sidekiq-workers@*'"
+end
+
 namespace :sidekiq do
   namespace :multi do
     desc "Setup Sidekiq with scheduler and workers architecture"
@@ -26,12 +35,17 @@ namespace :sidekiq do
     desc "Start Sidekiq scheduler and workers"
     task :start do
       on roles(:app) do
+        if sidekiq_start_held?
+          warn "Sidekiq held stopped by #{shared_path}/sidekiq-fenced"
+          next
+        end
+
         within current_path do
           info "Starting Sidekiq scheduler..."
           execute :sudo, "systemctl start sidekiq-scheduler"
           
-          # Start worker processes (configurable via ENV or default to 3)
-          worker_count = ENV.fetch('SIDEKIQ_WORKERS', '3').to_i
+          # Start worker processes (stage :sidekiq_workers, SIDEKIQ_WORKERS env, or default 2)
+          worker_count = fetch(:sidekiq_workers, ENV.fetch('SIDEKIQ_WORKERS', '2')).to_i
           info "Starting #{worker_count} Sidekiq workers..."
           
           worker_count.times do |i|
@@ -47,8 +61,7 @@ namespace :sidekiq do
     task :stop do
       on roles(:app) do
         info "Stopping Sidekiq services..."
-        execute :sudo, "systemctl stop sidekiq-scheduler"
-        execute :sudo, "systemctl stop 'sidekiq-workers@*'"
+        stop_sidekiq_units
         info "Sidekiq services stopped"
       end
     end
@@ -56,6 +69,11 @@ namespace :sidekiq do
     desc "Restart Sidekiq scheduler and workers (with quiet period)"
     task :restart do
       on roles(:app) do
+        if sidekiq_start_held?
+          warn "Sidekiq held stopped by #{shared_path}/sidekiq-fenced"
+          next
+        end
+
         info "Restarting Sidekiq services with quiet period..."
         
         # Send TSTP (quiet) signal first to stop accepting new jobs
@@ -68,7 +86,7 @@ namespace :sidekiq do
         # Now restart the services
         execute :sudo, "systemctl restart sidekiq-scheduler"
         
-        worker_count = ENV.fetch('SIDEKIQ_WORKERS', '3').to_i
+        worker_count = fetch(:sidekiq_workers, ENV.fetch('SIDEKIQ_WORKERS', '2')).to_i
         worker_count.times do |i|
           execute :sudo, "systemctl restart sidekiq-workers@#{i + 1}"
         end
@@ -92,7 +110,7 @@ namespace :sidekiq do
         info "Enabling Sidekiq services..."
         execute :sudo, "systemctl enable sidekiq-scheduler"
         
-        worker_count = ENV.fetch('SIDEKIQ_WORKERS', '3').to_i
+        worker_count = fetch(:sidekiq_workers, ENV.fetch('SIDEKIQ_WORKERS', '2')).to_i
         worker_count.times do |i|
           execute :sudo, "systemctl enable sidekiq-workers@#{i + 1}"
         end
@@ -114,9 +132,14 @@ namespace :sidekiq do
     desc "Rolling restart of Sidekiq workers (zero downtime)"
     task :rolling_restart do
       on roles(:app) do
+        if sidekiq_start_held?
+          warn "Sidekiq held stopped by #{shared_path}/sidekiq-fenced"
+          next
+        end
+
         info "Performing rolling restart of Sidekiq workers..."
         
-        worker_count = ENV.fetch('SIDEKIQ_WORKERS', '3').to_i
+        worker_count = fetch(:sidekiq_workers, ENV.fetch('SIDEKIQ_WORKERS', '2')).to_i
         
         # Restart workers one by one
         worker_count.times do |i|
@@ -182,22 +205,27 @@ namespace :deploy do
     invoke 'sidekiq:multi:stop' unless fetch(:staging_preview, false)
   end
 
-  # A fenced host must stay off the queues throughout a cutover.
   before :starting, :fence_sidekiq do
-    invoke 'deploy:stop_sidekiq' if ENV['SKIP_SIDEKIQ_START'] == '1'
+    next if fetch(:staging_preview, false)
+
+    on roles(:app) do
+      if ENV['SKIP_SIDEKIQ_START'] == '1'
+        execute :mkdir, '-p', shared_path
+        execute :touch, shared_path.join('sidekiq-fenced')
+      end
+      stop_sidekiq_units if sidekiq_start_held?
+    end
   end
 
-  # Keep jobs running through bundle install, asset compilation and credential checks.
   before :migrate, :stop_sidekiq_for_migration do
     invoke 'deploy:stop_sidekiq' if deploying?
   end
 
-  # Rollback skips migrations. Stop before switching current on either path.
+  # Stop before rollback can change the shared asset manifest.
+  before :reverting, :stop_sidekiq
   before :publishing, :stop_sidekiq
 
   after :published, :start_sidekiq do
-    next if fetch(:staging_preview, false) || ENV['SKIP_SIDEKIQ_START'] == '1'
-
-    invoke 'sidekiq:multi:start'
+    invoke 'sidekiq:multi:start' unless fetch(:staging_preview, false)
   end
 end

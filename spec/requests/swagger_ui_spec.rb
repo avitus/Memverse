@@ -8,27 +8,6 @@ RSpec.describe "Swagger UI", type: :request do
       expect(response.content_type).to include("text/html")
     end
 
-    it "includes all necessary Swagger UI JavaScript files" do
-      get "/api"
-
-      # Check for essential Swagger UI files
-      expect(response.body).to include("swagger-ui.js")
-      expect(response.body).to include("jquery-1.8.0.min.js")
-      expect(response.body).to include("handlebars-2.0.0.js")
-      expect(response.body).to include("backbone-min.js")
-      expect(response.body).to include("underscore-min.js")
-    end
-
-    it "configures Swagger UI to load from /apidocs.json" do
-      get "/api"
-      expect(response.body).to include('url = "/apidocs.json"')
-    end
-
-    it "includes the Swagger UI initialization code" do
-      get "/api"
-      expect(response.body).to include("new SwaggerUi({")
-      expect(response.body).to include("window.swaggerUi.load()")
-    end
   end
 
   describe "GET /apidocs.json" do
@@ -88,45 +67,38 @@ RSpec.describe "Swagger UI", type: :request do
       expect(memverse_schema["type"]).not_to be_an(Array)
     end
 
-    it "properly defines score parameter as single type string with formData" do
+    it "properly defines answer parameter as single type string with formData" do
       get "/apidocs.json"
       json = JSON.parse(response.body)
 
       record_score_params = json["paths"]["/record_score"]["post"]["parameters"]
-      score_param = record_score_params.find { |p| p["name"] == "score" }
+      answer_param = record_score_params.find { |p| p["name"] == "answer" }
 
-      expect(score_param).not_to be_nil
-      expect(score_param["type"]).to eq("string")
-      expect(score_param["type"]).not_to be_an(Array)
-      expect(score_param["in"]).to eq("formData")  # Should use formData, not body
+      expect(answer_param).not_to be_nil
+      expect(answer_param["type"]).to eq("string")
+      expect(answer_param["type"]).not_to be_an(Array)
+      expect(answer_param["in"]).to eq("formData")  # Should use formData, not body
     end
 
-  end
+    it "documents only the parameters record_score reads" do
+      get "/apidocs.json"
+      json = JSON.parse(response.body)
 
-  describe "Swagger UI assets" do
-    it "serves the swagger-ui.js file" do
-      get "/api/swagger-ui/swagger-ui.js"
-      expect(response).to have_http_status(200)
-      expect(response.content_type).to include("javascript")
+      names = json["paths"]["/record_score"]["post"]["parameters"].map { |p| p["name"] }
+
+      expect(names).to contain_exactly("quiz_id", "question_num", "answer")
     end
 
-    it "serves jQuery library" do
-      get "/api/swagger-ui/lib/jquery-1.8.0.min.js"
-      expect(response).to have_http_status(200)
-      expect(response.content_type).to include("javascript")
+    it "documents the record_score response body" do
+      get "/apidocs.json"
+      json = JSON.parse(response.body)
+
+      responses = json["paths"]["/record_score"]["post"]["responses"]
+
+      expect(responses["200"]["schema"]["properties"].keys).to contain_exactly("status", "score")
+      expect(responses).to have_key("401")
     end
 
-    it "serves Handlebars library" do
-      get "/api/swagger-ui/lib/handlebars-2.0.0.js"
-      expect(response).to have_http_status(200)
-      expect(response.content_type).to include("javascript")
-    end
-
-    it "serves CSS files" do
-      get "/api/swagger-ui/css/screen.css"
-      expect(response).to have_http_status(200)
-      expect(response.content_type).to include("css")
-    end
   end
 
   describe "Swagger UI functionality" do

@@ -1,8 +1,16 @@
 require 'open3'
+require 'tmpdir'
 
 RSpec.describe 'Production Capistrano releases' do
+  around do |example|
+    Dir.mktmpdir do |dir|
+      @fence = File.join(dir, 'sidekiq-fenced')
+      example.run
+    end
+  end
+
   def rehearse(task = 'deploy', failure: nil, fenced: false)
-    env = { 'FAIL_COMMAND' => failure, 'SKIP_SIDEKIQ_START' => fenced ? '1' : nil }
+    env = { 'TEST_FENCE' => @fence, 'FAIL_COMMAND' => failure, 'SKIP_SIDEKIQ_START' => fenced ? '1' : nil }
     output, status = Open3.capture2e(env, 'bundle', 'exec', 'cap', '--dry-run',
                                      '-f', 'spec/deployment/fixtures/Capfile', 'production', task)
     expect(status.success?).to eq(failure.nil?), output
@@ -26,7 +34,7 @@ RSpec.describe 'Production Capistrano releases' do
 
   it 'restores the previous manifest and switches releases with the workers stopped on rollback' do
     output = rehearse('deploy:rollback')
-    expect(output).to match(/cp [^\n]*assets_manifest_backup.*#{stop}.*#{publish}.*#{start}/m)
+    expect(output).to match(/#{stop}.*cp [^\n]*assets_manifest_backup.*#{publish}.*#{start}/m)
     expect(output).not_to match(/rake db:migrate|rake assets:precompile/)
   end
 
@@ -46,6 +54,13 @@ RSpec.describe 'Production Capistrano releases' do
     expect(output).not_to include(publish, start)
   end
 
+  it 'preserves the live manifest and release if a worker fails to stop during rollback' do
+    output = rehearse('deploy:rollback', failure: "systemctl stop 'sidekiq-workers@*'")
+    expect(output).to include(stop)
+    expect(output).not_to match(/cp [^\n]*assets_manifest_backup/)
+    expect(output).not_to include(publish, start)
+  end
+
   it 'leaves jobs stopped when rollback cannot publish the previous release' do
     output = rehearse('deploy:rollback', failure: 'mv /home/avitus/memverse.com/releases/current')
     expect(output).to include(stop)
@@ -56,5 +71,9 @@ RSpec.describe 'Production Capistrano releases' do
     output = rehearse(fenced: true)
     expect(output).to match(/#{stop}.*bundler:install.*#{publish}/m)
     expect(output).not_to include(start)
+    expect(rehearse).not_to include(start)
+    expect(rehearse('deploy:rollback')).not_to include(start)
+    File.delete(@fence)
+    expect(rehearse('deploy:rollback')).to include(start)
   end
 end

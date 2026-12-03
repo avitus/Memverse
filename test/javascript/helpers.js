@@ -99,8 +99,9 @@ export function loadJavaScriptFile(filePath) {
     'blankifyVerse', 'parseVerseRef', 'parsePassageRef', 'verseFeedback',
     'accTestState', 'refTestState', 'splitByWords', 'BIBLEBOOKS', 'scrub_text',
     'calculate_levenshtein_distance', 'word_width', 'flexibleTextMatch',
-    'flexibleTextMatchWithBase', 'calculateInputWidth', 'mvPassageReviewHandleInput',
-    'mvMirrorNextInput', 'mvDisplayPassageForReview', 'buildVerseBlank'
+    'calculateInputWidth', 'mvPassageReviewHandleInput',
+    'mvMirrorNextInput', 'mvDisplayPassageForReview', 'buildVerseBlank',
+    'liveQuizAnswerProblem', 'liveQuizFeedback'
   ];
   
   // Filter out any undefined values from globalContext
@@ -239,12 +240,13 @@ export const memverseLib = {
   calculate_levenshtein_distance: globalThis.calculate_levenshtein_distance || globalContext.calculate_levenshtein_distance,
   word_width: global.word_width,
   flexibleTextMatch: globalThis.flexibleTextMatch || globalContext.flexibleTextMatch,
-  flexibleTextMatchWithBase: globalThis.flexibleTextMatchWithBase || globalContext.flexibleTextMatchWithBase,
   calculateInputWidth: globalThis.calculateInputWidth || globalContext.calculateInputWidth,
   mvPassageReviewHandleInput: globalThis.mvPassageReviewHandleInput || globalContext.mvPassageReviewHandleInput,
   mvMirrorNextInput: globalThis.mvMirrorNextInput || globalContext.mvMirrorNextInput,
   mvDisplayPassageForReview: globalThis.mvDisplayPassageForReview || globalContext.mvDisplayPassageForReview,
-  buildVerseBlank: globalThis.buildVerseBlank || globalContext.buildVerseBlank
+  buildVerseBlank: globalThis.buildVerseBlank || globalContext.buildVerseBlank,
+  liveQuizAnswerProblem: globalThis.liveQuizAnswerProblem || globalContext.liveQuizAnswerProblem,
+  liveQuizFeedback: globalThis.liveQuizFeedback || globalContext.liveQuizFeedback
 };
 
 // Export other objects

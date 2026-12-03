@@ -43,7 +43,7 @@ set :linked_dirs, fetch(:linked_dirs, []).push('log', 'tmp/pids', 'tmp/cache', '
 # Default value for default_env is {}
 # Ensure Node.js from NVM is available during deployment
 set :default_env, { 
-  path: "/home/avitus/.nvm/versions/node/v16.20.2/bin:$PATH",
+  path: "/home/avitus/.nvm/versions/node/v24.21.0/bin:$PATH",
   NODE_ENV: 'production'
 }
 
@@ -76,9 +76,8 @@ namespace :deploy do
   end
 
   after :publishing,  'deploy:restart'
-  after :finishing,   'thinking_sphinx:index'
-  after :finishing,   'thinking_sphinx:restart'
+  # Sphinx index/restart hooks are defined per stage: martial-eagle (production) runs searchd under
+  # systemd (memverse:searchd:restart), fish-eagle uses Thinking Sphinx's detached start.
   after :finishing,   'deploy:cleanup'
-  # after :finished,    'airbrake:deploy'
 
 end

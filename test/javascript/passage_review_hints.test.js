@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { memverseLib } from './helpers.js';
 
-const jquerySource = readFileSync('spec/javascripts/support/jquery-2.0.2.min.js', 'utf8');
+const jquerySource = readFileSync('public/api/swagger-ui/lib/jquery-1.8.0.min.js', 'utf8');
 const $ = new Function('window', jquerySource + '\nreturn window.jQuery.noConflict(true);')(window);
 const source = readFileSync('app/assets/javascripts/memverse_passage_review.js', 'utf8');
 const handleInput = new Function('$', 'flexibleTextMatch', source + '\nreturn mvPassageReviewHandleInput;')(

@@ -142,9 +142,9 @@ class MemversesController < ApplicationController
       redirect_to :controller => "home", :action => "quick_start" and return
     end
 
-    @due_today	= current_user.due_verses unless mobile_device?
-    @due_refs   = current_user.due_refs unless mobile_device?
-    @overdue		= current_user.overdue_verses unless mobile_device?
+    @due_today	= current_user.due_verses
+    @due_refs   = current_user.due_refs
+    @overdue		= current_user.overdue_verses
 
     # Level information
     quests_remaining = current_user.current_uncompleted_quests.length
@@ -319,7 +319,7 @@ class MemversesController < ApplicationController
 
     add_breadcrumb I18n.t("home_menu.Popular Verses"), :popular_verses_path
 
-    @page       = [params[:page].to_i, 99].min     # page number
+    @page       = params[:page].to_i.clamp(0, 99)  # page number; a negative OFFSET is a MySQL syntax error
     @page_size  = 20                               # number of verses per page
 
     @vs_list = Popverse.limit( @page_size ).offset( @page*@page_size )
@@ -573,6 +573,7 @@ class MemversesController < ApplicationController
   def ajax_add
   	vs = Verse.find(params[:id])
     msg = "Error"  # Initialize msg with default value
+    first_verse = false
 
   	if vs and current_user
 
@@ -591,6 +592,7 @@ class MemversesController < ApplicationController
           begin
             Memverse.create!(:user_id => current_user.id, :verse_id => vs.id)
             msg = "Added"
+            first_verse = current_user.memverses.count == 1 # counted while the user lock is held
           rescue Exception => e
             Rails.logger.error("=====> [Memverse save error] Exception while saving #{vs.ref} for user #{current_user.id}: #{e}")
             msg = "Error"
@@ -598,6 +600,8 @@ class MemversesController < ApplicationController
         end
 
       end # of transaction
+
+      ahoy.track "verse_added", verse_id: vs.id, ref: vs.ref, first_verse: first_verse if msg == "Added"
 
     end
 
@@ -749,8 +753,9 @@ class MemversesController < ApplicationController
             mem_queue.delete( mv_id ) # Remove verse from the memorization queue if it is sitting in there
           end
 
-          mv = Memverse.find( mv_id )
-          mv.destroy
+          # Only the current user's own memory verses may be deleted
+          mv = current_user.memverses.find_by( id: mv_id )
+          mv.destroy if mv
 
         end # of transaction
 
@@ -963,7 +968,7 @@ class MemversesController < ApplicationController
     end
 
     # --- Load upcoming verses ---
-    @upcoming_verses = current_user.upcoming_verses unless mobile_device?
+    @upcoming_verses = current_user.upcoming_verses
 
     # We should never receive a JS request for this URL but this is an attempted fix for the following error
 
@@ -992,6 +997,7 @@ class MemversesController < ApplicationController
 
       # Execute Supermemo algorithm
       newly_memorized = mv.supermemo(q)
+      ahoy.track "verse_rated", memverse_id: mv.id, verse_id: mv.verse_id, rating: q, newly_memorized: newly_memorized
 
       # Give encouragement if verse transitions from "Learning" to "Memorized"
       if newly_memorized
@@ -1134,6 +1140,11 @@ class MemversesController < ApplicationController
     mv     = Memverse.find( params[:mv] )
     score  = params[:score].to_i
 
+    unless mv.user == current_user
+      render :json => {:msg => "You are attempting to modify a memory verse that belongs to another user." }
+      return
+    end
+
     # Update interval
 
     if score == 10    # correct
@@ -1146,6 +1157,7 @@ class MemversesController < ApplicationController
     # Update date for next ref test
     mv.next_ref_test = Date.today + mv.ref_interval
     mv.save
+    ahoy.track "reference_tested", memverse_id: mv.id, verse_id: mv.verse_id, correct: score == 10
 
     render :json => {:msg => 'Score recorded' }
 
@@ -1310,7 +1322,7 @@ class MemversesController < ApplicationController
     end
 
     # --- Load upcoming verses ---
-    @upcoming_verses = current_user.upcoming_verses(limit = 15, mode = "drills" ) unless mobile_device?
+    @upcoming_verses = current_user.upcoming_verses(limit = 15, mode = "drills" )
 
   end
 
