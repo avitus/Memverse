@@ -207,6 +207,7 @@ function mvMirrorNextInput( $inputCell ) {
     if ( $inputCell.next().is("input") ) {
 
         // to support iOS, we update the current input to mirror the next input
+        $inputCell.stop(true).removeAttr('placeholder');
         $inputCell.attr("name", $inputCell.next().attr("name"));
         $inputCell.css ("width", $inputCell.next().css("width"));
         $inputCell.val( $inputCell.next().val() );
@@ -242,24 +243,21 @@ function mvPassageReviewHandleInput( $inputCell, correctWord, userGuess, e ) {
 
     }
 
-    // check for down arrow keypress
     else if ( e.keyCode === 40 ) {
-        // reveal current word
-        $inputCell.val( correctWord ).animate({ color: '#FFD' }, 1100, 'easeInExpo', function() {
-            $inputCell.val('');
-            $inputCell.css({color:'#444'}); // same color as .assistance
-        });;
+        mvShowPassageHint( $inputCell, 1100 );
     }
-
-    // check for up arrow keypress
     else if ( e.keyCode === 38 ) {
-        // reveal entire verse
-        $inputCell.parent().find("input").each( function() {
-            $(this).val( this.name ).animate({ color: '#FFD' }, 2000, 'easeInExpo', function() {
-                $(this).val('');
-                $(this).css({color:'#444'}); // same color as .assistance
-            });
-        });
+        mvShowPassageHint( $inputCell.add($inputCell.nextAll("input.blank-word")), 2000 );
     }
 
+}
+
+function mvShowPassageHint( $blanks, duration ) {
+    // Keep the answer out of the editable value so a retry can start immediately.
+    $blanks.stop(true).val('').attr('placeholder', function() {
+        return this.name;
+    }).delay(duration).queue(function(next) {
+        $(this).removeAttr('placeholder');
+        next();
+    });
 }
