@@ -57,22 +57,20 @@ pipeline for the merge (`main` is unprotected; a missing check is not a pass).
 
 `config/deploy.rb`, `config/deploy/production.rb` and `lib/capistrano/tasks/*.rake`, in order:
 
-1. `deploy:starting` → `check_rails_7` (RVM Ruby check) and **`sidekiq:multi:stop`**
-   (`systemctl stop sidekiq-scheduler`, `stop 'sidekiq-workers@*'`).
+1. Check the RVM Ruby version. Fenced hosts stop Sidekiq before release preparation.
 2. Checkout of `main` into a new `releases/<timestamp>`; `REVISION` is written there (Sentry reads it
    as the release).
 3. Linked files and directories are symlinked from `shared/`: **`config/master.key`** is the only
    linked file; linked dirs are `log`, `tmp/pids`, `tmp/cache`, `tmp/sockets`, `public/assets`,
    `public/ckeditor_assets`, `public/uploads`, `storage`.
-4. `bundle install --deployment --quiet` without `development test`, into `shared/bundle`
+4. Reuse installed gems when the bundle is satisfied. Otherwise run `bundle install --deployment --quiet` without `development test`, into `shared/bundle`
    (`NOKOGIRI_USE_SYSTEM_LIBRARIES=1`); `deploy:check:credentials` (`credentials_check.rake`) confirms
    `master.key` decrypts the credentials and that `database.password` is present, before migrations.
-5. `deploy:assets:precompile` is overridden to run `rails assets:clobber` then
-   `rails assets:precompile` (`keep_assets 2`).
-6. `deploy:migrate`.
+5. Precompile assets once in the shared directory, back up the manifest in the release, and keep two older fingerprints per asset.
+6. Stop Sidekiq before migrations. A failed stop aborts the handover.
 7. `deploy:publishing` → `deploy:restart` (`touch current/tmp/restart.txt`), then
    `deploy:published` → `clear_cache` (`Rails.cache.clear`) and **`sidekiq:multi:start`** unless
-   `SKIP_SIDEKIQ_START=1`.
+   the host has a `shared/sidekiq-fenced` marker.
 8. `deploy:finishing` → `thinking_sphinx:index`, then **`memverse:searchd:restart`**
    (`lib/capistrano/tasks/memverse_searchd.rake`: `ts:configure`, `ts:stop` for any searchd started
    outside systemd, `systemctl restart memverse-searchd`, then fail the deploy unless the unit is active
@@ -118,7 +116,10 @@ then `cap production deploy:check:credentials`.
 
 ## Rollback
 
-`cap production deploy:rollback` relinks the previous release, restarts Passenger and Sidekiq and
+`cap production deploy:rollback` stops Sidekiq before restoring the asset manifest or switching releases.
+If a stop fails, check the scheduler and worker units with `cap production sidekiq:multi:status`,
+repair the failing unit or its stop permissions, and retry the rollback. The current release and
+manifest stay selected. A successful rollback restarts Passenger, starts Sidekiq on unfenced hosts, and
 reindexes Sphinx. It does not undo migrations; if a migration was destructive, `ssh` in first and run
 `bin/rails db:rollback RAILS_ENV=production` under `rvm 3.2.6 do` in `current`.
 

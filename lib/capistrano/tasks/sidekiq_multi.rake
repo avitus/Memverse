@@ -3,6 +3,30 @@
 # - 1 scheduler process (loads cron jobs)
 # - Multiple worker processes (job execution only)
 
+require 'shellwords'
+
+# Inspect the conditions loaded by PID 1, including any per-instance unit overrides.
+def verify_sidekiq_fence(unit)
+  bus = 'org.freedesktop.systemd1'
+  reply = capture(:busctl, 'call', bus, '/org/freedesktop/systemd1', "#{bus}.Manager", 'LoadUnit', 's', unit)
+  object_path = Shellwords.split(reply).fetch(1)
+  conditions = capture(:busctl, 'get-property', bus, object_path, "#{bus}.Unit", 'Conditions')
+  required = ['ConditionPathExists', 'false', 'true', shared_path.join('sidekiq-fenced').to_s]
+  # Each D-Bus record contains type, trigger, negation, parameter and last result.
+  return if Shellwords.split(conditions).drop(2).each_slice(5).any? { |entry| entry.first(4) == required }
+
+  raise "#{unit} lacks the Sidekiq fence. Install the updated unit and run systemctl daemon-reload before retrying."
+end
+
+def sidekiq_start_held?
+  test(:test, '-f', shared_path.join('sidekiq-fenced'))
+end
+
+def stop_sidekiq_units
+  execute :sudo, "systemctl stop sidekiq-scheduler"
+  execute :sudo, "systemctl stop 'sidekiq-workers@*'"
+end
+
 namespace :sidekiq do
   namespace :multi do
     desc "Setup Sidekiq with scheduler and workers architecture"
@@ -26,6 +50,11 @@ namespace :sidekiq do
     desc "Start Sidekiq scheduler and workers"
     task :start do
       on roles(:app) do
+        if sidekiq_start_held?
+          warn "Sidekiq held stopped by #{shared_path}/sidekiq-fenced"
+          next
+        end
+
         within current_path do
           info "Starting Sidekiq scheduler..."
           execute :sudo, "systemctl start sidekiq-scheduler"
@@ -47,8 +76,7 @@ namespace :sidekiq do
     task :stop do
       on roles(:app) do
         info "Stopping Sidekiq services..."
-        execute :sudo, "systemctl stop sidekiq-scheduler", raise_on_non_zero_exit: false
-        execute :sudo, "systemctl stop 'sidekiq-workers@*'", raise_on_non_zero_exit: false
+        stop_sidekiq_units
         info "Sidekiq services stopped"
       end
     end
@@ -56,6 +84,11 @@ namespace :sidekiq do
     desc "Restart Sidekiq scheduler and workers (with quiet period)"
     task :restart do
       on roles(:app) do
+        if sidekiq_start_held?
+          warn "Sidekiq held stopped by #{shared_path}/sidekiq-fenced"
+          next
+        end
+
         info "Restarting Sidekiq services with quiet period..."
         
         # Send TSTP (quiet) signal first to stop accepting new jobs
@@ -114,6 +147,11 @@ namespace :sidekiq do
     desc "Rolling restart of Sidekiq workers (zero downtime)"
     task :rolling_restart do
       on roles(:app) do
+        if sidekiq_start_held?
+          warn "Sidekiq held stopped by #{shared_path}/sidekiq-fenced"
+          next
+        end
+
         info "Performing rolling restart of Sidekiq workers..."
         
         worker_count = fetch(:sidekiq_workers, ENV.fetch('SIDEKIQ_WORKERS', '2')).to_i
@@ -177,35 +215,38 @@ namespace :sidekiq do
   end
 end
 
-# Hook into Capistrano deployment lifecycle
 namespace :deploy do
-  # Stop Sidekiq before deployment starts
-  before :starting, :stop_sidekiq do
-    invoke 'sidekiq:multi:stop'
+  task :stop_sidekiq do
+    invoke 'sidekiq:multi:stop' unless fetch(:staging_preview, false)
   end
-  
-  # Start Sidekiq after deployment is published. SKIP_SIDEKIQ_START=1 leaves it stopped: a host that
-  # must not run jobs yet (martial-eagle before the cutover, documentation/plans/2026-10-10-fish-eagle-to-martial-eagle-migration.md) can be
-  # deployed without its workers starting against the wrong data.
-  after :published, :start_sidekiq do
-    if ENV['SKIP_SIDEKIQ_START'] == '1'
-      run_locally { warn 'SKIP_SIDEKIQ_START=1: Sidekiq left stopped' }
-    else
-      invoke 'sidekiq:multi:start'
+
+  before :starting, :fence_sidekiq do
+    next if fetch(:staging_preview, false)
+
+    on roles(:app) do
+      if ENV['SKIP_SIDEKIQ_START'] == '1'
+        execute :mkdir, '-p', shared_path
+        execute :touch, shared_path.join('sidekiq-fenced')
+      end
+      next unless sidekiq_start_held?
+
+      stop_sidekiq_units
+      verify_sidekiq_fence('sidekiq-scheduler.service')
+      fetch(:sidekiq_workers, ENV.fetch('SIDEKIQ_WORKERS', '2')).to_i.times do |index|
+        verify_sidekiq_fence("sidekiq-workers@#{index + 1}.service")
+      end
     end
   end
-  
-  # Alternative: Use rolling restart for zero-downtime deployments
-  # Uncomment these and comment out the above if you prefer rolling restarts
-  # after :updated, :sidekiq_quiet do
-  #   on roles(:app) do
-  #     info "Putting Sidekiq in quiet mode..."
-  #     execute :sudo, "systemctl kill -s TSTP sidekiq-scheduler", raise_on_non_zero_exit: false
-  #     execute :sudo, "systemctl kill -s TSTP 'sidekiq-workers@*'", raise_on_non_zero_exit: false
-  #   end
-  # end
-  # 
-  # after :published, :sidekiq_rolling_restart do
-  #   invoke 'sidekiq:multi:rolling_restart'
-  # end
+
+  before :migrate, :stop_sidekiq_for_migration do
+    invoke 'deploy:stop_sidekiq' if deploying?
+  end
+
+  # Stop before rollback can change the shared asset manifest.
+  before :reverting, :stop_sidekiq
+  before :publishing, :stop_sidekiq
+
+  after :published, :start_sidekiq do
+    invoke 'sidekiq:multi:start' unless fetch(:staging_preview, false)
+  end
 end
