@@ -168,7 +168,11 @@ Sidekiq before preparing the release. Both systemd unit templates check the mark
 including boot and restarts already requested when the hold began. Before the first fenced deploy
 on an existing host, root must install the updated scheduler and worker templates and run
 `systemctl daemon-reload`. A fenced deploy checks the scheduler and each configured worker's
-loaded unit conditions and aborts if a guard is missing. Later deploys, retries, rollbacks, and Capistrano start or restart
+loaded unit conditions and aborts if a guard is missing. The marker records a request to keep
+units stopped. Before doing work that requires an idle host, require a successful stop and check
+`systemctl is-active sidekiq-scheduler sidekiq-workers@1 sidekiq-workers@2` on production.
+Each unit must report `inactive`. If a stop failed, keep the marker, repair the failing unit and
+retry the stop. Later deploys, retries, rollbacks, and Capistrano start or restart
 tasks honor that marker. When the host is cleared to process jobs, remove
 `~/memverse.com/shared/sidekiq-fenced` on that host and run `cap production sidekiq:multi:start`.
 The worker count comes from the stage's

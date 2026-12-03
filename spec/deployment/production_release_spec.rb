@@ -68,6 +68,24 @@ RSpec.describe 'Production Capistrano releases' do
     expect(output).not_to include(start)
   end
 
+  it 'honors a first hold requested during rollback, including after a partial stop' do
+    output = rehearse('deploy:rollback', fenced: true, failure: "systemctl stop 'sidekiq-workers@*'")
+    expect(output).to include(stop)
+    expect(output).not_to include(publish, start)
+    expect(File.exist?(@fence)).to be(true)
+
+    retry_output = rehearse('deploy:rollback')
+    expect(retry_output).to include(stop, workers_stop, publish)
+    expect(retry_output).not_to include(start)
+  end
+
+  it 'creates the hold and skips startup on a successful first fenced rollback' do
+    output = rehearse('deploy:rollback', fenced: true)
+    expect(output).to include(publish)
+    expect(File.exist?(@fence)).to be(true)
+    expect(output).not_to include(start)
+  end
+
   it 'stops a fenced host and refuses handover if systemd has not loaded the guard' do
     output = rehearse(fenced: true, missing_unit_fence: true)
     expect(output).to include(stop, 'lacks the Sidekiq fence')

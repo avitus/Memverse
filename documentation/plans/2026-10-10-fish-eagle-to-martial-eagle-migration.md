@@ -391,6 +391,7 @@ All fish-eagle steps run as root over the `fish-eagle-root` alias (key installed
 8. [ ] **Schema sanity:** `cd ~/memverse.com/current && RAILS_ENV=production ~/.rvm/bin/rvm 3.2.6 do bundle exec rails db:migrate:status | grep -c down` → `0`.
 9. [ ] **Sphinx:** `RAILS_ENV=production ~/.rvm/bin/rvm 3.2.6 do bundle exec rake ts:rebuild` (≈ 1–2 min; indexes `verses` and blog posts), then `sudo systemctl start memverse-searchd` if `ts:rebuild` left it stopped, and `ss -tln | grep 9312`.
 10. [ ] **Start Sidekiq:** `cap production sidekiq:multi:start` from the Mac; confirm `Loaded 10 scheduled jobs` in `shared/log/sidekiq_scheduler.log` and `systemctl is-active sidekiq-scheduler sidekiq-workers@1 sidekiq-workers@2`.
+    For a future cutover using the persistent hold, keep the marker until the target host is approved to process jobs. At that handoff, as avitus on the approved target only, remove `~/memverse.com/shared/sidekiq-fenced`, run the start task, and verify that the scheduler and both workers each report `active`. Leave the old host fenced.
 11. [ ] **Restart Passenger** so it picks up the fresh DB (`touch ~/memverse.com/current/tmp/restart.txt`) and run Appendix A.4 with `--resolve`. Sign in via the `/etc/hosts` override and review a verse. **Go/no-go point.** No-go → §11.1.
 
 ### DNS flip
