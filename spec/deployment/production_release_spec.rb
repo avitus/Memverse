@@ -9,11 +9,12 @@ RSpec.describe 'Production Capistrano releases' do
     end
   end
 
-  def rehearse(task = 'deploy', failure: nil, fenced: false)
+  def rehearse(task = 'deploy', failure: nil, fenced: false, missing_unit_fence: false)
     env = { 'TEST_FENCE' => @fence, 'FAIL_COMMAND' => failure, 'SKIP_SIDEKIQ_START' => fenced ? '1' : nil }
+    env['MISSING_UNIT_FENCE'] = '1' if missing_unit_fence
     output, status = Open3.capture2e(env, 'bundle', 'exec', 'cap', '--dry-run',
                                      '-f', 'spec/deployment/fixtures/Capfile', 'production', task)
-    expect(status.success?).to eq(failure.nil?), output
+    expect(status.success?).to eq(failure.nil? && !missing_unit_fence), output
     expect(output).to include('Simulated release failure') if failure
     output
   end
@@ -65,6 +66,19 @@ RSpec.describe 'Production Capistrano releases' do
     output = rehearse('deploy:rollback', failure: 'mv /home/avitus/memverse.com/releases/current')
     expect(output).to include(stop)
     expect(output).not_to include(start)
+  end
+
+  it 'stops a fenced host and refuses handover if systemd has not loaded the guard' do
+    output = rehearse(fenced: true, missing_unit_fence: true)
+    expect(output).to include(stop, 'lacks the Sidekiq fence')
+    expect(output).not_to include(publish, start)
+  end
+
+  it 'ships the boot and restart guard in both systemd units' do
+    %w[sidekiq-scheduler.service sidekiq-workers@.service].each do |unit|
+      unit_section = File.read("deployment_scripts/#{unit}").split('[Service]').first
+      expect(unit_section.lines.map(&:chomp)).to include('ConditionPathExists=!/home/avitus/memverse.com/shared/sidekiq-fenced')
+    end
   end
 
   it 'stops fenced hosts before preparation and never starts jobs on them' do

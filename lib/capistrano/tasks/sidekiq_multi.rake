@@ -3,6 +3,21 @@
 # - 1 scheduler process (loads cron jobs)
 # - Multiple worker processes (job execution only)
 
+require 'shellwords'
+
+# Inspect the conditions loaded by PID 1, including any per-instance unit overrides.
+def verify_sidekiq_fence(unit)
+  bus = 'org.freedesktop.systemd1'
+  reply = capture(:busctl, 'call', bus, '/org/freedesktop/systemd1', "#{bus}.Manager", 'LoadUnit', 's', unit)
+  object_path = Shellwords.split(reply).fetch(1)
+  conditions = capture(:busctl, 'get-property', bus, object_path, "#{bus}.Unit", 'Conditions')
+  required = ['ConditionPathExists', 'false', 'true', shared_path.join('sidekiq-fenced').to_s]
+  # Each D-Bus record contains type, trigger, negation, parameter and last result.
+  return if Shellwords.split(conditions).drop(2).each_slice(5).any? { |entry| entry.first(4) == required }
+
+  raise "#{unit} lacks the Sidekiq fence. Install the updated unit and run systemctl daemon-reload before retrying."
+end
+
 def sidekiq_start_held?
   test(:test, '-f', shared_path.join('sidekiq-fenced'))
 end
@@ -213,7 +228,13 @@ namespace :deploy do
         execute :mkdir, '-p', shared_path
         execute :touch, shared_path.join('sidekiq-fenced')
       end
-      stop_sidekiq_units if sidekiq_start_held?
+      next unless sidekiq_start_held?
+
+      stop_sidekiq_units
+      verify_sidekiq_fence('sidekiq-scheduler.service')
+      fetch(:sidekiq_workers, ENV.fetch('SIDEKIQ_WORKERS', '2')).to_i.times do |index|
+        verify_sidekiq_fence("sidekiq-workers@#{index + 1}.service")
+      end
     end
   end
 

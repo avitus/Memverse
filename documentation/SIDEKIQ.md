@@ -164,7 +164,11 @@ Capistrano (`lib/capistrano/tasks/sidekiq_multi.rake`, `set :sidekiq_default_hoo
 Ordinary deploys stop Sidekiq before migrations or publication. Rollback stops it before restoring
 the previous asset manifest. A successful publication starts the scheduler and workers.
 `SKIP_SIDEKIQ_START=1 cap production deploy` creates `shared/sidekiq-fenced` on the host and stops
-Sidekiq before preparing the release. Later deploys, retries, rollbacks, and Capistrano start or restart
+Sidekiq before preparing the release. Both systemd unit templates check the marker on every start,
+including boot and restarts already requested when the hold began. Before the first fenced deploy
+on an existing host, root must install the updated scheduler and worker templates and run
+`systemctl daemon-reload`. A fenced deploy checks the scheduler and each configured worker's
+loaded unit conditions and aborts if a guard is missing. Later deploys, retries, rollbacks, and Capistrano start or restart
 tasks honor that marker. When the host is cleared to process jobs, remove
 `~/memverse.com/shared/sidekiq-fenced` on that host and run `cap production sidekiq:multi:start`.
 The worker count comes from the stage's

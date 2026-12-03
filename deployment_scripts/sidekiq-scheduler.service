@@ -1,5 +1,6 @@
 [Unit]
 Description=Sidekiq Scheduler (Single Instance for Cron Jobs)
+ConditionPathExists=!/home/avitus/memverse.com/shared/sidekiq-fenced
 After=network.target redis-server.service mysql.service
 
 [Service]

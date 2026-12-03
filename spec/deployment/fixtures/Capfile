@@ -12,6 +12,11 @@ class ReleasePrinter < SSHKit::Backend::Printer
 
   def capture(*args)
     case args.join(' ')
+    when /busctl call .* LoadUnit s/ then 'o "/mock/unit"'
+    when /busctl get-property .* Conditions/
+      return 'a(sbbsi) 0' if ENV['MISSING_UNIT_FENCE'] == '1'
+
+      'a(sbbsi) 1 "ConditionPathExists" false true "/home/avitus/memverse.com/shared/sidekiq-fenced" 0'
     when /rvm current/ then 'ruby-3.2.6'
     when /gem --version/ then '3.4.22'
     when /CRED_CHECK_OK/ then 'CRED_CHECK_OK'

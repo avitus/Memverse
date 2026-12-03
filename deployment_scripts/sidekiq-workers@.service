@@ -1,5 +1,6 @@
 [Unit]
 Description=Sidekiq Worker %i (Job Processing Only)
+ConditionPathExists=!/home/avitus/memverse.com/shared/sidekiq-fenced
 After=network.target redis-server.service mysql.service
 
 [Service]
