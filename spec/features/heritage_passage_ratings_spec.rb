@@ -9,6 +9,34 @@ RSpec.describe 'Heritage passage review', type: :feature, js: true do
     ENV['MEMVERSE_HERITAGE'] = original
   end
 
+  it 'clears wrong guesses on either arrow and keeps immediate retries' do
+    user = FactoryBot.create(:user, confirmed_at: Time.current)
+    verse = FactoryBot.create(:verse, book: 'Romans', chapter: 8, versenum: 1,
+                              text: 'Wilderness by a river with thanksgiving.')
+    FactoryBot.create(:memverse, user: user, verse: verse)
+    login_as(user, scope: :user)
+    visit passage_review_path
+    first, second = all('.heritage-review-verse input.blank-word', minimum: 2)
+    first_ink = first.find(:xpath, 'preceding-sibling::span')
+    second_ink = second.find(:xpath, 'preceding-sibling::span')
+
+    first.send_keys('wrong', :arrow_down)
+    expect(first.value).to eq('')
+    expect(first_ink).to have_text(first[:name], exact: true)
+    expect(second_ink.text).to be_empty
+    expect(first_ink).to have_no_text(first[:name])
+    expect(first.value).to eq('')
+
+    first.send_keys('wrong', :arrow_up)
+    expect(first.value).to eq('')
+    expect(second.value).to eq('')
+    expect(first_ink).to have_text(first[:name], exact: true)
+    expect(second_ink).to have_text(second[:name], exact: true)
+    first.send_keys('Wil')
+    expect(first.value).to eq('Wil')
+    expect(first_ink).to have_text('Wil', exact: true)
+  end
+
   it 'hands focus to an offscreen blank without scrolling the word just typed' do
     user = FactoryBot.create(:user, confirmed_at: Time.current)
     verse = FactoryBot.create(:verse, book: 'Romans', chapter: 8, versenum: 1,

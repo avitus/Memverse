@@ -14,10 +14,18 @@ function VerseWords({ tokens, verseNumber, onComplete }) {
     cancelAnimationFrame(focusFrame.current);
   }, []);
 
-  function reveal(indices, duration) {
+  function reveal(index, restOfVerse) {
+    const indices = restOfVerse ? tokens.slice(index).map((_, offset) => index + offset) : [index];
+    setAnswers(previous => {
+      const next = { ...previous };
+      for (const i of indices) {
+        if (!next[i]?.correct) delete next[i];
+      }
+      return next;
+    });
     clearTimeout(timer.current);
     setHints(indices);
-    timer.current = setTimeout(() => setHints([]), duration);
+    timer.current = setTimeout(() => setHints([]), restOfVerse ? 2000 : 1100);
   }
 
   function enter(index, value) {
@@ -41,7 +49,7 @@ function VerseWords({ tokens, verseNumber, onComplete }) {
     if (blank) blankNumber++;
     return <Fragment key={i}>{i > 0 && ' '}{blank
       ? <PassageWord word={word} editing={!answers[i]?.correct}
-          value={hints.includes(i) ? word : answers[i]?.value || ''}
+          value={answers[i]?.value || ''} showHint={hints.includes(i)}
           inputProps={{
             ref: element => { inputs.current[i] = element; },
             name: word, className: 'blank-word',
@@ -54,10 +62,9 @@ function VerseWords({ tokens, verseNumber, onComplete }) {
             },
             onCompositionEnd: event => enter(i, event.currentTarget.value),
             onKeyDown: event => {
-              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+              if (!event.nativeEvent.isComposing && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
                 event.preventDefault();
-                if (event.key === 'ArrowDown') reveal([i], 1100);
-                else reveal(tokens.map((_, index) => index), 2000);
+                reveal(i, event.key === 'ArrowUp');
               }
             }
           }} />

@@ -221,6 +221,7 @@ function mvRevealPassageWord(input) {
     }
     var nextInput = nextSlot.querySelector('input');
     slot.insertBefore(nextSlot.firstChild, input);
+    $(input).stop(true).removeAttr('placeholder');
     input.name = nextInput.name;
     input.value = nextInput.value;
     if (nextInput.hasAttribute('aria-label')) input.setAttribute('aria-label', nextInput.getAttribute('aria-label'));
@@ -236,26 +237,22 @@ function mvPassageReviewHandleInput( $inputCell, correctWord, userGuess, e ) {
         mvRevealPassageWord($inputCell[0]);
     }
 
-    // check for down arrow keypress
     else if ( e.keyCode === 40 ) {
-        // reveal current word
-        $inputCell.val( correctWord ).animate({ color: '#FFD' }, 1100, 'easeInExpo', function() {
-            $inputCell.val('');
-            $inputCell.css({color:'#444'}); // same color as .assistance
-        });;
+        mvShowPassageHint($inputCell, 1100);
     }
-
-    // check for up arrow keypress
     else if ( e.keyCode === 38 ) {
-        // reveal entire verse
-        $inputCell.closest(".full-text").find("input.blank-word").each( function() {
-            $(this).val( this.name ).animate({ color: '#FFD' }, 2000, 'easeInExpo', function() {
-                $(this).val('');
-                $(this).css({color:'#444'}); // same color as .assistance
-            });
-        });
+        var $remaining = $inputCell.closest('.passage-blank').nextAll('.passage-blank').find('input.blank-word');
+        mvShowPassageHint($inputCell.add($remaining), 2000);
     }
+}
 
+function mvShowPassageHint($blanks, duration) {
+    $blanks.stop(true).val('').attr('placeholder', function() {
+        return this.name;
+    }).delay(duration).queue(function(next) {
+        $(this).removeAttr('placeholder');
+        next();
+    });
 }
 
 // Put each control beside its verse ending. Very short verses can finish on
