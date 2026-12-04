@@ -103,7 +103,12 @@ RSpec.describe 'Heritage passage review', type: :feature, js: true do
       expect(next_number.evaluate_script(position)).to eq(next_position)
     end
     expect(page.evaluate_script('document.activeElement.getAttribute("aria-label")')).to eq('Verse 1, 1 of 5, Forgot')
-    expect(first_verse.find('.full-text').evaluate_script('this.textContent')).to eq('1A short passage for reading.')
+    completed_text = first_verse.find('.full-text')
+    expect(completed_text.evaluate_script('this.textContent')).to eq('1A short passage for reading.')
+    expect(completed_text.evaluate_script(<<~JS)).to be(true)
+      [this, ...this.querySelectorAll('*')].every(element =>
+        !getComputedStyle(element).textDecorationLine.includes('underline'))
+    JS
     first_verse.find('button[aria-label="Verse 1, 4 of 5, Good"]').click
     chip = first_verse.find('button[aria-label="Verse 1, rated 4. Change rating"]')
     chip.click

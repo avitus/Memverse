@@ -302,20 +302,6 @@
     }
   }
   .rating-options { display:flex; gap:3px; }
-  .heritage-review-verse:has(.verse-rating:focus-within) > .full-text {
-    &, .passage-word {
-      text-decoration:underline; text-decoration-color:color-mix(in srgb,var(--mv-action) 48%,transparent);
-      text-decoration-thickness:1px; text-underline-offset:.2em;
-    }
-  }
-  @media (hover:hover) {
-    .heritage-review-verse:has(.verse-rating:hover) > .full-text {
-      &, .passage-word {
-        text-decoration:underline; text-decoration-color:color-mix(in srgb,var(--mv-action) 48%,transparent);
-        text-decoration-thickness:1px; text-underline-offset:.2em;
-      }
-    }
-  }
   .heritage-review-footer {
     display:flex; align-items:center; justify-content:space-between; gap:1em; margin-top:38px;
     padding-top:20px; border-top:1px solid var(--mv-border); font:12px/1.5 Arial,sans-serif; color:var(--mv-muted);
