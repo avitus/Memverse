@@ -1,0 +1,6 @@
+<% page_title t('page_titles.reftest') %>
+<% content_for :head do %>
+  <%= javascript_include_tag 'heritage_reference_test', defer: true %>
+<% end %>
+<%= tag.div id: 'heritage-reference-test', data: { config: reference_test_config.to_json } %>
+<noscript><p><%= t('reference_test.javascript_required', default: 'Please enable JavaScript to practice references.') %></p></noscript>

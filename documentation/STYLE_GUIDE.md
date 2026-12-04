@@ -223,6 +223,28 @@ available outside Heritage.
 Run `npm run build:learn` and commit `vendor/assets/javascripts/heritage_learn.js`
 with source changes.
 
+### Reference Test
+
+The Heritage `/test_ref` page mounts `app/javascript/reference_test/`. Rails retains
+question selection, due counts, the all-references versus passage-start preference,
+and continued practice when no references are due. React reuses the existing
+reference parser and score comparison: 10 points for an exact match, 5 for book and
+chapter, 1 for the book, and 0 otherwise. The best score across the primary and
+alternate references is used for identical verse text. Recall remains
+`ceil(previous grade * 0.90 + question score)`.
+
+Submission locks the form and saves the reference schedule before saving the recall
+grade, using the existing authenticated endpoints and Rails CSRF token. Only after
+both saves succeed are the grade and history updated and the next question loaded.
+Failed question loads can be retried independently; an uncertain save requires a
+reload rather than repeating a write. The page supports Enter submission, book-name
+suggestions, composition input, a native recall meter, and an empty active-pool state.
+Verse text and prior answers are rendered as text. The legacy page remains available
+outside Heritage.
+
+Run `npm run build:reference-test` and commit
+`vendor/assets/javascripts/heritage_reference_test.js` with source changes.
+
 ## Color Palette
 
 ### Primary Colors

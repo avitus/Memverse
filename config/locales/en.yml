@@ -30,6 +30,33 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
+  reference_test:
+    title: "Reference test"
+    question: "Question"
+    reference: "Reference"
+    formatHelp: "Enter a reference such as John 3:16. Press Enter to submit."
+    submit: "Check reference"
+    recall: "Reference recall"
+    due: "References due today"
+    extraPractice: "Your due references are complete. You can keep practicing."
+    history: "Prior questions"
+    yourAnswer: "Your answer"
+    noAnswer: "No answer"
+    scores:
+      0: "Incorrect."
+      1: "Correct book."
+      5: "Correct book and chapter."
+      10: "Perfect!"
+    loading: "Loading a reference…"
+    saving: "Saving your result…"
+    loadError: "The next question could not be loaded."
+    retry: "Try loading again"
+    saveError: "We could not confirm both saves. Your reference schedule or recall grade may already have changed. Reload before continuing to avoid submitting this answer twice."
+    reload: "Reload reference test"
+    empty: "There are no active references available to practice."
+    add: "Add verses"
+    progress: "View progress"
+    javascript_required: "Please enable JavaScript to practice references."
   learn_page:
     title: "Learn a verse"
     introduction: "Choose verses from your collection and build recall one level at a time."

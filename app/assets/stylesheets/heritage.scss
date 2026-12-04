@@ -425,3 +425,27 @@
     .learn-exercise { font-size:22px; }
   }
 }
+
+.mv-heritage {
+  .reference-test { max-width:1100px; margin:auto; }
+  .reference-test-layout { display:grid; grid-template-columns:minmax(0,2fr) minmax(240px,1fr); gap:40px; }
+  .reference-test-question { min-width:0; }
+  .reference-test-question h2,.reference-test-summary h2 { font-size:24px; }
+  .reference-test-scripture { margin:24px 0; font:25px/1.8 Georgia,serif; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .reference-test-question label { display:block; margin:12px 0; }
+  #reference-answer { width:100%; font-size:18px; }
+  #reference-answer[data-valid] { border-color:var(--mv-success); }
+  #reference-format-help { color:var(--mv-muted); font-size:12px; }
+  .reference-test-question [role=alert] { padding:16px; border:1px solid var(--mv-action); margin:16px 0; }
+  .reference-test-summary { padding:24px; border:1px solid var(--mv-border); background:var(--mv-surface); border-radius:6px; min-width:0; }
+  .reference-test-grade strong { font:36px Georgia,serif; }
+  .reference-test-summary meter { width:100%; height:20px; }
+  .reference-test-history { list-style:none; padding:0; max-height:480px; overflow-y:auto; overflow-wrap:anywhere; }
+  .reference-test-history li { border-top:1px solid var(--mv-border); padding:14px 0; }
+  .reference-test-history p { margin:6px 0; }
+  @media(max-width:700px) {
+    .reference-test-layout { grid-template-columns:minmax(0,1fr); gap:24px; }
+    .reference-test-scripture { font-size:22px; }
+    .reference-test-summary { padding:20px; }
+  }
+}
