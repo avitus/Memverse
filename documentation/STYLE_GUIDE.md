@@ -245,6 +245,27 @@ outside Heritage.
 Run `npm run build:reference-test` and commit
 `vendor/assets/javascripts/heritage_reference_test.js` with source changes.
 
+### Quick Start
+
+The Heritage `/quick_start` page mounts `app/javascript/quick_start/`. React owns
+translation selection, the 5/10/20-minute daily time choice, and starter verse
+selection. Each preference is saved through its existing endpoint before advancing.
+The translation catalog is shared with Add Verse, including other languages.
+
+Popular suggestions and single-reference lookups use the selected translation.
+Stale lookups are aborted and ignored; failed reads can be retried independently.
+Missing verse text can be supplied through the existing create-and-add flow. Shared
+Add Verse helpers retain server-side duplicate handling. Additions are counted only
+after confirmation, by reference across translations, including existing saved
+verses when returning to setup. Five distinct saved references reveal the existing
+Start memorizing route. A failed add can be retried without counting it twice, and
+a successfully created verse is retained for retrying an unsuccessful add.
+
+The page uses native form controls, keyboard focus on step headings, status and
+error messages, and escaped scripture text. The legacy wizard remains available
+outside Heritage. Run `npm run build:quick-start` and commit
+`vendor/assets/javascripts/heritage_quick_start.js` with source changes.
+
 ## Color Palette
 
 ### Primary Colors

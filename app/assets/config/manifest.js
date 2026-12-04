@@ -11,3 +11,4 @@
 //= link heritage_daily_review.js
 //= link heritage_learn.js
 //= link heritage_reference_test.js
+//= link heritage_quick_start.js

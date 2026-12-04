@@ -1,0 +1,7 @@
+<% page_title t('quick_start_page.title', default: 'Quick start') %>
+<% page_description t('quick_start_page.introduction', default: 'Set up a daily practice and choose the first verses you want to memorize.') %>
+<% content_for :head do %>
+  <%= javascript_include_tag 'heritage_quick_start', defer: true %>
+<% end %>
+<%= tag.div id: 'heritage-quick-start', data: { config: quick_start_config.to_json } %>
+<noscript><p><%= t('quick_start_page.javascript_required', default: 'Please enable JavaScript to set up your practice.') %></p></noscript>

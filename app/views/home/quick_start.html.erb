@@ -1,3 +1,6 @@
+<% if heritage_enabled? %>
+  <%= render 'heritage_quick_start' %>
+<% else %>
 <% page_title I18n.t :add_new_verses, :scope => 'page_titles' %>
 <% page_description I18n.t :add_new_verses, :scope => 'page_descriptions' %>
 
@@ -115,3 +118,5 @@
 
 </div>
 </div>
+
+<% end %>
