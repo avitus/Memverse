@@ -50,6 +50,12 @@ raise and drop the event.
   Sidekiq logs (see [DEPLOYMENT.md](./DEPLOYMENT.md)).
 - New Relic APM is also configured (`config/newrelic.yml`) for performance, not errors.
 
+## Forum private topics
+
+MEMVERSE-A4 occurred when Thredded 1.2.1 tried to copy Rails validation errors as
+attribute/message pairs. The private-topic form now imports the errors and shows the
+recipient message when the sender has not selected another member.
+
 ## Verifying changes
 
 Run the suites; `spec/lib/sentry_email_scrubber_spec.rb` covers the scrubber. Sentry itself is

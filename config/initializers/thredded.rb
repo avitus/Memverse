@@ -124,6 +124,17 @@ Thredded.layout = 'application'  # This is needed to use Memverse styling. Don't
 #   end
 # end
 
+# Thredded 1.2.1 expects attribute/message pairs. Rails 7 yields ActiveModel::Error objects.
+Rails.application.config.to_prepare do
+  Thredded::PrivateTopicForm.class_eval do
+    private
+
+    def promote_errors(child_errors)
+      errors.merge!(child_errors)
+    end
+  end
+end
+
 # ==> View hooks
 #
 # Customize the UI before/after/replacing individual components.
