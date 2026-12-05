@@ -1,0 +1,6 @@
+<% page_title t('page_titles.memory_verse_review') %>
+<% content_for :head do %>
+  <%= javascript_include_tag 'heritage_passage_review', defer: true %>
+<% end %>
+<%= tag.div id: 'heritage-passage-review', data: { config: passage_review_config.to_json } %>
+<noscript><p><%= t('passage_review.javascript_required', default: 'Please enable JavaScript to review passages.') %></p></noscript>

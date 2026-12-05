@@ -266,6 +266,30 @@ error messages, and escaped scripture text. The legacy wizard remains available
 outside Heritage. Run `npm run build:quick-start` and commit
 `vendor/assets/javascripts/heritage_quick_start.js` with source changes.
 
+### Passage Review
+
+The Heritage `/review` page mounts `app/javascript/passage_review/reader.jsx` and
+renders its queue and reading controls into the header through a React portal.
+React owns passage selection, incomplete-passage requeueing, rating controls,
+reading size, theme, and completion. The existing `VerseWords` and `PassageWord`
+components preserve stable word widths, flexible matching, hints, composition
+input, and focus without scrolling after a completed word. Margin ratings retain
+the existing placement algorithm and recalculate when the reader resizes.
+
+The reader uses the existing due-passage and authenticated verse endpoints, and
+PATCHes ratings with the original day, attempt, and previous-quality receipt.
+Only confirmed ratings advance focus and update the remaining count. Duplicate
+submissions are locked; retrying uses the same receipt. Same-attempt conflicts
+reconcile to the server's rating, while superseded attempts require a reload.
+Completed passages leave the queue; unfinished passages move to its end when the
+reader switches passages. Progress is saved before navigating to `/progress`,
+with a separate retry if that save fails. Obsolete passage reads are aborted and
+ignored. Verse text is rendered as text. The legacy reader remains outside Heritage.
+
+Run `npm run build:passage-review` after reader changes. Shared word-renderer edits
+also require `npm run build:passage-words` (and the Learn bundle when applicable).
+Commit the generated bundles with their source changes.
+
 ## Color Palette
 
 ### Primary Colors
