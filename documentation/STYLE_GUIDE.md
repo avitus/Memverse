@@ -585,3 +585,16 @@ As part of the modernization effort:
 ---
 
 *Last Updated: November 7, 2026*
+
+### Live quiz
+
+The Heritage live room uses a navy timer and scoreboard rail, a central question column,
+and a chat column. The question, rankings, and conversation scroll independently. A player's
+rank, answer controls, and chat composer stay in reach during long questions and busy rounds.
+On narrow screens the clock stays above the stacked panels. Question bullets distinguish
+the active, graded, missed, and upcoming questions. The server grades each submission and
+publishes the answer and the rankings separately.
+
+On staging, signed-in reviewers can open the schedule's **Preview the quiz room** link
+to rehearse with local sample events. The rehearsal uses the same React view and makes no
+score or chat submissions to the live quiz.

@@ -1,0 +1,17 @@
+<% page_title "Live Quiz :: #{@quiz.name}" %>
+<% if @rehearsal || @show_quiz_interface %>
+  <% content_for :head do %>
+    <%= javascript_include_tag 'heritage_live_quiz', defer: true %>
+  <% end %>
+  <% config = { quizId: @quiz.id, title: @quiz.name, total: @num_questions, state: @room_state,
+                userId: current_user.id.to_s, name: current_user.name_or_login, translation: current_user.translation,
+                rehearsal: @rehearsal, chatStatus: @channel.status, canModerate: can?(:manage, Quiz) } %>
+  <% config[:subscribeKey] = PN.env[:subscribe_key] unless @rehearsal %>
+  <%= tag.div id: 'heritage-live-quiz', data: { config: config.to_json } %>
+  <noscript>Enable JavaScript to join the live quiz.</noscript>
+<% else %>
+  <%= render partial: 'quiz_schedule' %>
+  <% if Rails.env.staging? %>
+    <p><%= link_to 'Preview the quiz room', url_for(only_path: true, quiz: @quiz.id, preview: 1), class: 'heritage-secondary' %></p>
+  <% end %>
+<% end %>

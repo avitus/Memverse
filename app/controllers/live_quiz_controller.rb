@@ -70,6 +70,13 @@ class LiveQuizController < ApplicationController
     # Feature flag: Use legacy view only if explicitly requested
     if params[:legacy] == 'true'
       render 'live_quiz'
+    elsif helpers.heritage_enabled?
+      @room_state = state[:state]
+      @rehearsal = Rails.env.staging? && params[:preview] == '1'
+      if request.format.json?
+        return render json: heritage_room_snapshot
+      end
+      render 'heritage'
     else
       render 'live_quiz_modern'
     end
@@ -220,6 +227,27 @@ class LiveQuizController < ApplicationController
   end
 
   private
+
+  # Read only the public prompt and this player's submission flag when joining or reconnecting.
+  # The correct answer and updated rankings are released by the worker in separate broadcasts.
+  def heritage_room_snapshot
+    session = QuizSession.new(@quiz.id)
+    snapshot = { state: @room_state, chatStatus: @channel.status }
+    if %w[ready running].include?(@room_state)
+      snapshot[:question] = session.player_question(current_user.id, current_user.translation)
+      if snapshot[:question]
+        snapshot[:state] = 'running'
+        return snapshot
+      end
+      metadata = session.get_quiz_metadata
+      if metadata['chat_start_time'].present? && metadata['chat_duration'].present?
+        snapshot[:lobbySeconds] = [(Time.iso8601(metadata['chat_start_time']) + metadata['chat_duration'].to_i - Time.current).ceil, 0].max
+      end
+    elsif @room_state == 'finished'
+      snapshot[:scores] = session.get_scoreboard.map { |row| row.slice('id', 'name', 'score') }
+    end
+    snapshot
+  end
 
   #-----------------------------------------------------------------------------------------------------------
   # Parse questions for quiz presentation

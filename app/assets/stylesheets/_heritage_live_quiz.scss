@@ -1,0 +1,338 @@
+// The live regions scroll separately so new messages and long passages cannot displace the clock.
+.mv-heritage #heritage-live-quiz {
+  --mq-rail: #243e5b;
+  --mq-rail-ink: #f8fafb;
+  --mq-rail-rule: #52687e;
+  --mq-positive: #e2eadb;
+  .mq-rehearsal {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    font: var(--mv-type-control);
+  }
+  .mq-title,
+  .mq-title > div:first-child,
+  section > header,
+  .mq-own {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .mq-title {
+    margin: 0 0 20px;
+  }
+  .mq-title h1 {
+    margin: 0;
+    font: var(--mv-type-display);
+  }
+  small,
+  .mq-dot {
+    font: var(--mv-type-meta);
+  }
+  .mq-title small {
+    color: var(--mv-success);
+  }
+  .mq-presence {
+    position: relative;
+  }
+  .mq-presence ul {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    width: 210px;
+    max-height: 300px;
+    z-index: 2;
+    overflow: auto;
+    padding: 12px 20px;
+    background: var(--mv-surface);
+    border: 1px solid var(--mv-border);
+  }
+  .mq-grid {
+    display: grid;
+    grid-template-columns: minmax(145px, 0.72fr) minmax(0, 2.05fr) minmax(188px, 0.98fr);
+    grid-template-areas: 'time map map' 'score question chat';
+    grid-template-rows: auto clamp(340px, calc(100dvh - 290px), 720px);
+    background: var(--mv-surface);
+    border: 1px solid var(--mv-border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  section,
+  .mq-timer {
+    min-width: 0;
+    min-height: 0;
+    padding: 16px;
+  }
+  .mq-grid h2 {
+    margin: 0;
+    color: inherit;
+    min-height: 0;
+    font: var(--mv-type-section);
+  }
+  .mq-timer,
+  .mq-scores {
+    background: var(--mq-rail);
+    color: var(--mq-rail-ink);
+  }
+  .mq-timer {
+    grid-area: time;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .mq-timer b {
+    font:
+      600 40px/1 Arial,
+      sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .mq-urgent {
+    background: #903d35;
+  }
+  .mq-map {
+    grid-area: map;
+    border-bottom: 1px solid var(--mv-border);
+  }
+  .mq-map h2 {
+    font: var(--mv-type-control);
+    font-weight: bold;
+  }
+  .mq-map > div {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 8px 3px 2px;
+  }
+  .mq-dot {
+    width: 28px;
+    min-height: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--mv-bg);
+    color: var(--mv-muted);
+    opacity: 1;
+  }
+  .mq-dot.correct,
+  .mq-right {
+    background: var(--mq-positive);
+    color: #314c36;
+  }
+  .mq-dot.incorrect,
+  .mq-dot.partial {
+    background: #f8e7e4;
+    color: #8c3830;
+  }
+  .mq-dot.unanswered {
+    border-style: dashed;
+  }
+  .mq-dot.current {
+    background: var(--mq-rail);
+    color: white;
+  }
+  .mq-dot[aria-current='step'] {
+    outline: 2px solid var(--mv-brand);
+    outline-offset: 2px;
+  }
+  .mq-scores,
+  .mq-question,
+  .mq-chat,
+  .mq-question form {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  section > header {
+    margin-bottom: 12px;
+    flex: none;
+  }
+  .mq-scores {
+    grid-area: score;
+    border-top: 1px solid var(--mq-rail-rule);
+  }
+  .mq-scores ol,
+  .mq-presence ul {
+    list-style: none;
+    margin: 0;
+  }
+  .mq-scores ol,
+  .mq-stream,
+  .mq-reading {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  .mq-scores ol {
+    padding: 0;
+  }
+  .mq-scores li {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 5px;
+    padding: 7px 3px;
+    border-bottom: 1px solid var(--mq-rail-rule);
+    font: var(--mv-type-control);
+    overflow-wrap: anywhere;
+  }
+  .mq-scores li[aria-current='true'] {
+    background: var(--mq-positive);
+    color: #314c36;
+  }
+  .mq-own {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--mq-rail-rule);
+    color: inherit;
+    padding: 6px 0 0;
+    font: var(--mv-type-meta);
+  }
+  .mq-question {
+    grid-area: question;
+  }
+  .mq-question header strong {
+    text-transform: uppercase;
+    color: var(--mv-action);
+    font: var(--mv-type-eyebrow);
+    letter-spacing: 0.12em;
+  }
+  .mq-question form {
+    flex: 1;
+    min-height: 0;
+  }
+  .mq-question .mq-reading h2 {
+    white-space: pre-line;
+    font: 400 clamp(20px, 1.7vw, 25px) / 1.5 var(--mv-serif);
+  }
+  .mq-reading {
+    padding: 2px 6px 6px 2px;
+    overflow-wrap: anywhere;
+  }
+  .mq-reading fieldset {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    margin: 16px 0 0;
+    border: 0;
+    min-width: 0;
+  }
+  .mq-reading label {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    border: 1px solid var(--mv-border);
+    border-radius: 4px;
+    padding: 10px;
+    cursor: pointer;
+    font: var(--mv-type-control);
+  }
+  .mq-reading label:has(:checked) {
+    border-color: var(--mv-action);
+    box-shadow: inset 2px 0 var(--mv-action);
+  }
+  .mq-reading label:focus-within {
+    outline: 2px solid var(--mv-brand);
+  }
+  .mq-reading label b {
+    background: var(--mv-bg);
+    color: var(--mv-muted);
+    border-radius: 3px;
+    padding: 2px 6px;
+  }
+  .mq-reading label span {
+    min-width: 0;
+  }
+  .mq-sr,
+  .mq-reading input[type='radio'] {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .mq-controls,
+  .mq-chat form {
+    padding-top: 10px;
+    border-top: 1px solid var(--mv-border);
+    flex: none;
+  }
+  .mq-controls input,
+  .mq-controls textarea {
+    display: block;
+    width: 100%;
+    max-height: 120px;
+    margin: 3px 0 6px;
+  }
+  .mq-controls label,
+  .mq-controls p {
+    font: var(--mv-type-control);
+  }
+  .mq-controls p {
+    margin: 0 0 6px;
+  }
+  .mq-solution strong {
+    display: block;
+  }
+  .mq-empty {
+    justify-content: center;
+  }
+  .mq-chat {
+    grid-area: chat;
+    border-left: 1px solid var(--mv-border);
+  }
+  .mq-chat form {
+    display: flex;
+    gap: 5px;
+  }
+  .mq-chat input {
+    min-width: 0;
+    width: 0;
+    flex: 1;
+  }
+  .mq-stream p {
+    margin: 0 0 10px;
+    font: var(--mv-type-control);
+    overflow-wrap: anywhere;
+  }
+  .mq-stream b {
+    display: block;
+    color: var(--mv-brand);
+    font: 600 12px/1.5 var(--mv-sans);
+  }
+  @media (max-width: 760px) {
+    .mq-title h1 {
+      font-size: 32px;
+    }
+    .mq-title > div:first-child {
+      display: block;
+    }
+    .mq-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'time' 'map' 'question' 'score' 'chat';
+      grid-template-rows: auto auto minmax(380px, 65dvh) 300px 335px;
+      overflow: visible;
+    }
+    .mq-timer {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      flex-direction: row;
+      gap: 12px;
+      align-items: center;
+    }
+    .mq-timer b {
+      font-size: 25px;
+    }
+    .mq-chat {
+      border-left: 0;
+    }
+  }
+}

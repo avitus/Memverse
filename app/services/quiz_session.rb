@@ -221,7 +221,7 @@ class QuizSession
     # A Redis failure raises, so that a question nobody could answer is never published
     @redis.pipelined do |pipe|
       pipe.hset(key, 'qq_id', question_id.to_s)
-      pipe.hset(key, 'closes_at', closes_at.to_s)
+      pipe.hset(key, 'closes_at', closes_at.to_s, 'published', '0')
       pipe.expire(key, DEFAULT_TTL)
       pipe.sadd(question_set_key, question_num.to_s)
       pipe.expire(question_set_key, DEFAULT_TTL)
@@ -234,7 +234,7 @@ class QuizSession
   # @param question_num [Integer] Position of the question in the quiz
   # @param time_allocated [Integer] Seconds players are given to answer
   def restart_answer_window(question_num, time_allocated)
-    @redis.hset(question_key(question_num), 'closes_at', closing_time(time_allocated).to_s)
+    @redis.hset(question_key(question_num), 'closes_at', closing_time(time_allocated).to_s, 'published', '1')
   end
 
   # @param question_num [Integer] Position of the question in the quiz
@@ -243,6 +243,32 @@ class QuizSession
   def open_question_id(question_num)
     question_id, closes_at = @redis.hmget(question_key(question_num), 'qq_id', 'closes_at')
     question_id if closes_at && redis_time <= closes_at.to_f
+  end
+
+  def player_question(user_id, translation)
+    number = @redis.smembers(question_set_key).map(&:to_i).max
+    return unless number
+
+    # Workers open the grading window before publishing. A reconnect must never show
+    # a question early, even if publication is being retried.
+    id, closes_at, published, submitted = @redis.hmget(question_key(number), 'qq_id', 'closes_at', 'published', "answered_by:#{user_id}")
+    return unless published == '1'
+
+    question = QuizQuestion.find_by(id: id)
+    return unless question && closes_at
+
+    public_fields = case question.question_type
+                    when 'mcq'
+                      question.attributes.slice('mc_question', 'mc_option_a', 'mc_option_b', 'mc_option_c', 'mc_option_d')
+                    when 'reference'
+                      { q_passages: question.passage_translations.to_h.slice(translation) }
+                    when 'recitation'
+                      { q_ref: question.passage }
+                    end
+    return unless public_fields
+
+    public_fields.merge(q_num: number, q_type: question.question_type, submitted: submitted.present?,
+                        time_alloc: [closes_at.to_f - ANSWER_GRACE_SECONDS - redis_time, 0].max)
   end
 
   # Save the user's one answer to a question and its score, if the question is still open.
