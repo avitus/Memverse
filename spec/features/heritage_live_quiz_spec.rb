@@ -29,6 +29,9 @@ RSpec.describe 'Heritage live quiz', type: :feature, js: true do
     JS
     visit "/live_quiz/#{quiz.id}"
     expect(page).to have_text(question.mc_question)
+    type = '[getComputedStyle(this).fontFamily.split(",")[0], getComputedStyle(this).fontSize]'
+    expect(find('.mq-reading h2').evaluate_script(type)).to eq(['Arial', '20px'])
+    expect(first('.mq-reading label span').evaluate_script(type)).to eq(['Arial', '18px'])
     expect(page).to have_no_css('.mq-solution')
     find('.mq-reading label', text: question.mc_option_b, exact_text: false).click
     click_button 'Submit answer'

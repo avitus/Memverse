@@ -592,7 +592,10 @@ As part of the modernization effort:
 ### Live quiz
 
 The Heritage live room uses a navy timer and scoreboard rail, a central question column,
-and a chat column. The question, rankings, and conversation scroll independently. A player's
+and a chat column. Reserve the Heritage serif for the page title. Inside the board, use the
+Heritage sans serif with tabular numerals for the clock. Set the question at 20px and
+answer text at 18px (18px and 17px on phones). Use regular weight for long Scripture
+passages and answer choices. The question, rankings, and conversation scroll independently. A player's
 rank, answer controls, and chat composer stay in reach during long questions and busy rounds.
 On narrow screens the clock stays above the stacked panels. Question bullets distinguish
 the active, graded, missed, and upcoming questions. The server grades each submission and

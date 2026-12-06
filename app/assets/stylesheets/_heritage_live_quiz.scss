@@ -4,6 +4,8 @@
   --mq-rail-ink: #f8fafb;
   --mq-rail-rule: #52687e;
   --mq-positive: #e2eadb;
+  --mq-question-size: 1.25rem;
+  --mq-answer-size: 1.125rem;
   .mq-rehearsal {
     display: flex;
     justify-content: flex-end;
@@ -71,7 +73,7 @@
     margin: 0;
     color: inherit;
     min-height: 0;
-    font: var(--mv-type-section);
+    font: 600 1rem/1.35 var(--mv-sans);
   }
   .mq-timer,
   .mq-scores {
@@ -85,9 +87,8 @@
     justify-content: center;
   }
   .mq-timer b {
-    font:
-      600 40px/1 Arial,
-      sans-serif;
+    font: 600 2.5rem/1 var(--mv-sans);
+    letter-spacing: -0.025em;
     font-variant-numeric: tabular-nums;
   }
   .mq-urgent {
@@ -197,10 +198,8 @@
     grid-area: question;
   }
   .mq-question header strong {
-    text-transform: uppercase;
     color: var(--mv-action);
-    font: var(--mv-type-eyebrow);
-    letter-spacing: 0.12em;
+    font: 600 0.8125rem/1.4 var(--mv-sans);
   }
   .mq-question form {
     flex: 1;
@@ -208,7 +207,12 @@
   }
   .mq-question .mq-reading h2 {
     white-space: pre-line;
-    font: 400 clamp(20px, 1.7vw, 25px) / 1.5 var(--mv-serif);
+    font: 600 var(--mq-question-size)/1.4 var(--mv-sans);
+    letter-spacing: normal;
+  }
+  .mq-question form:has(.mq-controls label) .mq-reading h2 {
+    font-weight: 400;
+    line-height: 1.5;
   }
   .mq-reading {
     padding: 2px 6px 6px 2px;
@@ -218,7 +222,7 @@
     display: grid;
     gap: 8px;
     padding: 0;
-    margin: 16px 0 0;
+    margin: 14px 0 0;
     border: 0;
     min-width: 0;
   }
@@ -229,9 +233,14 @@
     gap: 10px;
     border: 1px solid var(--mv-border);
     border-radius: 4px;
-    padding: 10px;
+    padding: 9px 12px;
     cursor: pointer;
-    font: var(--mv-type-control);
+  }
+  .mq-reading label,
+  .mq-controls input,
+  .mq-controls textarea,
+  .mq-solution {
+    font: 400 var(--mq-answer-size)/1.5 var(--mv-sans);
   }
   .mq-reading label:has(:checked) {
     border-color: var(--mv-action);
@@ -241,6 +250,7 @@
     outline: 2px solid var(--mv-brand);
   }
   .mq-reading label b {
+    font: 600 0.8125rem/1.4 var(--mv-sans);
     background: var(--mv-bg);
     color: var(--mv-muted);
     border-radius: 3px;
@@ -280,6 +290,7 @@
   }
   .mq-solution strong {
     display: block;
+    font: 600 0.8125rem/1.4 var(--mv-sans);
   }
   .mq-empty {
     justify-content: center;
@@ -308,6 +319,8 @@
     font: 600 12px/1.5 var(--mv-sans);
   }
   @media (max-width: 760px) {
+    --mq-question-size: 1.125rem;
+    --mq-answer-size: 1.0625rem;
     .mq-title h1 {
       font-size: 32px;
     }
