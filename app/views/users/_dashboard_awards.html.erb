@@ -1,0 +1,45 @@
+<section class="awards-showcase" aria-labelledby="awards-heading">
+  <div class="awards-heading">
+    <div><span class="dashboard-eyebrow">Dedication deserves a little celebration</span>
+      <h2 id="awards-heading"><%= owner ? 'Your awards' : 'Awards' %></h2></div>
+    <p><%= awards.any? { |award| award[:tier] } ? 'Small emblems. Meaningful achievements.' : 'A collection to grow into.' %></p>
+  </div>
+  <div class="awards-grid">
+    <% awards.each do |award| %>
+      <button type="button" class="award-card <%= award[:color] %> <%= 'is-unearned' unless award[:tier] %>"
+              data-finish="<%= award[:tier] %>" aria-expanded="false" aria-controls="award-detail-<%= award[:kind] %>">
+        <span class="award-art"><%= render 'quests/heritage_medal', kind: award[:kind] %></span>
+        <span class="award-title"><%= award[:name] %></span>
+        <span class="award-tier"><%= award[:label] %></span>
+        <span class="award-line"><%= award[:line] %></span>
+        <% if award[:special] %>
+          <span class="award-special"><%= award[:special] %></span>
+        <% else %>
+          <span class="award-levels" aria-label="Available finishes">
+            <% %w[Bronze Silver Gold].each do |finish| %>
+              <span class="<%= finish.downcase %> <%= 'current' if award[:tier] == finish.downcase %>"><i></i><%= finish %></span>
+            <% end %>
+          </span>
+        <% end %>
+        <span class="award-more">Explore award +</span>
+      </button>
+    <% end %>
+  </div>
+  <% awards.each do |award| %>
+    <div id="award-detail-<%= award[:kind] %>" class="award-detail <%= award[:color] %>" data-finish="<%= award[:tier] %>" hidden>
+      <div class="award-detail-art"><%= render 'quests/heritage_medal', kind: award[:kind], medal_id: "detail-#{award[:kind]}" %></div>
+      <div>
+        <span class="dashboard-eyebrow">About this award</span><h3><%= award[:name] %></h3><p><%= award[:detail] %></p>
+        <% unless award[:special] %>
+          <div class="award-tier-controls" role="group" aria-label="Preview medal finishes">
+            <% %w[Bronze Silver Gold].each do |finish| %>
+              <button type="button" data-preview="<%= finish.downcase %>" aria-pressed="<%= award[:tier] == finish.downcase %>"><%= finish %></button>
+            <% end %>
+          </div>
+        <% end %>
+        <small>Award status · <%= award[:label] %></small>
+      </div>
+      <button type="button" class="award-close" aria-label="Close award details">×</button>
+    </div>
+  <% end %>
+</section>

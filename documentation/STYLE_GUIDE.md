@@ -109,7 +109,12 @@ and accessible foregrounds. Blog search overrides the engine's legacy table with
 category, tag, and archive views share the journal layout and preserve their server filters.
 Journal categories and tags use copper labels instead of the old image icons. Excerpts decode
 HTML entities as plain text and remain escaped; journal search actions use the copper fill.
-The dashboard includes its review entry and collection distribution.
+The account Dashboard at `/users/:id` uses the pinned Dashboard · Heritage composition.
+Four award cards show the member’s earned finishes. Exploring an award or previewing a medal
+finish is local to the page. The primary column stacks collection distribution and complete
+chapters. Chapter status and reference search work together. The narrower rail shows level
+and account details, with goals and community shortcuts on the owner’s dashboard. Below
+700px the rail follows the chapters. Signed-in Today uses its separate review-card design.
 
 ### Memory verse detail
 

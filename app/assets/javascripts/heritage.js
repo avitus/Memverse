@@ -59,10 +59,71 @@ document.addEventListener('click', function (event) {
     document.querySelectorAll('[data-distribution]').forEach(function (item) { item.setAttribute('aria-pressed', String(item === button)); });
     document.querySelectorAll('[data-distribution-panel]').forEach(function (panel) { panel.hidden = panel.getAttribute('data-distribution-panel') !== button.getAttribute('data-distribution'); });
 });
-document.addEventListener('input', function (event) {
-    if (event.target.id !== 'heritage-chapter-search') return;
-    var query = event.target.value.toLowerCase();
-    document.querySelectorAll('#heritage-chapters tbody tr').forEach(function (row) { row.hidden = row.textContent.toLowerCase().indexOf(query) < 0; });
+document.addEventListener('DOMContentLoaded', function () {
+  var dashboard = document.querySelector('.dashboard-page');
+  if (!dashboard) return;
+
+  var search = dashboard.querySelector('#heritage-chapter-search');
+  var filters = dashboard.querySelectorAll('[data-chapter-filter]');
+  var rows = dashboard.querySelectorAll('.chapter-row');
+  function filterChapters() {
+    var selected = dashboard.querySelector('[data-chapter-filter][aria-pressed="true"]').dataset.chapterFilter;
+    var query = search.value.trim().toLowerCase();
+    var matches = 0;
+    rows.forEach(function (row) {
+      var reference = row.querySelector('strong').textContent.toLowerCase();
+      row.hidden = (selected !== 'All' && selected !== row.dataset.status) || !reference.includes(query);
+      if (!row.hidden) matches += 1;
+    });
+    var empty = dashboard.querySelector('[data-no-chapters]');
+    if (empty) empty.hidden = matches > 0;
+  }
+  search.addEventListener('input', filterChapters);
+  filters.forEach(function (button) {
+    button.addEventListener('click', function () {
+      filters.forEach(function (item) { item.setAttribute('aria-pressed', item === button); });
+      filterChapters();
+    });
+  });
+  var clear = dashboard.querySelector('[data-clear-chapters]');
+  if (clear) clear.addEventListener('click', function () {
+    search.value = '';
+    filters[0].click();
+    search.focus();
+  });
+
+  var cards = dashboard.querySelectorAll('.award-card');
+  function showAward(selected) {
+    cards.forEach(function (card) {
+      var open = selected === card;
+      var detail = document.getElementById(card.getAttribute('aria-controls'));
+      card.setAttribute('aria-expanded', open);
+      card.querySelector('.award-more').textContent = open ? 'Close details −' : 'Explore award +';
+      detail.hidden = !open;
+      detail.dataset.finish = card.dataset.finish;
+      detail.querySelectorAll('[data-preview]').forEach(function (button) {
+        button.setAttribute('aria-pressed', button.dataset.preview === card.dataset.finish);
+      });
+    });
+  }
+  cards.forEach(function (card) {
+    var detail = document.getElementById(card.getAttribute('aria-controls'));
+    card.addEventListener('click', function () {
+      showAward(detail.hidden ? card : null);
+    });
+    detail.querySelector('.award-close').addEventListener('click', function () {
+      showAward(null);
+      card.focus();
+    });
+    detail.querySelectorAll('[data-preview]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        detail.dataset.finish = button.dataset.preview;
+        detail.querySelectorAll('[data-preview]').forEach(function (item) {
+          item.setAttribute('aria-pressed', item === button);
+        });
+      });
+    });
+  });
 });
 
 $(function () {

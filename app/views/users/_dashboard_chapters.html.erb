@@ -1,0 +1,32 @@
+<section class="dashboard-section chapters" aria-labelledby="chapters-title">
+  <div class="dashboard-section-title">
+    <div>
+      <h2 id="chapters-title">Complete chapters</h2>
+      <p><%= chapters.empty? ? 'Complete chapters will appear here.' : 'Full chapters in the collection, with their current learning status.' %></p>
+    </div>
+    <span class="quiet-count"><%= chapters.size %></span>
+  </div>
+  <div class="chapter-tools">
+    <div class="mv-tabs" role="group" aria-label="Chapter status">
+      <% %w[All Memorized Learning].each do |status| %>
+        <button type="button" data-chapter-filter="<%= status %>" aria-pressed="<%= status == 'All' %>"><%= status %></button>
+      <% end %>
+    </div>
+    <input type="search" aria-label="Find a chapter" placeholder="Find a chapter…" id="heritage-chapter-search">
+  </div>
+  <% chapters.each do |status, reference| %>
+    <div class="chapter-row" data-status="<%= status %>">
+      <span class="chapter-symbol" aria-hidden="true"><%= status == 'Memorized' ? '✓' : '○' %></span>
+      <strong><%= reference %></strong><span class="chapter-status <%= 'is-memorized' if status == 'Memorized' %>"><%= status %></span>
+    </div>
+  <% end %>
+  <% if chapters.empty? %>
+    <div class="dashboard-empty"><h3>Every chapter starts with a verse.</h3>
+      <% if owner %><p>Add verses from a chapter you want to learn.</p><%= link_to 'Add verses →', add_verse_path %><% end %>
+    </div>
+  <% else %>
+    <div class="dashboard-empty" data-no-chapters hidden><h3>No chapters match.</h3><p>Try another reference or clear the filters.</p>
+      <button type="button" class="quiet-action" data-clear-chapters>Clear filters →</button>
+    </div>
+  <% end %>
+</section>

@@ -24,7 +24,7 @@ RSpec.describe 'Heritage typography', type: :feature, js: true do
       manage_verses_path => '.mv-manage .top-heading h2',
       add_verse_path => '.av-heading h1',
       progress_path => '.heritage-page-heading h1',
-      user_path(user) => '.heritage-page-heading h1',
+      user_path(user) => '.dashboard-heading h1',
       update_profile_path => '.white-box-with-margins > h1',
       passage_review_path => '.heritage-passage-heading h1'
     }.each do |path, selector|

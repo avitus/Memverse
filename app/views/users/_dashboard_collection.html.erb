@@ -1,0 +1,38 @@
+<% statuses = %w[Memorized Learning Pending] %>
+<% total = counts.values_at(*statuses).sum(&:to_i) %>
+<section class="dashboard-section" aria-labelledby="collection-title">
+  <div class="dashboard-section-title">
+    <div>
+      <h2 id="collection-title"><%= owner ? 'Your verse collection' : 'Verse collection' %></h2>
+      <p><%= pluralize(total, 'verse') %> · <%= counts['Memorized'].to_i %> memorized · <%= counts['Learning'].to_i %> learning · <%= counts['Pending'].to_i %> pending</p>
+    </div>
+    <% if owner %><%= link_to 'Add verses +', add_verse_path, class: 'dashboard-text-link' %><% end %>
+  </div>
+  <div class="collection-bar" aria-hidden="true">
+    <% statuses.each do |status| %>
+      <% if counts[status].to_i.positive? %>
+        <span class="<%= status.downcase %>" style="width:<%= counts[status].fdiv(total) * 100 %>%"></span>
+      <% end %>
+    <% end %>
+  </div>
+  <div class="collection-legend"><% statuses.each do |status| %><span><i class="<%= status.downcase %>"></i><%= status %></span><% end %></div>
+  <div class="mv-tabs" role="group" aria-label="Verse distribution">
+    <% distributions.each_key do |group| %>
+      <button type="button" data-distribution="<%= group %>" aria-pressed="<%= group == 'Testament' %>">By <%= group.downcase %></button>
+    <% end %>
+  </div>
+  <% distributions.each do |group, rows| %>
+    <div data-distribution-panel="<%= group %>" <%= 'hidden' if group == 'Genre' %>>
+      <table class="distribution-table" aria-label="Verse distribution by <%= group.downcase %>">
+        <thead><tr><th scope="col"><%= group %></th><th scope="col">Memorized</th><th scope="col">Learning</th></tr></thead>
+        <tbody>
+          <% rows.each do |label, values| %>
+            <tr><th scope="row"><%= label %></th><td><%= values['Memorized'] %></td><td><%= values['Learning'] %></td></tr>
+          <% end %>
+        </tbody>
+        <tfoot><tr><th scope="row">Total</th><td><%= counts['Memorized'].to_i %></td><td><%= counts['Learning'].to_i %></td></tr></tfoot>
+      </table>
+    </div>
+  <% end %>
+  <p class="distribution-note">Pending verses are counted separately from learning and memorized verses.</p>
+</section>
