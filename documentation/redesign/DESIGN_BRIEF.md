@@ -229,3 +229,9 @@ What goes away or merges:
   this redesign would close.
 - `documentation/VOICE_PRACTICE_FEATURE.md`, `QUIZ_SYSTEM.md`: recent
   features whose UI should be preserved.
+
+### Signed-in Community menu
+
+The Heritage header links to Blog and Forum. For seven days after first publication, the latest Memverse blog article appears with a “New article” label. Editing a post leaves its publication date intact. To highlight a forum discussion, pin it in its board. The menu shows the most recently active eligible pin in a board the member can read, for seven days after its latest post. Unpinning it removes it from consideration.
+
+Rails selects the eligible highlights for the signed-in member. React renders the menu and handles dismissal. Rebuild its committed asset with `npm run build:community-menu`.

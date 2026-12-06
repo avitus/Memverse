@@ -16,3 +16,4 @@
 //= link heritage_chapter_review.js
 //= link heritage_live_quiz.js
 //= link heritage_forum.js
+//= link heritage_community_menu.js
