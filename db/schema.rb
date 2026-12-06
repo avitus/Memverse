@@ -776,6 +776,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_10_17_174227) do
     t.integer "moderation_state", null: false
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.index ["content"], name: "thredded_posts_content_fts", type: :fulltext
     t.index ["messageboard_id"], name: "index_thredded_posts_on_messageboard_id"
     t.index ["moderation_state", "updated_at"], name: "index_thredded_posts_for_display", order: { updated_at: :desc }
     t.index ["moderation_state"], name: "index_thredded_posts_on_moderation_state"
@@ -846,6 +847,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_10_17_174227) do
     t.index ["moderation_state", "sticky", "updated_at"], name: "index_thredded_topics_for_display"
     t.index ["moderation_state"], name: "index_thredded_topics_on_moderation_state"
     t.index ["slug"], name: "index_thredded_topics_on_slug", unique: true, length: 191
+    t.index ["title"], name: "thredded_topics_title_fts", type: :fulltext
     t.index ["user_id"], name: "index_thredded_topics_on_user_id"
   end
 

@@ -317,6 +317,18 @@ chapter visible. The legacy picker and reader remain outside Heritage.
 Run `npm run build:chapter-review` and commit
 `vendor/assets/javascripts/heritage_chapter_review.js` with source changes.
 
+## Community forum
+
+The Heritage forum mounts React at `/forum` through Thredded’s shared page partial.
+The board directory, topic lists, conversations, editors, preferences, moderation
+and error screens share the Heritage typography, responsive navigation and page layout.
+Navigation and actions come from the mounted engine and its policies. Thredded owns
+form submissions, recipient autocomplete, preview, quoting, pagination and read state.
+React retains the original controls and sanitized post bodies when laying out a page.
+Rebuild the committed Sprockets asset with `npm run build:forum` after changing
+`app/javascript/forum/`.
+
+
 ## Color Palette
 
 ### Primary Colors

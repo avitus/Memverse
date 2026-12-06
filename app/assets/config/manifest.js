@@ -15,3 +15,4 @@
 //= link heritage_passage_review.js
 //= link heritage_chapter_review.js
 //= link heritage_live_quiz.js
+//= link heritage_forum.js

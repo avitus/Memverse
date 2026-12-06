@@ -4,14 +4,16 @@
     
     <%= link_to main_app.upvote_thredded_vote_path(topic), 
         class: "vote-button upvote #{vote_direction == 'up' ? 'voted' : ''}",
+        aria: { label: 'Upvote this topic' },
         data: { action: 'upvote' } do %>
       <span class="vote-arrow">▲</span>
     <% end %>
     
-    <span class="vote-score"><%= topic.vote_score %></span>
+    <span class="vote-score" aria-live="polite" aria-atomic="true"><%= topic.vote_score %></span>
     
     <%= link_to main_app.downvote_thredded_vote_path(topic), 
         class: "vote-button downvote #{vote_direction == 'down' ? 'voted' : ''}",
+        aria: { label: 'Downvote this topic' },
         data: { action: 'downvote' } do %>
       <span class="vote-arrow">▼</span>
     <% end %>
@@ -23,7 +25,7 @@
           style: "font-size: 0.8em; margin-left: 10px;" %>
     <% end %>
   <% else %>
-    <span class="vote-score"><%= topic.vote_score %></span>
+    <span class="vote-score" aria-live="polite" aria-atomic="true"><%= topic.vote_score %></span>
     <span class="login-to-vote" style="font-size: 0.8em; color: #666; margin-left: 10px;">
       <%= link_to "Login to vote", main_app.new_user_session_path %>
     </span>

@@ -21,7 +21,7 @@
   
   <!-- Follow button moved below started-by section -->
   <div class="thredded--topic-header--actions">
-    <% if thredded_current_user %>
+    <% if thredded_signed_in? %>
       <% if topic.followed? %>
         <div class="thredded--topic-header--follow-info">
           <%= button_to topic.unfollow_path, form: {class: 'thredded--topic-header--follow-info--unfollow'} do %>

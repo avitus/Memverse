@@ -1,0 +1,17 @@
+<%= tag.div id: 'thredded--container', class: thredded_container_classes + ['hf-forum'], data: thredded_container_data do %>
+  <%= tag.div id: 'heritage-forum', data: { config: heritage_forum_config.to_json } %>
+  <div data-forum-fallback>
+    <%= render 'thredded/shared/header' %>
+    <div data-forum-body>
+      <%= render 'thredded/shared/flash_messages' %>
+      <%= yield :thredded_page_content %>
+    </div>
+  </div>
+  <% if Thredded.currently_online_enabled && active_users.present? %>
+    <details class="hf-online">
+      <summary><%= t('thredded.users.currently_online') %></summary>
+      <%= render 'thredded/shared/currently_online/user_list', users: active_users %>
+    </details>
+  <% end %>
+<% end %>
+<%= javascript_include_tag 'heritage_forum', nonce: true %>
