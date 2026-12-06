@@ -15,12 +15,14 @@ RSpec.describe 'Heritage React Reference Test', type: :feature, js: true do
     mv = FactoryBot.create(:memverse, user: user, verse: verse)
     login_as(user, scope: :user)
     visit test_ref_path
-    expect(page).to have_css('#reference-question-heading', text: 'Question 1')
+    expect(page).to have_css('#reference-question-heading', text: 'QUESTION 1')
     expect(page).to have_css('.reference-test-scripture', exact_text: verse.text)
+    expect(page).to have_css('.reference-session [role=meter][aria-valuenow="10"]')
+    expect(page).to have_css('.prior-questions .history-empty', text: 'Your first answer will appear here.')
     expect(page).to have_css('#reference-answer:focus')
     fill_in 'reference-answer', with: 'Psalm 117:1'
     find('#reference-answer').send_keys(:enter)
-    expect(page).to have_css('#reference-question-heading', text: 'Question 2')
+    expect(page).to have_css('#reference-question-heading', text: 'QUESTION 2')
     expect(page).to have_css('.reference-test-history li', text: 'Perfect!')
     expect(user.reload.ref_grade).to eq(19)
     expect(mv.reload.ref_interval).to eq(9)
@@ -29,9 +31,15 @@ RSpec.describe 'Heritage React Reference Test', type: :feature, js: true do
     expect(page).to have_css('#reference-answer:focus')
     fill_in 'reference-answer', with: 'Ps 117:2'
     click_button 'Check reference'
-    expect(page).to have_css('#reference-question-heading', text: 'Question 3')
+    expect(page).to have_css('#reference-question-heading', text: 'QUESTION 3')
     expect(page).to have_css('.reference-test-history li', count: 2)
-    expect(first('.reference-test-history li')).to have_text('Correct book and chapter.')
+    within(first('.reference-test-history li')) do
+      expect(page).to have_css('.attempt-answer', text: 'Ps 117:2')
+      expect(page).to have_css('.attempt-score', text: '5/10')
+      expect(page).to have_text('Correct book and chapter.')
+    end
+    expect(page).to have_css('.reference-session [role=meter][aria-valuenow="23"]')
+    expect(page).to have_css('.history-heading', text: '2 answered')
     expect(user.reload.ref_grade).to eq(23)
     expect(mv.reload.ref_interval).to eq(5)
     browser = page.driver.browser
@@ -50,10 +58,10 @@ RSpec.describe 'Heritage React Reference Test', type: :feature, js: true do
     alternate.update_columns(next_ref_test: Date.tomorrow)
     login_as(user, scope: :user)
     visit test_ref_path
-    expect(page).to have_css('#reference-question-heading', text: 'Question 1')
+    expect(page).to have_css('#reference-question-heading', text: 'QUESTION 1')
     fill_in 'reference-answer', with: 'Psalm 118:1'
     click_button 'Check reference'
-    expect(page).to have_css('#reference-question-heading', text: 'Question 2')
+    expect(page).to have_css('#reference-question-heading', text: 'QUESTION 2')
     expect(page).to have_css('.reference-test-history', text: 'Perfect!')
     expect(first.reload.ref_interval).to eq(9)
     expect(alternate.reload.ref_interval).to eq(6)

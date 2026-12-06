@@ -238,8 +238,11 @@ grade, using the existing authenticated endpoints and Rails CSRF token. Only aft
 both saves succeed are the grade and history updated and the next question loaded.
 Failed question loads can be retried independently; an uncertain save requires a
 reload rather than repeating a write. The page supports Enter submission, book-name
-suggestions, composition input, a native recall meter, and an empty active-pool state.
-Verse text and prior answers are rendered as text. The legacy page remains available
+suggestions, composition input, and an empty active-pool state. A compact speedometer
+shows the saved recall percentage beside the due count and respects reduced motion.
+The panel below it starts empty and lists this session’s saved answers newest first,
+with the correct reference, submitted answer, and points earned. Both sections move
+below the question on narrow screens. Verse text and prior answers are rendered as text. The legacy page remains available
 outside Heritage.
 
 Run `npm run build:reference-test` and commit

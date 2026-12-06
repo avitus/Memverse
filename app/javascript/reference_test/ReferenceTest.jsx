@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { RecallDial } from './RecallDial';
 import { nextGrade } from './scoring';
 
 async function requestJSON(path, signal, csrf) {
@@ -7,6 +8,27 @@ async function requestJSON(path, signal, csrf) {
     headers: { Accept: 'application/json', ...(csrf === undefined ? {} : { 'X-CSRF-Token': csrf }) } });
   if (!response.ok || response.redirected) throw new Error('Request failed');
   return response.json();
+}
+
+function PriorQuestions({ history, labels }) {
+  return <section className="prior-questions" aria-labelledby="reference-history-heading">
+    <header className="history-heading">
+      <h2 id="reference-history-heading">{labels.history}</h2>
+      <span>{history.length} {labels.answered}</span>
+    </header>
+    {history.length === 0 && <p className="history-empty">{labels.historyEmpty}</p>}
+    <ol className="reference-test-history" aria-labelledby="reference-history-heading" aria-live="polite" aria-relevant="additions" tabIndex={0}>
+      {history.map(item => <li key={item.number}>
+        <div className="attempt-heading">
+          <span className="attempt-number" aria-label={labels.question + ' ' + item.number}>Q{item.number}</span>
+          <strong>{item.reference}</strong>
+          <span className="attempt-score" data-points={item.points}>{item.points}<small>/10</small></span>
+        </div>
+        <p className="attempt-answer">{labels.yourAnswer}: {item.answer || labels.noAnswer}</p>
+        <p className="attempt-result">{labels.scores[item.points]}</p>
+      </li>)}
+    </ol>
+  </section>;
 }
 
 export function ReferenceTest({ config, score, validReference }) {
@@ -109,18 +131,16 @@ export function ReferenceTest({ config, score, validReference }) {
           </form>
         </>}
       </section>
-      <aside className="reference-test-summary">
-        <h2>{labels.recall}</h2><p className="reference-test-grade"><strong>{grade}%</strong></p>
-        <meter min="0" max="100" value={grade} aria-label={labels.recall} />
-        <p>{labels.due}: <strong>{question ? question.due_refs : '—'}</strong></p>
-        {question?.mv && question.due_refs === 0 && <p>{labels.extraPractice}</p>}
-        <h2 id="reference-history-heading">{labels.history}</h2>
-        <ol className="reference-test-history" aria-labelledby="reference-history-heading" aria-live="polite" aria-relevant="additions">
-          {history.map(item => <li key={item.number}>
-            <strong>{item.reference}</strong><p>{labels.yourAnswer}: {item.answer || labels.noAnswer}</p>
-            <p>{labels.scores[item.points]} <span>({item.points}/10)</span></p>
-          </li>)}
-        </ol>
+      <aside className="reference-session" aria-labelledby="reference-recall-heading">
+        <div className="reference-test-summary">
+          <div>
+            <h2 id="reference-recall-heading">{labels.recall}</h2>
+            <div className="recall-due"><strong>{question ? question.due_refs : '—'}</strong> {question?.due_refs === 1 ? labels.dueOne : labels.dueOther}</div>
+          </div>
+          <RecallDial grade={grade} label={labels.recall} />
+          {question?.mv && question.due_refs === 0 && <p className="practice-note">{labels.extraPractice}</p>}
+        </div>
+        <PriorQuestions labels={labels} history={history} />
       </aside>
     </div>
   </main>;

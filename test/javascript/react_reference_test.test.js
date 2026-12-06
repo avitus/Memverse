@@ -6,7 +6,8 @@ import { scoreAnswer, nextGrade } from '../../app/javascript/reference_test/scor
 import { memverseLib } from './helpers';
 
 const labels = { title: 'Reference test', progress: 'Progress', question: 'Question', reference: 'Reference',
-  formatHelp: 'Enter a reference', submit: 'Check reference', recall: 'Reference recall', due: 'Due',
+  formatHelp: 'Enter a reference', submit: 'Check reference', recall: 'Reference recall', dueOne: 'reference due today', dueOther: 'references due today',
+  answered: 'answered', historyEmpty: 'Your first answer will appear here.',
   extraPractice: 'Keep practicing', history: 'Prior questions', yourAnswer: 'Your answer', noAnswer: 'No answer',
   scores: { 0: 'Incorrect', 1: 'Correct book', 5: 'Correct chapter', 10: 'Perfect' }, loading: 'Loading', saving: 'Saving',
   loadError: 'Load failed', retry: 'Retry', saveError: 'Save uncertain; reload', reload: 'Reload', empty: 'No active references', add: 'Add verses' };
@@ -52,8 +53,10 @@ describe('React Reference Test', () => {
     expect(document.querySelector('blockquote').textContent).toBe(question().mv.text);
     expect(document.activeElement).toBe(document.querySelector('input'));
     expect(document.querySelectorAll('datalist option')).toHaveLength(3);
-    expect(document.querySelector('meter').value).toBe(10);
+    expect(Number(document.querySelector('[role=meter]').getAttribute('aria-valuenow'))).toBe(10);
     expect(document.querySelector('#reference-question-heading').textContent).toBe('Question 1');
+    expect(document.querySelector('.history-empty').textContent).toBe(labels.historyEmpty);
+    expect(document.querySelector('.recall-due').textContent).toBe('1 reference due today');
     await answer('Psalm 117:1');
     expect(document.querySelector('input').dataset.valid).toBe('true');
     expect(posts()).toHaveLength(0);
@@ -67,7 +70,7 @@ describe('React Reference Test', () => {
       .mockResolvedValueOnce(response(question(1, { due_refs: 0 })));
     await mount(); await answer('Psalm 117:1'); await submit(); await submit();
     expect(fetch).toHaveBeenCalledTimes(2);
-    expect(document.querySelector('meter').value).toBe(10);
+    expect(Number(document.querySelector('[role=meter]').getAttribute('aria-valuenow'))).toBe(10);
     expect(document.querySelector('input').disabled).toBe(true);
     await act(async () => finishScore(response({ msg: 'Score recorded' })));
     expect(fetch).toHaveBeenCalledTimes(3);
@@ -75,7 +78,11 @@ describe('React Reference Test', () => {
     await act(async () => finishGrade(response(19)));
     expect(fetch.mock.calls.map(([path]) => path)).toEqual(['/test_next_ref.json', '/score_ref/1/10.json', '/save_ref_grade/19.json', '/test_next_ref.json']);
     expect(posts().every(([, options]) => options.headers['X-CSRF-Token'] === 'csrf-token' && options.credentials === 'same-origin')).toBe(true);
-    expect(document.querySelector('meter').value).toBe(19);
+    expect(Number(document.querySelector('[role=meter]').getAttribute('aria-valuenow'))).toBe(19);
+    expect(document.querySelector('.reference-session .attempt-score').textContent).toBe('10/10');
+    expect(document.querySelector('.recall-needle').style.transform).toBe('rotate(-55.8deg)');
+    expect(document.querySelector('.history-heading').textContent).toContain('1 answered');
+    expect(document.querySelector('.history-empty')).toBeNull();
     expect(document.querySelector('.reference-test-history').textContent).toContain('Perfect');
     expect(document.querySelector('#reference-question-heading').textContent).toBe('Question 2');
     expect(document.querySelector('input').value).toBe('');
@@ -102,7 +109,7 @@ describe('React Reference Test', () => {
       .mockResolvedValueOnce(response(19)).mockRejectedValueOnce(new Error('Offline'));
     await retry(); await answer('Psalm 117:1'); await submit();
     expect(document.querySelector('[role="alert"]').textContent).toContain('Load failed');
-    expect(document.querySelector('meter').value).toBe(19);
+    expect(Number(document.querySelector('[role=meter]').getAttribute('aria-valuenow'))).toBe(19);
     expect(document.querySelectorAll('.reference-test-history li')).toHaveLength(1);
     fetch.mockResolvedValueOnce(response(question(2)));
     await retry();
@@ -126,7 +133,7 @@ describe('React Reference Test', () => {
     expect(document.querySelector('[role="alert"] a').getAttribute('href')).toBe('/test_ref');
     await submit();
     expect(fetch).toHaveBeenCalledTimes(count);
-    expect(document.querySelector('meter').value).toBe(10);
+    expect(Number(document.querySelector('[role=meter]').getAttribute('aria-valuenow'))).toBe(10);
     expect(document.querySelectorAll('.reference-test-history li')).toHaveLength(0);
   });
 
