@@ -1,0 +1,6 @@
+<% page_title t('page_titles.chapter_review') %>
+<% content_for :head do %>
+  <%= javascript_include_tag 'heritage_chapter_review', defer: true %>
+<% end %>
+<%= tag.div id: 'heritage-chapter-review', data: { config: chapter_review_config.to_json } %>
+<noscript><p><%= t('chapter_review.javascript_required', default: 'Please enable JavaScript to review chapters.') %></p></noscript>

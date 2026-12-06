@@ -290,6 +290,25 @@ Run `npm run build:passage-review` after reader changes. Shared word-renderer ed
 also require `npm run build:passage-words` (and the Learn bundle when applicable).
 Commit the generated bundles with their source changes.
 
+### Chapter Review
+
+The Heritage chapter picker (`/pre_chapter`) and reader (`/test_chapter`) mount
+`app/javascript/chapter_review/index.jsx`. Rails supplies the signed-in user's
+complete chapters and the selected chapter's ordered verses, including verse zero
+where present. React owns typed answers, live feedback, show/hide controls,
+confirmed rating advancement, accumulated chapter text, and completion.
+
+The reader reuses `verseFeedback` in plain-text mode with first-letter typing
+and feedback enabled, as on the legacy chapter page. Ratings use the existing
+`mark_test_quick` schedule updates even for verses not due today. Early reviews
+keep their existing due dates and intervals. Duplicate
+submissions are locked, and an uncertain response requires reloading because
+that endpoint is not idempotent. Completion stays on the page with the full
+chapter visible. The legacy picker and reader remain outside Heritage.
+
+Run `npm run build:chapter-review` and commit
+`vendor/assets/javascripts/heritage_chapter_review.js` with source changes.
+
 ## Color Palette
 
 ### Primary Colors

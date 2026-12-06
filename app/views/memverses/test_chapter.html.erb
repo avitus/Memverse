@@ -1,3 +1,6 @@
+<% if heritage_enabled? %>
+  <%= render 'heritage_chapter_review' %>
+<% else %>
 <% page_title I18n.t :chapter_review, :scope => 'page_titles' %>
 
 <div class="white-box-bg">
@@ -214,4 +217,4 @@
 		})
 	});
 </script>
-
+<% end %>

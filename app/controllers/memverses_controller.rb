@@ -893,12 +893,10 @@ class MemversesController < ApplicationController
 
     @show_feedback = true
 
-    if params[:book_chapter].split.length == 3
-      bk_num, bk_name, ch = params[:book_chapter].split
-      bk = bk_num + " " + bk_name
-    else
-      bk, ch = params[:book_chapter].split
-    end
+    reference = /\A(.+?)\s+([1-9]\d*)\z/.match(params[:book_chapter].to_s.strip)
+    return redirect_to pre_chapter_path unless reference
+
+    bk, ch = reference.captures
 
     logger.info("* Testing chapter: #{bk} #{ch}")
 
@@ -907,12 +905,8 @@ class MemversesController < ApplicationController
     if @chapter
       @bk_ch        = bk + " " + ch
 
-      bk = "Psalms" if bk == "Psalm"
-
       # verse could be 0 or 1
-      @verse        = current_user.memverses.joins(:verse).
-                      where("verses.book = ? and verses.chapter = ?", bk, ch).
-                      order("verses.versenum").first.verse.versenum
+      @verse        = @chapter.first.verse.versenum
       @final_verse  = @chapter.length
       @final_verse -= 1 if @verse == 0
     else

@@ -30,6 +30,28 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
+  chapter_review:
+    title: "Chapter Review"
+    choose: "Choose a chapter"
+    introduction: "Review an entire chapter, including verses that are not due today. Reviewed verses will be omitted from your regular memorization session today."
+    empty: "Chapter Review lets you review an entire chapter. You do not have any complete active chapters in your account yet."
+    add: "Add more verses"
+    memorized: "Memorized"
+    learning: "Learning"
+    chooseAnother: "Choose another chapter"
+    practice: "Practice this verse"
+    typeVerse: "Type the verse"
+    rate: "Rate your performance"
+    feedback: "Live feedback"
+    waiting: "Waiting for you to begin typing…"
+    correct: "Correct"
+    saving: "Saving your rating…"
+    saveError: "Your rating could not be confirmed. It may already have been saved. Reload to check your chapter before continuing."
+    reload: "Reload chapter review"
+    complete: "Chapter reviewed."
+    completedCount: "Verses reviewed"
+    progress: "View progress"
+    javascript_required: "Please enable JavaScript to review chapters."
   passage_review:
     title: "Passage review"
     passages: "Passages"

@@ -477,3 +477,15 @@
     .onboarding-popular { max-height:480px; }
   }
 }
+
+.mv-heritage {
+  .chapter-review { max-width:1000px; margin:auto; }
+  .chapter-review-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; list-style:none; padding:0; margin:32px 0; }
+  .chapter-review-choices a { display:block; padding:24px; border:1px solid var(--mv-border); border-radius:6px; background:var(--mv-surface); }
+  .chapter-review-choices strong { display:block; font:24px/1.5 Georgia,serif; }
+  .chapter-review-choices span { font-size:13px; color:var(--mv-muted); }
+  #chapter-review-guess { width:100%; min-height:180px; font:20px/1.7 Georgia,serif; resize:vertical; }
+  .chapter-review-context { margin-top:32px; border-top:1px solid var(--mv-border); padding-top:24px; }
+  #chapter-review-text { font:22px/1.8 Georgia,serif; overflow-wrap:anywhere; white-space:pre-wrap; }
+  #chapter-review-text sup { color:var(--mv-muted); font:12px Arial,sans-serif; }
+}

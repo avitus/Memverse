@@ -20,6 +20,7 @@
     "build:learn": "esbuild app/javascript/learn/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_learn.js",
     "build:reference-test": "esbuild app/javascript/reference_test/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_reference_test.js",
     "build:quick-start": "esbuild app/javascript/quick_start/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_quick_start.js",
+    "build:chapter-review": "esbuild app/javascript/chapter_review/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_chapter_review.js",
     "build:passage-review": "esbuild app/javascript/passage_review/reader.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_passage_review.js"
   },
   "devDependencies": {

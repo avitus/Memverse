@@ -13,3 +13,4 @@
 //= link heritage_reference_test.js
 //= link heritage_quick_start.js
 //= link heritage_passage_review.js
+//= link heritage_chapter_review.js
