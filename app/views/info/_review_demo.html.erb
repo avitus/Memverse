@@ -1,0 +1,11 @@
+<article class="heritage-resource heritage-demo-page" data-review-demo>
+  <h1>Try a review</h1>
+  <h2>Romans 12:2 <small>NIV</small></h2>
+  <blockquote><%= @prior_versenum %>. <%= @prior_text %></blockquote>
+  <label for="demo-recall">Type verse <%= @current_versenum %> from memory.</label>
+  <textarea id="demo-recall" rows="4" autocomplete="off" spellcheck="false"></textarea>
+  <details><summary>Show verse</summary><p data-demo-text><%= @text %></p></details>
+  <button type="button" data-check-recall>Check my recall</button>
+  <p role="status"></p>
+  <%= link_to 'Create your free account', new_user_registration_path %>
+</article>

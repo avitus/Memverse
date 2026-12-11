@@ -73,7 +73,7 @@
 .lp .landing-community { margin:0 64px 50px;border-top:1px solid var(--line);padding-top:30px;display:grid;grid-template-columns:1fr 1.8fr;gap:35px }
 .lp .landing-community h2 { font-size:27px;font-weight:550;letter-spacing:-.6px;margin:10px 0 }
 .lp .landing-community p { font-size:11px;color:var(--muted) }
-.lp .community-links { display:grid;grid-template-columns:repeat(3,1fr);gap:25px }
+.lp .community-links { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px }
 .lp .community-links a { display:flex;flex-direction:column;padding:14px 0 0;border-top:3px solid #4e83b8;gap:12px }
 .lp .community-links a:nth-child(2) { border-top-color:#dd8465 }
 .lp .community-links a:nth-child(3) { border-top-color:#9b7bb8 }

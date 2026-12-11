@@ -1,0 +1,10 @@
+<header class="heritage-resource heritage-rankings">
+  <h1>Leaderboards</h1>
+  <nav aria-label="Leaderboard filters">
+    <% [['Individual', leaderboard_path], ['Church', churchboard_path], ['Group', groupboard_path],
+        ['State', stateboard_path], ['Country', countryboard_path], ['Referrals', referralboard_path]].each do |label, path| %>
+      <%= link_to label, path, 'aria-current': ('page' if current_page?(path)) %>
+    <% end %>
+  </nav>
+  <%= link_to 'One Church', memverse_clock_path %>
+</header>

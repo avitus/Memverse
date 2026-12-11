@@ -9,6 +9,39 @@ RSpec.describe 'Heritage staging pages', type: :request do
     ENV['MEMVERSE_HERITAGE'] = original
   end
 
+  it 'keeps passage review primary and takes learners directly to practice' do
+    member = FactoryBot.create(:user)
+    FactoryBot.create(:memverse, user: member)
+    sign_in member
+    get root_path
+    header = Nokogiri::HTML(response.body).at_css('.heritage-header')
+    expect(header.at_xpath(".//a[text()='Learn']")['href']).to eq(drill_verse_path)
+    expect(header.at_xpath(".//a[text()='Review']")['href']).to eq(passage_review_path)
+    expect(header.css('summary').map(&:text)).to include('Account')
+    expect(header.css('a').map { |link| link['href'] }).not_to include(search_verse_path)
+  end
+
+  it 'exposes discovery, a no-account review, and help from public pages' do
+    get root_path
+    destinations = Nokogiri::HTML(response.body).css('a').map { |link| link['href'] }
+    expect(destinations).to include(popular_path, leaderboard_path, demo_path)
+    get demo_path
+    expect(Nokogiri::HTML(response.body).at_css('[data-review-demo] textarea')).to be_present
+    get faq_path
+    topics = Nokogiri::HTML(response.body).css('[aria-label="Help topics"] a').map { |link| link['href'] }
+    expect(topics).to contain_exactly(tutorial_path, supermemo_path, contact_path)
+  end
+
+  it 'preserves all ranking links and selects the filter for each bookmarked URL' do
+    paths = [leaderboard_path, churchboard_path, groupboard_path, stateboard_path, countryboard_path, referralboard_path]
+    paths.each do |path|
+      get path
+      links = Nokogiri::HTML(response.body).css('[aria-label="Leaderboard filters"] a')
+      expect(links.map { |link| link['href'] }).to eq(paths)
+      expect(links.select { |link| link['aria-current'] == 'page' }.map { |link| link['href'] }).to eq([path])
+    end
+  end
+
   it 'renders real authentication forms with accessible password controls' do
     {
       new_user_session_path => ['Sign in.', '/users/sign_in'],

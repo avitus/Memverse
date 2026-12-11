@@ -5,3 +5,14 @@
 <% end %>
 <%= tag.div id: 'heritage-home-dashboard', data: { config: config.to_json } %>
 <noscript><p><%= dashboard_translation('javascript_required') %></p></noscript>
+
+<details class="heritage-related">
+  <summary>Other review modes</summary>
+  <nav aria-label="Other review modes">
+    <%= link_to 'Single-verse review', test_verse_quick_path %>
+    <%= link_to 'Practice references', test_ref_path %>
+    <%= link_to 'Accuracy test', test_accuracy_path %>
+    <%= link_to 'Chapter review', pre_chapter_path %>
+    <%= link_to 'Voice review', voice_review_path %>
+  </nav>
+</details>

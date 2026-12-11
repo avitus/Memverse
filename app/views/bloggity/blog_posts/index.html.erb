@@ -4,6 +4,7 @@
 <% content_for :body_css do %>id='bloggity_container'<% end -%>
 
 <% if heritage_enabled? %>
+  <%= link_to 'Community news', main_app.news_path if user_signed_in? %>
   <% category = Bloggity::BlogCategory.find_by(id: params[:category_id]) if params[:category_id].present? %>
   <% heading = if params[:tag_name].present?
     "Articles tagged “#{params[:tag_name]}”."

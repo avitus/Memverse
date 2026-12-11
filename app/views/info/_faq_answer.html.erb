@@ -1,0 +1,9 @@
+<% if heritage_enabled? %>
+  <details class="heritage-faq-answer">
+    <summary><%= question %></summary>
+    <%= yield %>
+  </details>
+<% else %>
+  <h2 class="question"><%= question %></h2>
+  <div class="answer"><%= yield %></div>
+<% end %>

@@ -15,3 +15,8 @@
     <p><%= link_to 'Preview the quiz room', url_for(only_path: true, quiz: @quiz.id, preview: 1), class: 'heritage-secondary' %></p>
   <% end %>
 <% end %>
+
+<nav class="heritage-related" aria-label="Quiz questions">
+  <%= link_to 'My quiz questions', quiz_questions_path %>
+  <%= link_to 'Submit a question', submit_question_path %>
+</nav>

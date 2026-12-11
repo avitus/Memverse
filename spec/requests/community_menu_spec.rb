@@ -23,11 +23,13 @@ RSpec.describe 'Heritage Community menu', type: :request do
     JSON.parse(element['data-destinations'])
   end
 
-  it 'supplies both destination links without any highlights on a quiet week' do
+  it 'supplies the community destinations without any highlights on a quiet week' do
     menu = open_home
     expect(menu).to eq([
       { 'label' => 'Blog', 'href' => bloggity.root_path, 'highlight' => nil },
-      { 'label' => 'Forum', 'href' => thredded.root_path, 'highlight' => nil }
+      { 'label' => 'Forum', 'href' => thredded.root_path, 'highlight' => nil },
+      { 'label' => 'Live quiz', 'href' => live_quiz_path },
+      { 'label' => 'Leaderboards', 'href' => leaderboard_path }
     ])
   end
 
@@ -48,15 +50,16 @@ RSpec.describe 'Heritage Community menu', type: :request do
   end
 
   it 'highlights only a visible, pinned topic with recent activity' do
+    forum_highlight = -> { open_home.find { |item| item['label'] == 'Forum' }['highlight'] }
     board = Thredded::Messageboard.create!(name: 'Discussion')
     topic = Thredded::Topic.create!(user: member, messageboard: board, title: 'Practice ideas', sticky: false)
-    expect(open_home.last['highlight']).to be_nil
+    expect(forum_highlight.call).to be_nil
     topic.update_columns(sticky: true, last_post_at: 2.days.ago, moderation_state: :approved)
-    expect(open_home.last['highlight']).to include('title' => topic.title, 'label' => 'Active topic',
+    expect(forum_highlight.call).to include('title' => topic.title, 'label' => 'Active topic',
                                                    'href' => thredded.messageboard_topic_path(board, topic))
     topic.update_column(:moderation_state, :blocked)
-    expect(open_home.last['highlight']).to be_nil
+    expect(forum_highlight.call).to be_nil
     topic.update_columns(moderation_state: :approved, last_post_at: 8.days.ago)
-    expect(open_home.last['highlight']).to be_nil
+    expect(forum_highlight.call).to be_nil
   end
 end

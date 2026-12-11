@@ -215,3 +215,22 @@ document.addEventListener('DOMContentLoaded', function () {
     } catch (_) { /* Use the default scroll position. */ }
   });
 });
+
+document.addEventListener('click', function (event) {
+  if (!event.target.closest('[data-check-recall]')) return;
+  var demo = event.target.closest('[data-review-demo]');
+  function words(text) {
+    return text.toLowerCase().replace(/['’]/g, '').match(/[a-z]+/g) || [];
+  }
+  var expected = words(demo.querySelector('[data-demo-text]').textContent);
+  var attempt = words(demo.querySelector('textarea').value);
+  var correct = 0;
+  while (correct < expected.length && expected[correct] === attempt[correct]) correct++;
+  var message = 'Start by typing the first word, or select Show verse.';
+  if (correct === expected.length && correct === attempt.length) {
+    message = 'You recalled the whole verse.';
+  } else if (attempt.length) {
+    message = correct + ' of ' + expected.length + ' words correct from the start. Compare your answer with the verse and try again.';
+  }
+  demo.querySelector('[role="status"]').textContent = message;
+});

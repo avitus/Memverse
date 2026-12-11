@@ -235,3 +235,9 @@ What goes away or merges:
 The Heritage header links to Blog and Forum. For seven days after first publication, the latest Memverse blog article appears with a “New article” label. Editing a post leaves its publication date intact. To highlight a forum discussion, pin it in its board. The menu shows the most recently active eligible pin in a board the member can read, for seven days after its latest post. Unpinning it removes it from consideration.
 
 Rails selects the eligible highlights for the signed-in member. React renders the menu and handles dismissal. Rebuild its committed asset with `npm run build:community-menu`.
+
+The signed-in Review link opens passage review. Today offers alternative review modes.
+Learn opens the practice drill. Members add verses from My verses. The public home page
+links to the top 100 verses, the full review demo, and the community rankings. Leaderboard
+filters preserve the existing URLs. Help collects the tutorial, scheduling explanation,
+and contact link. Account holds personal destinations and sign-out.

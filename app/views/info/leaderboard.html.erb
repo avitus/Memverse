@@ -1,6 +1,7 @@
 <% page_title I18n.t :leaderboard, :scope => 'page_titles' %>
+<%= render 'info/ranking_filters' if heritage_enabled? %>
 <div class="white-box-with-margins">
-	<h2>Leaderboard</h2>
+	<h2><%= heritage_enabled? ? 'Individual rankings' : 'Leaderboard' %></h2>
 
 	<p>
 		The following table shows the 250 users with the most verses

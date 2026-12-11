@@ -1,11 +1,20 @@
 <% page_title I18n.t :help_support, :scope => 'page_titles' %>
 <% page_description I18n.t :help_support, :scope => 'page_descriptions' %>
 
+<% if heritage_enabled? %>
+  <header class="heritage-resource">
+    <h1>Help</h1>
+    <nav aria-label="Help topics">
+      <%= link_to 'Tutorial', tutorial_path %>
+      <%= link_to 'How review scheduling works', supermemo_path %>
+      <%= link_to 'Contact us', contact_path %>
+    </nav>
+  </header>
+<% end %>
 <div class="white-box-with-margins">
 
-	<h1><b>List of Frequently Asked Questions</b></h1>
-	<h2 class="question">My verse has an error in it.  How do I fix it?</h2>
-	<div class="answer">
+	<%= content_tag(heritage_enabled? ? :h2 : :h1, 'Frequently asked questions') %>
+	<%= render layout: 'info/faq_answer', locals: { question: 'My verse has an error in it.  How do I fix it?' } do %>
 		<p>
 			Go to the ‘My Verses’ page and scroll down until you find the verse that has the error in it.
 			The rightmost column entitled ‘Verse Status’ ought to read ‘Verified,’ ‘Error Reported,’ ‘Pending,’ or ‘Editable.’
@@ -16,9 +25,8 @@
 			<li>If it reads ‘Verified,’ click ‘Verified’ and you will be able to report an error in the verse.</li>
 		</ul>
 		We are currently working on a faster method to verify correct verses. You can help us with our project by going to <a href="/check_verses">the verse checking page</a> to help us keep the verses correct.</p>
-	</div>
-	<h2 class="question">How do Pending Verses work?</h2>
-	<div class="answer">
+	<% end %>
+	<%= render layout: 'info/faq_answer', locals: { question: 'How do Pending Verses work?' } do %>
 		<p>
 			By setting verses as pending, you can add verses to your account that will eventually be part of
 			your memorization queue but that won’t be placed in the queue immediately.
@@ -29,19 +37,16 @@
 			box is checked on your profile, or you can always toggle it manually by clicking the ‘Pending’ status on your ‘My Verses’ page.
 		</p>
 		<p>See <a href="/blog/main/Pending_Verses">this blog post</a> for more details.</p>
-	</div>
-	<h2 class="question">When is a verse considered memorized?</h2>
-	<div class="answer">
+	<% end %>
+	<%= render layout: 'info/faq_answer', locals: { question: 'When is a verse considered memorized?' } do %>
 		A verse is considered memorized when its interval is above 30 days. You can read more about how long it might take to get a verse
 		memorized after it is inputted into the system <a href="/blog/main/Understanding_the_Interval">here</a>.
-	</div>
-	<h2 class="question">How do I tag a verse?</h2>
-	<div class="answer">
+	<% end %>
+	<%= render layout: 'info/faq_answer', locals: { question: 'How do I tag a verse?' } do %>
 		Go to the ‘My Verses’ page and scroll down until you find the verse that you want to tag.
 		Click the verse and you’ll be brought to a page where you can add tags to the verse.
-	</div>
-	<h2 class="question">What do those options on my profile mean?</h2>
-	<div class="answer">
+	<% end %>
+	<%= render layout: 'info/faq_answer', locals: { question: 'What do those options on my profile mean?' } do %>
 		<ul>
 			<li>If you check ‘Add Verses as needed?’, the software will automatically input your verses marked as pending into your memorization queue when your current ‘minutes per day’
 				stat is under your target minutes per day which you’ve already inputted into the system.  To turn off this feature, uncheck this box.</li>
@@ -50,24 +55,23 @@
 			<li>If you check ‘Always show Feedback,’ the software will always show you where you have mistakes in your verse no matter how large the interval is.
 				If you uncheck it, whenever the interval of a verse is above 90 days, the software won’t show you the feedback section of the ‘Review’ page, but will still tell you once you have typed the verse in perfectly.</li>
 		</ul>
-	</div>
-	<h2 class="question">How do badges work?</h2>
-	<div class="answer">
+	<% end %>
+	<%= render layout: 'info/faq_answer', locals: { question: 'How do badges work?' } do %>
 		<p>
 			Badges are awarded for exceptional achievements and added permanently to your dashboard.
 			You can read more about badges and check the current requirements <a href="/blog/main/memverse-badges">here</a>.
 		</p>
-	</div>
-	<h2 class="question">How does the mnemonic way of doing Memverse work?</h2>
-	<div class="answer">
+	<% end %>
+	<%= render layout: 'info/faq_answer', locals: { question: 'How does the mnemonic way of doing Memverse work?' } do %>
 		Instead of typing in your verses the normal way under ‘Review,’ you can choose to just type in the first letter of each word to get through the verse quicker if you’re already very familiar with it.
 		You enter mnemonic mode after typing two single letters with a space in between them.  You can read more about this feature in our <a href="/blog/main/enter-your-memory-verses-with-the-mnemonic">inaugural blog post here</a>.
-	</div>
+	<% end %>
 
 	<div class="clr"></div>
 
 </div>
 
+<% unless heritage_enabled? %>
 <script type="text/javascript">
 $(document).ready(function(){
 	$("div.answer").hide();
@@ -76,3 +80,4 @@ $(document).ready(function(){
 	});
 });
 </script>
+<% end %>

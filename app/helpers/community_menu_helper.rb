@@ -13,7 +13,9 @@ module CommunityMenuHelper
       } },
       { label: 'Forum', href: thredded.root_path, highlight: topic && {
         label: 'Active topic', title: topic.title, href: thredded.messageboard_topic_path(topic.messageboard, topic)
-      } }
+      } },
+      { label: 'Live quiz', href: main_app.live_quiz_path },
+      { label: 'Leaderboards', href: main_app.leaderboard_path }
     ]
   end
 

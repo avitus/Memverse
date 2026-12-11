@@ -77,3 +77,27 @@
   .quick-start-selection ul li a,.quick-start-selection ul li a:hover,.quick-start-selection ul li a.active { display:flex; align-items:center; justify-content:center; width:100%; height:auto; min-height:48px; padding:12px 16px; background:var(--mv-surface); border:1px solid var(--mv-border); border-radius:4px; color:var(--mv-action); font:14px/1.5 Arial,sans-serif; }
   @media(max-width:760px) { .quick-start-enter-verse,.quick-start-popular-scroll { float:none; width:100%; min-height:0; padding:16px 0; margin:0; border:0; } .quick-start-popular-scroll .scrollable { max-width:100%; } }
 }
+
+.mv-heritage {
+  .heritage-resource, .heritage-related { max-width: 68rem; margin: 2rem auto; padding: 0 1.25rem; }
+  .heritage-resource h1 { font: 3rem/1.15 var(--mv-display, Georgia, serif); margin-bottom: 1rem; }
+  .heritage-resource nav, nav.heritage-related, .heritage-related nav {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-block: 1rem;
+  }
+  .heritage-resource nav a { padding: .6rem .9rem; border: 1px solid var(--mv-border); border-radius: .35rem; }
+  .heritage-resource nav a[aria-current=page] { background: var(--mv-ink); color: var(--mv-surface); }
+  .heritage-rankings + .white-box-with-margins {
+    max-width: 68rem; margin: 1.5rem auto; padding: 0 1.25rem; background: transparent;
+    .user-list { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: var(--mv-surface); }
+    th, td { padding: .65rem .8rem; border: 0; border-bottom: 1px solid var(--mv-border); }
+    th { color: var(--mv-ink); background: var(--mv-soft); text-align: left; }
+    tr.current_user td { background: var(--mv-soft); font-weight: 600; }
+  }
+  .heritage-demo-page { max-width: 46rem; }
+  .heritage-demo-page textarea { display: block; width: 100%; margin: .75rem 0; padding: 1rem; box-sizing: border-box; }
+  .heritage-demo-page details, .heritage-demo-page blockquote { margin: 1rem 0; }
+  .heritage-demo-page button { padding: .65rem 1rem; }
+  .heritage-faq-answer { padding: 1rem 0; border-bottom: 1px solid var(--mv-border); }
+  .heritage-faq-answer summary { cursor: pointer; font-weight: 600; }
+}

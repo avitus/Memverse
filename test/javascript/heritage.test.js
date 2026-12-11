@@ -93,3 +93,20 @@ describe('Heritage landing Scripture practice', () => {
     expect(document.getElementById('heritage-demo-answer').value).toBe('');
   });
 });
+
+it('checks the public review demo against the displayed verse', () => {
+  document.body.innerHTML = `<article data-review-demo>
+    <textarea></textarea><p data-demo-text>God’s good, pleasing and perfect will.</p>
+    <button data-check-recall>Check my recall</button><p role="status"></p></article>`;
+  const answer = document.querySelector('textarea');
+  const check = document.querySelector('button');
+  const status = document.querySelector('[role="status"]');
+  check.click();
+  expect(status.textContent).toContain('Start by typing');
+  answer.value = "God's good and";
+  check.click();
+  expect(status.textContent).toContain('2 of 6');
+  answer.value = "God's good pleasing AND perfect will";
+  check.click();
+  expect(status.textContent).toContain('whole verse');
+});

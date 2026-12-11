@@ -15,3 +15,4 @@
   <% end %>
 <% end %>
 <%= javascript_include_tag 'heritage_forum', nonce: true %>
+<%= link_to 'Community chat', main_app.chat_path if user_signed_in? %>

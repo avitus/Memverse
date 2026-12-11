@@ -3,3 +3,8 @@
 <% end %>
 <%= tag.div id: 'heritage-manage-verses', data: { config: verse_collection_config(@my_verses).to_json } %>
 <noscript><p><%= t('verse_collection.javascript_required', default: I18n.t('verse_collection.javascript_required', locale: :en)) %></p></noscript>
+
+<nav class="heritage-related" aria-label="Discover verses">
+  <%= link_to 'Browse the top 100 verses', popular_path %>
+  <%= link_to 'Browse by tag', tag_cloud_path %>
+</nav>

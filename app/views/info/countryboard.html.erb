@@ -1,6 +1,7 @@
 <% page_title I18n.t :global_challenge, :scope => 'page_titles' %>
 <% page_description I18n.t :global_challenge, :scope => 'page_descriptions' %>
 
+<%= render 'info/ranking_filters' if heritage_enabled? %>
 <div class="white-box-with-margins">
 <h2>Country Leaderboard</h2>
 <p>
