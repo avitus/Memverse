@@ -277,21 +277,35 @@ public class ReviewVerseViewModelTests
     }
 
     [Fact]
-    public void OneDayHintsShouldFixAnIncorrectInitialWithoutExpandingTheInput()
+    public async Task HintsShouldHelpCompleteVersesInTypingAndVoiceReview()
     {
-        var verse = CreateVerse(1, DateTime.Today);
-        verse.TestInterval = TimeSpan.FromDays(1);
-        verse.Text = "The hand opens";
-        var model = ReviewVersesViewModel.Create([verse], 15, DateTime.Today, _ => { })!;
+        var today = DateTime.Today;
+        var first = CreateVerse(1, today, "The hand opens wide");
+        first.TestInterval = TimeSpan.FromDays(1);
+        var second = CreateVerse(2, today, "In the beginning we waited");
+        var model = ReviewVersesViewModel.Create([first, second], 15, today, _ => { })!;
 
-        model.UpdateInput("x");
-        model.UseHint();
-        model.InputText.Should().Be("T");
-        model.FeedbackWords.Select(word => word.Kind).Should().Equal(MatchKind.Correct, MatchKind.None, MatchKind.None);
         model.UpdateInput("tx");
         model.UseHint();
         model.InputText.Should().Be("th");
-        model.FeedbackWords.Select(word => word.Kind).Should().Equal(MatchKind.Correct, MatchKind.Correct, MatchKind.None);
+        model.UseHint();
+        model.UseHint();
+        (model.CorrectVerse, model.CurrentVerse).Should().Be((first, second));
+
+        model.VoiceDelay = _ => Task.CompletedTask;
+        model.StartVoiceInput();
+        await model.ReceiveVoiceInputAsync("in");
+        model.UseHint();
+        model.VoiceHint.Should().Be("t");
+        model.UseHint();
+        CorrectVoiceWords(model, second).Should().Equal("In", "the");
+        await model.ReceiveVoiceInputAsync("in beginning");
+        CorrectVoiceWords(model, second).Should().Equal("In", "the", "beginning");
+
+        model.UseHint();
+        model.UseHint();
+        model.UseHint();
+        CorrectVoiceWords(model, second).Should().Equal("In", "the", "beginning", "we", "waited");
     }
 
     [Fact]
@@ -440,8 +454,7 @@ public class ReviewVerseViewModelTests
         model.ToggleRating(first, 2);
         model.GetRating(first).Should().BeNull();
         model.ToggleRating(first, 3);
-        model.UpdateInput("Verse");
-        model.UseHint();
+        model.UpdateInput(second.Text!);
         await state.FlushPersistenceAsync();
         var reloaded = new MemverseState(database);
         await reloaded.LoadAsync();
@@ -459,14 +472,182 @@ public class ReviewVerseViewModelTests
         state.Mutations.Select(request => (request.Id, request.Json)).Should().Equal((1, "{\"Id\":1,\"Rating\":3}"), (2, "{\"Id\":2,\"Rating\":4}"));
     }
 
-    private static Memverse CreateVerse(int verseNumber, DateTime dueDate) =>
+    [Fact]
+    public void VoiceVocabularyShouldNormalizeAndDeduplicatePhrases()
+    {
+        VoiceFeedback.Vocabulary([new(" \u201cThey\u2019re well-known.\u201d "), new("THEY'RE well known"), new("Before ... after.")])
+            .Select(phrase => phrase.Text)
+            .Should().Equal("they're well known", "before after");
+    }
+
+    [Fact]
+    public async Task VoiceInputShouldMatchHomophonesAndSpokenPartsOfHyphenatedWords()
+    {
+        var (model, verse) = StartVoiceReview("Their well-known song.");
+
+        await model.ReceiveVoiceInputAsync("\"They're,\" well known song");
+
+        CorrectVoiceWords(model, verse).Should().Equal("Their", "well-known", "song.");
+    }
+
+    [Fact]
+    public async Task VoiceInputShouldShowAnErrorAndAdvanceAfterTheCorrection()
+    {
+        var first = CreateVerse(1, DateTime.Today, "The Lord is my shepherd");
+        var second = CreateVerse(2, DateTime.Today, "I shall not want");
+        var model = StartVoiceReview([first, second]);
+
+        await model.ReceiveVoiceInputAsync("the lord is not shepherd");
+        model.GetVoiceFeedback(first)!.Select(word => (word.Kind, word.Text.Trim())).Should().Equal(
+            (MatchKind.Correct, "The"), (MatchKind.Correct, "Lord"), (MatchKind.Correct, "is"),
+            (MatchKind.Error, "shepherd"));
+
+        await model.ReceiveVoiceInputAsync("the lord is not shepherd my shepherd i shall not want");
+        model.CurrentVerse.Should().BeSameAs(second);
+        CorrectVoiceWords(model, first).Should().Equal("The", "Lord", "is", "my", "shepherd");
+        CorrectVoiceWords(model, second).Should().Equal("I", "shall", "not", "want");
+    }
+
+    [Fact]
+    public async Task VoiceInputShouldKeepAcceptedWordsAndContinueAfterARevision()
+    {
+        var first = CreateVerse(1, DateTime.Today, "Be self-controlled");
+        var second = CreateVerse(2, DateTime.Today, "And alert");
+        var model = StartVoiceReview([first, second]);
+
+        await model.ReceiveVoiceInputAsync("be self controlled");
+        await model.ReceiveVoiceInputAsync("be self-controlled and", isFinal: true);
+        await model.ReceiveVoiceInputAsync("alert");
+
+        CorrectVoiceWords(model, first).Should().Equal("Be", "self-controlled");
+        CorrectVoiceWords(model, second).Should().Equal("And", "alert");
+    }
+
+    [Fact]
+    public async Task VoiceInputShouldSettleTrailingWordsButShowVerseEndingsImmediately()
+    {
+        var first = CreateVerse(1, DateTime.Today, "In the beginning");
+        var second = CreateVerse(2, DateTime.Today, "A new line");
+        var model = StartVoiceReview([first, second]);
+        var delays = ControlVoiceDelay(model);
+
+        var pending = model.ReceiveVoiceInputAsync("in the");
+        CorrectVoiceWords(model, first).Should().Equal("In");
+        delays.Dequeue().SetResult();
+        await pending;
+        CorrectVoiceWords(model, first).Should().Equal("In", "the");
+
+        var verseEnd = model.ReceiveVoiceInputAsync("in the beginning");
+        verseEnd.IsCompletedSuccessfully.Should().BeTrue();
+        model.CurrentVerse.Should().BeSameAs(second);
+
+        var passageEnd = model.ReceiveVoiceInputAsync("in the beginning a new line", isFinal: true);
+        passageEnd.IsCompletedSuccessfully.Should().BeTrue();
+        CorrectVoiceWords(model, second).Should().Equal("A", "new", "line");
+    }
+
+    [Fact]
+    public async Task VoiceInputShouldApplyConsecutiveIdenticalFinalResults()
+    {
+        var (model, verse) = StartVoiceReview("Holy holy holy");
+        var delays = ControlVoiceDelay(model);
+
+        var first = model.ReceiveVoiceInputAsync("holy", isFinal: true);
+        var second = model.ReceiveVoiceInputAsync("holy", isFinal: true);
+        CorrectVoiceWords(model, verse).Should().Equal("Holy");
+
+        delays.Dequeue().SetResult();
+        delays.Dequeue().SetResult();
+        await Task.WhenAll(first, second);
+
+        CorrectVoiceWords(model, verse).Should().Equal("Holy", "holy");
+    }
+
+    [Fact]
+    public async Task VoiceInputShouldCarrySpeechPastAnAlreadyReviewedVerse()
+    {
+        var first = CreateVerse(1, DateTime.Today, "Holy");
+        var reviewed = CreateVerse(2, DateTime.Today, "Not spoken again");
+        var last = CreateVerse(3, DateTime.Today, "The end");
+        reviewed.LastTest = DateTime.Today;
+        var model = StartVoiceReview([first, reviewed, last]);
+
+        await model.ReceiveVoiceInputAsync("holy the end");
+
+        model.CurrentVerse.Should().BeSameAs(last);
+        CorrectVoiceWords(model, last).Should().Equal("The", "end");
+    }
+
+    [Fact]
+    public async Task VoiceReviewShouldUnlockRatingsAfterMatchingTheLastVerse()
+    {
+        var first = CreateVerse(1, DateTime.Today, "Be still");
+        var last = CreateVerse(2, DateTime.Today, "And know");
+        var next = CreateVerse(4, DateTime.Today);
+        var saved = new List<VerseReviewChange>();
+        var model = StartVoiceReview([first, last, next], saved.AddRange);
+
+        await model.ReceiveVoiceInputAsync("be still and wait");
+        model.CurrentVerse.Should().BeSameAs(last);
+        model.CanRate.Should().BeFalse();
+        model.ToggleRating(first, 5);
+        model.Rate(1);
+        model.GetRating(first).Should().BeNull();
+        saved.Should().BeEmpty();
+
+        await model.ReceiveVoiceInputAsync("be still and wait know");
+        model.CanRate.Should().BeTrue();
+
+        model.Rate(4).Should().BeTrue();
+        saved.Should().Equal(new VerseReviewChange(first, 4), new VerseReviewChange(last, 4));
+        model.CurrentVerse.Should().BeSameAs(next);
+
+        model.StartVoiceInput();
+        model.VoiceRatingsLocked.Should().BeTrue();
+    }
+
+    private static (ReviewVersesViewModel Model, Memverse Verse) StartVoiceReview(string text)
+    {
+        var verse = CreateVerse(1, DateTime.Today, text);
+        return (StartVoiceReview([verse]), verse);
+    }
+
+    private static ReviewVersesViewModel StartVoiceReview(Memverse[] verses, Action<IReadOnlyList<VerseReviewChange>>? save = null)
+    {
+        var model = ReviewVersesViewModel.Create(verses, 15, DateTime.Today, save ?? (_ => { }))!;
+        model.VoiceDelay = _ => Task.CompletedTask;
+        model.StartVoiceInput();
+        return model;
+    }
+
+    private static IEnumerable<string> CorrectVoiceWords(ReviewVersesViewModel model, Memverse verse)
+    {
+        var feedback = model.GetVoiceFeedback(verse);
+        feedback.Should().NotBeNull().And.OnlyContain(word => word.Kind == MatchKind.Correct);
+        return feedback!.Select(word => word.Text.Trim());
+    }
+
+    private static Queue<TaskCompletionSource> ControlVoiceDelay(ReviewVersesViewModel model)
+    {
+        var delays = new Queue<TaskCompletionSource>();
+        model.VoiceDelay = duration =>
+        {
+            duration.Should().Be(TimeSpan.FromMilliseconds(250));
+            var delay = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            delays.Enqueue(delay);
+            return delay.Task;
+        };
+        return delays;
+    }
+
+    private static Memverse CreateVerse(int verseNumber, DateTime dueDate, string? text = null) =>
         new()
         {
             Id = verseNumber,
             Book = 0,
             Chapter = 1,
             VerseNumber = verseNumber,
-            Text = $"Verse {verseNumber}",
+            Text = text ?? $"Verse {verseNumber}",
             Translation = "NIV",
             Status = "Learning",
             DueDate = dueDate

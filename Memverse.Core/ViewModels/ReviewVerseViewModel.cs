@@ -200,13 +200,14 @@ sealed class Feedback
     }
 }
 
-sealed class ReviewVersesViewModel
+sealed partial class ReviewVersesViewModel
 {
     private readonly List<IReadOnlyList<Memverse>> sections;
     private readonly MemverseCollection allVerses;
     private readonly DateTime today;
     private readonly Action<IReadOnlyList<VerseReviewChange>> saveChanges;
     private readonly Dictionary<long, int> ratings = [];
+    private bool voiceRatingEnabled;
 
     private ReviewVersesViewModel(
         List<Memverse> verses,
@@ -218,6 +219,7 @@ sealed class ReviewVersesViewModel
         this.sections = sections;
         this.today = today.Date;
         this.saveChanges = saveChanges;
+        voice = new VoiceReviewSession(ApplyVoiceInput);
         SelectVerse(0);
     }
 
@@ -229,7 +231,8 @@ sealed class ReviewVersesViewModel
     public string InputText { get; private set; } = "";
     public Memverse? CorrectVerse { get; private set; }
     public bool IsCorrect => CorrectVerse == CurrentVerse;
-    public bool ShowAnswer { get; private set; }
+    public bool CanRate => voiceRatingEnabled || !voice.Active && CorrectVerse is not null;
+    public bool VoiceRatingsLocked => voice.Active && !voiceRatingEnabled;
     public int HintLevel { get; private set; }
     private bool CompleteFirstLetters => CurrentVerse.TestInterval == TimeSpan.FromDays(1);
     private bool IsLastVerse => VerseIndex == CurrentSection.Count - 1;
@@ -240,7 +243,9 @@ sealed class ReviewVersesViewModel
         {
             if (IsLastVerse && !AllVersesRated && ratings.ContainsKey(CurrentVerse.Id))
                 return CurrentSection.Where(verse => !ratings.ContainsKey(verse.Id)).ToArray();
-            if (!IsCorrect && CorrectVerse is { } correctVerse)
+            if (HasVoiceInput && IsLastVerse && ratings.Count > 0)
+                return [CurrentVerse];
+            if (!HasVoiceInput && !IsCorrect && CorrectVerse is { } correctVerse)
                 return [correctVerse];
             var previous = VerseIndex > 0 ? CurrentSection[VerseIndex - 1] : null;
             if (string.IsNullOrWhiteSpace(InputText) && previous is not null &&
@@ -285,8 +290,8 @@ sealed class ReviewVersesViewModel
 
     public void UpdateInput(string value)
     {
-        if (HintLevel < 3)
-            HintLevel = 0;
+        HintLevel = 0;
+        voice.RemoveFeedback(CurrentVerse.Id);
         InputText = value;
         UpdateFeedback();
     }
@@ -296,26 +301,30 @@ sealed class ReviewVersesViewModel
         if (IsCorrect)
             return;
 
-        HintLevel++;
-        if (HintLevel >= 3)
+        if (voice.Active)
         {
-            ShowAnswer = true;
+            UseVoiceHint();
             return;
         }
 
-        InputText = Feedback.FixNextWord(InputText, CurrentVerse.Text!, CompleteFirstLetters);
-        UpdateFeedback();
+        voice.RemoveFeedback(CurrentVerse.Id);
+        var revealVerse = ++HintLevel >= 3;
+        InputText = revealVerse
+            ? CurrentVerse.Text!
+            : Feedback.FixNextWord(InputText, CurrentVerse.Text!, CompleteFirstLetters);
+        UpdateFeedback(revealVerse);
     }
 
-    private void UpdateFeedback()
+    private void UpdateFeedback(bool revealedVerse = false)
     {
-        if (Feedback.ClassifyText(
+        voiceRatingEnabled = false;
+        if (revealedVerse || Feedback.ClassifyText(
             InputText, CurrentVerse.Text!, revealAnswer: false, CompleteFirstLetters).Correct)
         {
             var verse = CurrentVerse;
             var saveProgress = verse.LastTest != today;
             verse.LastTest = today;
-            ShowAnswer = false;
+            HintLevel = 0;
             if (!IsLastVerse)
                 SelectVerse(VerseIndex + 1);
             CorrectVerse = verse;
@@ -331,6 +340,9 @@ sealed class ReviewVersesViewModel
 
     public void ToggleRating(Memverse verse, int rating)
     {
+        if (VoiceRatingsLocked)
+            return;
+
         if (GetRating(verse) == rating)
             ratings.Remove(verse.Id);
         else
@@ -339,6 +351,9 @@ sealed class ReviewVersesViewModel
 
     public bool Rate(int rating)
     {
+        if (VoiceRatingsLocked)
+            return true;
+
         var targets = RatingTargets;
         foreach (var verse in targets)
         {
@@ -358,26 +373,32 @@ sealed class ReviewVersesViewModel
 
         var changes = CurrentSection.Select(verse => new VerseReviewChange(verse, ratings[verse.Id])).ToArray();
 
+        StopVoiceInput();
+        voiceRatingEnabled = false;
         var hasMoreReview = SectionIndex < sections.Count - 1;
         if (hasMoreReview)
         {
             SectionIndex++;
             ratings.Clear();
+            voice.ClearFeedback();
             SelectVerse(0);
         }
         saveChanges(changes);
         return hasMoreReview;
     }
 
+    private int NextReviewIndex(int verseIndex)
+    {
+        while (verseIndex < CurrentSection.Count - 1 && CurrentSection[verseIndex].LastTest?.Date == today)
+            verseIndex++;
+        return verseIndex;
+    }
+
     private void SelectVerse(int verseIndex)
     {
-        VerseIndex = verseIndex;
-        while (!IsLastVerse && CurrentVerse.LastTest?.Date == today)
-            VerseIndex++;
-
+        VerseIndex = NextReviewIndex(verseIndex);
         CorrectVerse = null;
         InputText = "";
-        ShowAnswer = false;
         HintLevel = 0;
     }
 }

@@ -9,6 +9,13 @@
 <PageTitle>Review - Memverse</PageTitle>
 @if (currentReview is { } model)
 {
+    var voiceOnLastVerse = model.HasVoiceInput &&
+        model.VerseIndex == model.CurrentSection.Count - 1;
+    var voiceActive = voiceState is not null;
+    var voiceHint = model.VoiceHint;
+    var showRatings = !model.VoiceRatingsLocked;
+    var ratingVerse = voiceOnLastVerse ? model.CurrentVerse : model.CorrectVerse;
+    var ratingPrompt = voiceOnLastVerse ? "Last verse." : "Correct!";
     RenderFragment<Memverse> ratingChips = verse => @<span class="review-verse-ratings" role="group" aria-label="@($"{verse.Reference} rating")">
         @for (var rating = 1; rating <= 5; rating++)
         {
@@ -17,6 +24,21 @@
                     aria-pressed="@(model.GetRating(verse) == value ? "true" : "false")"
                     aria-label="@($"Rate {verse.Reference}: {value}")"
                     @onclick="() => model.ToggleRating(verse, value)">@value</button>
+        }
+    </span>;
+
+    RenderFragment<IReadOnlyList<Word>> voiceWords = words => @<span class="review-voice-words">
+        @foreach (var word in words)
+        {
+            if (word.Kind == MatchKind.Error)
+            {
+                <del class="review-word-error">@word.Text.Trim()</del>
+            }
+            else
+            {
+                <span class="review-word-correct">@word.Text.Trim()</span>
+            }
+            @(" ")
         }
     </span>;
 
@@ -35,8 +57,11 @@
                 @foreach (var verse in model.CurrentSection.Take(model.VerseIndex))
                 {
                     <p @key="verse.Id">
-                        <sup>@verse.VerseNumber</sup> @verse.Text
-                        @ratingChips(verse)
+                        <sup>@verse.VerseNumber</sup> @if (model.GetRating(verse) is null && model.GetVoiceFeedback(verse) is { } spoken) { @voiceWords(spoken) } else { @verse.Text }
+                        @if (showRatings)
+                        {
+                            @ratingChips(verse)
+                        }
                     </p>
                 }
             </div>
@@ -44,89 +69,116 @@
 
         <div class="review-live-text" aria-live="polite">
             <sup>@model.CurrentVerse.VerseNumber</sup>
-            @if (model.FeedbackWords.Count == 0)
+            @if (model.GetVoiceFeedback(model.CurrentVerse) is { } currentSpoken)
             {
-                <span class="review-waiting">Waiting for you to begin typing...</span>
+                @voiceWords(currentSpoken)
             }
-            @foreach (var word in model.FeedbackWords)
+            else
             {
-                var correct = word.Kind == MatchKind.Correct;
-                var blank = word.Kind == MatchKind.None;
-                <span class="review-word-slot @(blank ? "review-word-blank" : correct ? "review-word-correct" : "review-word-error")"
-                      role="@(blank ? "img" : null)"
-                      aria-label="@(blank ? "Blank word" : null)">
-                    <span class="review-word-measure" aria-hidden="true">@word.Text</span>
-                    <span class="review-word-value">@(blank ? "" : correct ? word.Text : "...")</span>
-                </span>
+                var typedWords = model.FeedbackWords;
+                if (voiceHint is null && typedWords.Count == 0)
+                {
+                    <span class="review-waiting">@(voiceState is null ? "Waiting for you to begin typing..." : "Listening...")</span>
+                }
+                foreach (var word in typedWords)
+                {
+                    var correct = word.Kind == MatchKind.Correct;
+                    var blank = word.Kind == MatchKind.None;
+                    <span class="review-word-slot @(blank ? "review-word-blank" : correct ? "review-word-correct" : "review-word-error")"
+                          role="@(blank ? "img" : null)"
+                          aria-label="@(blank ? "Blank word" : null)">
+                        <span class="review-word-measure" aria-hidden="true">@word.Text</span>
+                        <span class="review-word-value">@(blank ? "" : correct ? word.Text : "...")</span>
+                    </span>
+                }
             }
-            @if (model.IsCorrect || model.GetRating(model.CurrentVerse) is not null)
+            @if (voiceHint is not null)
+            {
+                <span class="hint">@voiceHint</span>
+            }
+            @if (showRatings && (model.IsCorrect || voiceOnLastVerse || model.GetRating(model.CurrentVerse) is not null))
             {
                 @ratingChips(model.CurrentVerse)
             }
         </div>
 
-        <textarea id="verse-entry"
-                  @key="model.CurrentVerse.Id"
-                  @ref="verseEntry"
-                  class="form-control review-input @(model.IsCorrect ? "review-input-correct" : "")"
-                  rows="3"
-                  value="@model.InputText"
-                  data-rating-enabled="@(model.CorrectVerse is not null ? "true" : "false")"
-                  @oninput="UpdateInput"
-                  @onkeydown="HandleKeyDown"
-                  aria-label="Type @model.CurrentVerse.Reference"
-                  autofocus
-                  autocomplete="off"
-                  autocapitalize="off"
-                  autocorrect="off"
-                  spellcheck="false"></textarea>
-
-        @if (!model.IsCorrect && model.ShowAnswer)
+        @if (voiceState is null)
         {
-            <p class="verse-text answer"><sup>@model.CurrentVerse.VerseNumber</sup> @model.CurrentVerse.Text</p>
+            <textarea id="verse-entry"
+                      @key="model.CurrentVerse.Id"
+                      @ref="verseEntry"
+                      class="form-control review-input @(model.IsCorrect ? "review-input-correct" : "")"
+                      rows="3"
+                      value="@model.InputText"
+                      data-rating-enabled="@(model.CanRate ? "true" : "false")"
+                      @oninput="UpdateInput"
+                      @onkeydown="HandleKeyDown"
+                      aria-label="Type @model.CurrentVerse.Reference"
+                      autofocus
+                      autocomplete="off"
+                      autocapitalize="off"
+                      autocorrect="off"
+                      spellcheck="false"></textarea>
         }
 
         <div class="review-actions">
-            <p class="review-feedback @(model.CorrectVerse is not null ? "success" : "")" role="status">
-                @if (model.CorrectVerse is { } correctVerse)
+            <button type="button" class="btn review-mic @(voiceActive ? "btn-primary" : "btn-secondary")"
+                    aria-label="Microphone" aria-pressed="@(voiceActive ? "true" : "false")"
+                    title="@(voiceActive ? "Stop listening" : "Start listening")" @onclick="ToggleVoiceInput">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <rect x="9" y="2" width="6" height="12" rx="3" />
+                    <path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-3 0h6" />
+                </svg>
+            </button>
+            <p class="review-feedback @(model.CanRate ? "success" : "")" role="status">
+                @if (model.CanRate && ratingVerse is { } correctVerse)
                 {
                     <span class="review-checkmark" aria-hidden="true">&#10003;</span>
                     <span>
-                        @if (model.IsCorrect &&
+                        @if ((model.IsCorrect || voiceOnLastVerse) &&
                             model.CurrentSection.Take(model.VerseIndex).Any(verse => model.GetRating(verse) is null))
                         {
                             @if (model.GetRating(correctVerse) is not null)
                             {
-                                <text>Correct! Rate the remaining unrated verses to finish this passage.</text>
+                                <text>@ratingPrompt Rate the remaining unrated verses to finish this passage.</text>
                             }
                             else if (model.CurrentSection.Any(verse => model.GetRating(verse) is not null))
                             {
-                                <text>Correct! Rate @correctVerse.Reference first, then rate the remaining unrated verses.</text>
+                                <text>@ratingPrompt Rate @correctVerse.Reference first, then rate the remaining unrated verses.</text>
                             }
                             else
                             {
-                                <text>Correct! Choose a rating for the whole passage to finish.</text>
+                                <text>@ratingPrompt Choose a rating for the whole passage to finish.</text>
                             }
                         }
                         else
                         {
-                            <text>Correct! Rate @correctVerse.Reference@(model.IsCorrect ? " to continue." : " or keep typing the next verse.")</text>
+                            <text>@ratingPrompt Rate @correctVerse.Reference@(voiceOnLastVerse ? " to continue." : model.IsCorrect ? " to continue." : " or keep typing the next verse.")</text>
                         }
                     </span>
                 }
                 else
                 {
-                    <span>Type the verse, or use a hint if you need help.</span>
+                    <span>@(voiceError ?? (voiceState switch
+                    {
+                        null => "Type the verse, or use a hint if you need help.",
+                        "Starting..." => "Starting microphone...",
+                        _ => "Recite the verse, or use a hint if you need help."
+                    }))</span>
                 }
             </p>
         </div>
         <div class="rating-panel">
             <div class="rating-actions">
-                <button class="rating rating-fail" @onclick="() => Rate(1)"><strong>1</strong><span>don't know</span></button>
-                <button class="rating rating-fail" @onclick="() => Rate(2)"><strong>2</strong><span>needed hint</span></button>
-                <button class="rating" @onclick="() => Rate(3)" disabled="@(model.CorrectVerse is null)"><strong>3</strong><span>difficult</span></button>
-                <button class="rating" @onclick="() => Rate(4)" disabled="@(model.CorrectVerse is null)"><strong>4</strong><span>hesitated</span></button>
-                <button class="rating" @onclick="() => Rate(5)" disabled="@(model.CorrectVerse is null)"><strong>5</strong><span>perfect</span></button>
+                @if (showRatings)
+                {
+                    <button class="rating rating-fail" @onclick="() => Rate(1)"><strong>1</strong><span>don't know</span></button>
+                    <button class="rating rating-fail" @onclick="() => Rate(2)"><strong>2</strong><span>needed hint</span></button>
+                    <button class="rating" @onclick="() => Rate(3)" disabled="@(!model.CanRate)"><strong>3</strong><span>difficult</span></button>
+                    <button class="rating" @onclick="() => Rate(4)" disabled="@(!model.CanRate)"><strong>4</strong><span>hesitated</span></button>
+                    <button class="rating" @onclick="() => Rate(5)" disabled="@(!model.CanRate)"><strong>5</strong><span>perfect</span></button>
+                }
                 <button class="btn btn-primary" title="Hint (Ctrl+Space)" @onclick="UseHint" disabled="@model.IsCorrect">Hint</button>
             </div>
         </div>
@@ -149,15 +201,21 @@ else
     private ElementReference verseEntry;
     private ElementReference reviewHistory;
     private Memverse? lastRenderedVerse;
+    private bool lastRenderedVoiceActive;
     private bool focusEntryAfterRender;
     private bool initialized;
     private long? initializedPassageId;
+    private IJSObjectReference? voiceModule;
+    private DotNetObjectReference<Review>? voiceCallback;
+    private string? voiceState;
+    private string? voiceError;
 
     protected override void OnParametersSet()
     {
         if (initialized && initializedPassageId == PassageId)
             return;
 
+        StopVoiceInput();
         focusEntryAfterRender = false;
         lastRenderedVerse = null;
         initialized = true;
@@ -179,28 +237,37 @@ else
             return;
 
         var verseChanged = review.CurrentVerse != lastRenderedVerse;
-        if (focusEntryAfterRender || review.VerseIndex > 0 && verseChanged)
+        var voiceActive = voiceState is not null;
+        var voiceChanged = voiceActive != lastRenderedVoiceActive;
+        lastRenderedVoiceActive = voiceActive;
+        if (!voiceActive && (focusEntryAfterRender || voiceChanged || review.VerseIndex > 0 && verseChanged))
         {
             focusEntryAfterRender = false;
             await verseEntry.FocusAsync();
         }
 
-        if (verseChanged)
+        if (!voiceActive && (verseChanged || voiceChanged))
         {
-            lastRenderedVerse = review.CurrentVerse;
             await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/Review.razor.js");
             await module.InvokeVoidAsync("preventRatingInput", verseEntry);
-            if (review.VerseIndex > 0)
-                await module.InvokeVoidAsync("scrollToBottom", reviewHistory);
         }
+        if (verseChanged && review.VerseIndex > 0)
+        {
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/Review.razor.js");
+            await module.InvokeVoidAsync("scrollToBottom", reviewHistory);
+        }
+        lastRenderedVerse = review.CurrentVerse;
     }
 
-    private void UpdateInput(ChangeEventArgs args) =>
+    private void UpdateInput(ChangeEventArgs args)
+    {
+        StopVoiceInput();
         currentReview!.UpdateInput(args.Value?.ToString() ?? "");
+    }
 
     private void UseHint()
     {
-        focusEntryAfterRender = true;
+        focusEntryAfterRender = voiceState is null;
         currentReview!.UseHint();
     }
 
@@ -216,7 +283,7 @@ else
             return;
         }
 
-        if (review.CorrectVerse is not null &&
+        if (review.CanRate &&
             args.Key.Length == 1 &&
             args.Key[0] is >= '1' and <= '5')
             Rate(args.Key[0] - '0');
@@ -224,14 +291,74 @@ else
 
     private void Rate(int rating)
     {
-        if (currentReview is not { } review || rating >= 3 && review.CorrectVerse is null)
+        if (currentReview is not { } review || rating >= 3 && !review.CanRate)
             return;
 
+        var section = review.SectionIndex;
         var hasMoreReview = review.Rate(rating);
+        if (!hasMoreReview || review.SectionIndex != section)
+            StopVoiceInput();
         focusEntryAfterRender = hasMoreReview;
         if (!hasMoreReview)
             currentReview = null;
     }
 
-    public void Dispose() => _ = Online.FlushBackgroundTasksAsync();
+    private async Task ToggleVoiceInput()
+    {
+        if (voiceState is not null || currentReview is null)
+        {
+            StopVoiceInput();
+            return;
+        }
+
+        voiceState = "Starting...";
+        voiceError = null;
+        currentReview.StartVoiceInput();
+        voiceModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/Review.razor.js");
+        voiceCallback ??= DotNetObjectReference.Create(this);
+        voiceError = await voiceModule.InvokeAsync<string?>("startVoiceInput", voiceCallback, currentReview.VoiceVocabulary);
+        if (voiceError is not null)
+            StopVoiceInput();
+        else if (voiceState is not null)
+            voiceState = "Stop listening";
+    }
+
+    private void StopVoiceInput()
+    {
+        if (voiceState is null)
+            return;
+        voiceState = null;
+        currentReview?.StopVoiceInput();
+        _ = voiceModule?.InvokeVoidAsync("stopVoiceInput");
+    }
+
+    [JSInvokable]
+    public Task ReceiveVoiceInput(string text, bool isFinal) => InvokeAsync(() =>
+    {
+        // Return before the settle delay so newer recognition results aren't blocked.
+        if (voiceState is not null && currentReview is { } review)
+            _ = RenderVoiceInputAsync(review, text, isFinal);
+    });
+
+    private async Task RenderVoiceInputAsync(ReviewVersesViewModel review, string text, bool isFinal)
+    {
+        try
+        {
+            var pending = review.ReceiveVoiceInputAsync(text, isFinal);
+            StateHasChanged();
+            if (await pending)
+                StateHasChanged();
+        }
+        catch (Exception error)
+        {
+            await DispatchExceptionAsync(error);
+        }
+    }
+
+    public void Dispose()
+    {
+        StopVoiceInput();
+        voiceCallback?.Dispose();
+        _ = Online.FlushBackgroundTasksAsync();
+    }
 }
