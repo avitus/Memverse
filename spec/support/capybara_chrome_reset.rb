@@ -28,66 +28,76 @@ require 'capybara/selenium/driver'
 # Capybara newer than 3.40.0. The patch below already switches itself off on any other version,
 # and spec/features/browser_session_reset_spec.rb keeps checking the behaviour either way.
 module CapybaraChromeReset
-  # Notes the origin of every page a test opens, for the reset to clear
-  def visit(path)
-    remember_origin(path)
-    super
-  end
-
-  # Capybara 3.40.0's Chrome reset with its last step, the clearing of browser data, replaced
-  def reset!
-    # As in Capybara: do not start a browser just to reset it
-    return unless @browser
-
-    switch_to_window(window_handles.first)
-    window_handles.slice(1..).each { |win| close_window(win) }
-    return super if chromedriver_version < 73
-
-    timer = Capybara::Helpers.timer(expire_in: 10)
-    begin
-      remember_origin(current_url)
-      clear_storage unless uniform_storage_clear?
-      @browser.navigate.to('about:blank')
-      wait_for_empty_page(timer)
-    rescue *unhandled_alert_errors
-      accept_unhandled_reset_alert
-      retry
+  # For every Selenium driver. The first visit is what starts the browser, and only then does
+  # Capybara extend the driver with its Chrome module, so that module would miss the first page.
+  module VisitedOrigins
+    # Notes the origin of every page a test opens, for the Chrome reset to clear
+    def visit(path)
+      remember_origin(path)
+      super
     end
 
-    clear_browser_data
+    private
+
+    # Origins of the web pages opened since browser data was last cleared
+    def origins_to_clear
+      @origins_to_clear ||= Set.new
+    end
+
+    # Adds the origin of +url+ unless it is not a web page (about:blank, data: URLs)
+    def remember_origin(url)
+      origin = Addressable::URI.parse(url)&.origin
+      origins_to_clear << origin if origin&.start_with?('http')
+    end
   end
 
-  private
+  # For Chrome drivers: Capybara 3.40.0 reset with its last step, the clearing of browser data, replaced
+  module Reset
+    # Leaves the page, then clears the cookies and storage the test left behind
+    def reset!
+      # As in Capybara: do not start a browser just to reset it
+      return unless @browser
 
-  # Clears cookies and local storage; forgets the remembered origins only once that has worked
-  def clear_browser_data
-    execute_cdp('Storage.clearDataForOrigin', origin: '*', storageTypes: storage_types_to_clear)
-    origins_to_clear.clear
-  rescue Selenium::WebDriver::Error::InvalidArgumentError
-    # Chrome 158+ rejects the '*' origin, so clear all cookies and the storage of each origin used
-    execute_cdp('Network.clearBrowserCookies')
-    if clear_all_storage?
-      origins_to_clear.each do |origin|
-        execute_cdp('Storage.clearDataForOrigin', origin: origin, storageTypes: 'local_storage')
+      switch_to_window(window_handles.first)
+      window_handles.slice(1..).each { |win| close_window(win) }
+      return super if chromedriver_version < 73
+
+      timer = Capybara::Helpers.timer(expire_in: 10)
+      begin
+        remember_origin(current_url)
+        clear_storage unless uniform_storage_clear?
+        @browser.navigate.to('about:blank')
+        wait_for_empty_page(timer)
+      rescue *unhandled_alert_errors
+        accept_unhandled_reset_alert
+        retry
       end
+
+      clear_browser_data
     end
-    origins_to_clear.clear
-  end
 
-  # Origins of the web pages opened since browser data was last cleared
-  def origins_to_clear
-    @origins_to_clear ||= Set.new
-  end
+    private
 
-  # Adds the origin of +url+ unless it is not a web page (about:blank, data: URLs)
-  def remember_origin(url)
-    origin = Addressable::URI.parse(url)&.origin
-    origins_to_clear << origin if origin&.start_with?('http')
+    # Clears cookies and local storage; forgets the remembered origins only once that has worked
+    def clear_browser_data
+      execute_cdp('Storage.clearDataForOrigin', origin: '*', storageTypes: storage_types_to_clear)
+      origins_to_clear.clear
+    rescue Selenium::WebDriver::Error::InvalidArgumentError
+      # Chrome 158+ rejects the wildcard origin, so clear all cookies and the storage of each origin used
+      execute_cdp('Network.clearBrowserCookies')
+      if clear_all_storage?
+        origins_to_clear.each do |origin|
+          execute_cdp('Storage.clearDataForOrigin', origin: origin, storageTypes: 'local_storage')
+        end
+      end
+      origins_to_clear.clear
+    end
   end
 end
 
 if Capybara::VERSION == '3.40.0'
+  Capybara::Selenium::Driver.prepend(CapybaraChromeReset::VisitedOrigins)
   # ChromeDriver is the module Capybara extends each Chrome driver with, so this covers every
-  # registered Chrome driver: :selenium_chrome_headless in both suites and Rails' system test driver
-  Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraChromeReset)
+  # registered Chrome driver: :selenium_chrome_headless in both suites and the system test driver
+  Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraChromeReset::Reset)
 end

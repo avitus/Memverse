@@ -129,6 +129,20 @@ RSpec.describe 'Browser session reset' do
         expect(browser_state).to include(clean_cookie_and_local_storage)
       end
 
+      # A browser only starts with its first visit, and Capybara only then makes the driver a Chrome one
+      it 'clears the page a new browser opened first, even after the test has left it' do
+        Capybara.using_session(:new_browser) do
+          leave_state_behind
+          visit 'about:blank'
+
+          cdp_commands_with(wildcard_origin: :rejected) { page.reset! }
+
+          expect(browser_state).to include(clean_cookie_and_local_storage)
+        ensure
+          page.driver.quit
+        end
+      end
+
       it 'clears the local storage with the next reset when clearing it failed' do
         leave_state_behind
 
