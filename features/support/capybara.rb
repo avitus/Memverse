@@ -1,5 +1,8 @@
 # Custom Capybara configuration for handling JavaScript alerts and other issues
 
+# Session reset that works on Chrome 158+, shared with RSpec (remove together with that file)
+require_relative '../../spec/support/capybara_chrome_reset'
+
 # Configure Selenium Chrome driver with proper options for stability
 Capybara.register_driver :selenium_chrome_headless do |app|
   options = Selenium::WebDriver::Chrome::Options.new
