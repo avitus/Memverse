@@ -8,7 +8,8 @@ self.importScripts(
     `./service-worker-assets.js?v=${importsRevision}`,
     `./indexed-db.js?v=${importsRevision}`,
     `./oauth-config.js?v=${importsRevision}`,
-    `./mutation-sync.js?v=${importsRevision}`);
+    `./mutation-sync.js?v=${importsRevision}`,
+    `./review-reminders.js?v=${importsRevision}`);
 self.addEventListener('install', event => event.waitUntil(onInstall(event)));
 self.addEventListener('activate', event => event.waitUntil(onActivate(event)));
 self.addEventListener('fetch', event => event.respondWith(onFetch(event)));

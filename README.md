@@ -22,6 +22,15 @@ final, is shown only after it has been stable for 250 ms. Verse-ending words,
 including the passage's final word, are shown immediately. While the microphone
 is active, rating controls appear only after the last verse is complete.
 
+## Review reminders
+
+Open the installed app in a browser that supports Periodic Background Sync
+(such as Chrome on Android), then enable review reminders in Settings and allow
+notifications. The browser decides when to check, so reminders aren't scheduled
+for a specific time or guaranteed every day. When a check finds active verses
+due in the device's cached data, it can show one reminder per local day. Tap
+the notification to start the current review. No push server is required.
+
 ## GitHub Pages
 
 The deployment workflow publishes the app to

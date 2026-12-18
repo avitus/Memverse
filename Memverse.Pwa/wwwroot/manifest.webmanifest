@@ -1,6 +1,6 @@
 {
-  "name": "Memverse.Pwa",
-  "short_name": "Memverse.Pwa",
+  "name": "Memverse",
+  "short_name": "Memverse",
   "id": "./",
   "start_url": "./",
   "display": "standalone",

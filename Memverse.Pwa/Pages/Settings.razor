@@ -29,6 +29,15 @@
     @if (!string.IsNullOrWhiteSpace(model.Message)) { <p class="@(model.Succeeded ? "success" : "error")" role="status">@model.Message</p> }
     <button class="btn btn-primary" @onclick="Save" disabled="@model.Busy">Save settings</button>
     <hr />
+    @if (reviewReminders is not null)
+    {
+        <h2>Review reminders</h2>
+        <label>
+            <input type="checkbox" @bind:get="reviewReminders == true" @bind:set="SetReviewReminders" />
+            Enable review reminders
+        </label>
+        <hr />
+    }
     <div>
         <p><strong>Memverse</strong></p>
         <p><small>Released @ReleaseDate</small></p>
@@ -55,10 +64,12 @@
     private bool checkingForUpdates;
     private string? updateMessage;
     private DateTimeOffset? lastChecked;
+    private bool? reviewReminders;
 
     protected override async Task OnInitializedAsync()
     {
         model.Initialize(State.User);
+        reviewReminders = await JS.InvokeAsync<bool?>("memverseGetReviewReminders");
         try
         {
             var storedCheck = await JS.InvokeAsync<string?>("memverseGetLastUpdateCheck");
@@ -113,8 +124,15 @@
         }
     }
 
+    private async Task SetReviewReminders(bool enabled)
+    {
+        if (await JS.InvokeAsync<bool>("memverseSetReviewReminders", enabled))
+            reviewReminders = enabled;
+    }
+
     private async Task Reset()
     {
+        await JS.InvokeVoidAsync("memverseSetReviewReminders", false);
         await State.SignOutAsync();
         Navigation.NavigateTo("login", forceLoad: true);
     }

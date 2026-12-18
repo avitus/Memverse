@@ -4,6 +4,7 @@
 self.importScripts('./indexed-db.js');
 self.importScripts('./oauth-config.js');
 self.importScripts('./mutation-sync.js');
+self.importScripts('./review-reminders.js');
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', () => { });
