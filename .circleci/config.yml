@@ -3,9 +3,14 @@ version: 2.1
 # Test suites run through CircleCI Smarter Testing (`circleci testsuite run`); they are defined in
 # .circleci/test-suites.yml. list-tests picks the tests each job will run, and the
 # experimental.dynamic-parallelism stanza at the bottom sizes the rspec and cucumber jobs to fit.
+#
+# Every job names a Gen2 resource class. Gen2 is opt-in: a job without resource_class runs on the
+# Gen1 default (medium, when this was written), so a new job needs its own resource_class line.
+# medium.gen2 is the same 2 vCPU / 4 GB as medium, shared by the primary and service containers.
 
 executors:
   rails-test:
+    resource_class: medium.gen2
     docker:
 
       # App Server
@@ -217,6 +222,7 @@ jobs:
   # Lists the tests rspec and cucumber will run (all on main, impacted ones on other branches),
   # which dynamic parallelism uses to size those jobs. Discovery is a `find`, so no app setup.
   list-tests:
+    resource_class: medium.gen2
     docker:
       - image: cimg/base:2026.09
     steps:
@@ -284,6 +290,7 @@ jobs:
           path: test_results
 
   vitest:
+    resource_class: medium.gen2
     docker:
       # Same Node as the cimg/ruby:3.2.6-browsers image Vitest used to run on
       - image: cimg/node:20.18.0
