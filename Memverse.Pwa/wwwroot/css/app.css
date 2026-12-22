@@ -76,16 +76,19 @@ label { display: block; font-weight: 600; margin: 1rem 0 .35rem; }
 .review-word-slot { display: inline-block; min-height: 1.35em; overflow: hidden; position: relative; white-space: nowrap; }
 .review-word-measure { visibility: hidden; }
 .review-word-value { inset: 0; overflow: hidden; position: absolute; white-space: nowrap; }
+.review-word-retry { display: inline-grid; }
+.review-word-retry > span { grid-area: 1 / 1; }
+.review-word-retry .review-word-value { position: static; }
 .review-word-correct { color: #27815f; }
 .review-word-error { color: #b23b3b; }
 .review-word-blank { box-shadow: inset 0 -1px currentColor; color: #71808a; }
+.review-word-muted { opacity: .2; }
 .review-voice-words { display: contents; }
 .review-input { font-size: 1.05rem; line-height: 1.5; margin-top: .75rem; resize: vertical; }
 .review-input-correct { border-color: #27815f; box-shadow: 0 0 0 2px #27815f22; }
 .review-feedback { align-items: center; color: #59656e; display: flex; flex: 1; gap: .6rem; justify-content: center; margin: 0; text-align: center; }
 .review-checkmark { flex: none; font-size: 2.5rem; line-height: 1; }
 .success { color: #27815f; font-weight: 600; }
-.hint { color: #71808a; font-style: italic; }
 .review-actions { align-items: center; display: flex; gap: .75rem; min-height: 3rem; margin-top: .75rem; }
 .review-mic { align-items: center; display: inline-flex; flex: 0 0 2.75rem; height: 2.75rem; justify-content: center; padding: 0; }
 .rating-panel { border-top: 1px solid #e5e9ec; margin-top: .85rem; padding-top: .85rem; text-align: center; }

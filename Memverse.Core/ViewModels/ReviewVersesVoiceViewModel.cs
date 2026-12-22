@@ -305,18 +305,21 @@ sealed class VoiceReviewSession(ApplySpeech apply)
     private static int AcceptedCount(IReadOnlyList<Word> words) =>
         words.Count - (words.Count > 0 && words[^1].Kind == MatchKind.Error ? 1 : 0);
 
-    public string? NextWord(Memverse verse)
+    public (int NextIndex, string? Mistake) GetProgress(Memverse verse)
     {
-        var words = ExpectedVoiceWords(verse);
-        var index = AcceptedCount(GetFeedback(verse.Id) ?? []);
-        return index < words.Length ? words[index].Text : null;
+        var words = GetFeedback(verse.Id) ?? [];
+        var next = AcceptedCount(words);
+        return (next, next < words.Count ? words[next].Text.Trim() : null);
     }
 
-    public bool AcceptHint(Memverse verse, bool revealRest)
+    public bool CanRevealWord(Memverse verse) =>
+        AcceptedCount(GetFeedback(verse.Id) ?? []) < ExpectedVoiceWords(verse).Length;
+
+    public bool RevealHint(Memverse verse, int? throughIndex)
     {
         var words = ExpectedVoiceWords(verse);
         var feedback = PrepareFeedback(verse);
-        var end = revealRest ? words.Length : feedback.Count + 1;
+        var end = Math.Min(words.Length, (throughIndex ?? feedback.Count) + 1);
         for (var index = feedback.Count; index < end; index++)
             feedback.Add(new Word(words[index].Text, MatchKind.Correct));
 
@@ -381,13 +384,13 @@ sealed class VoiceReviewSession(ApplySpeech apply)
         return held;
     }
 
-    public (TranscriptPosition End, bool Progressed, bool Held, bool Complete) MatchVerse(
+    public (TranscriptPosition End, bool Held, bool Complete) MatchVerse(
         Memverse verse, VoiceTranscript transcript, TranscriptPosition start, bool holdLast)
     {
         var feedback = PrepareFeedback(verse);
         var expected = ExpectedVoiceWords(verse).AsSpan(feedback.Count);
         var (end, matched, held) = VoiceFeedback.Scan(transcript, start, expected, feedback, holdLast);
-        return (end, matched > 0, held, matched == expected.Length);
+        return (end, held, matched == expected.Length);
     }
 
     private List<Word> PrepareFeedback(Memverse verse)
@@ -419,40 +422,24 @@ sealed partial class ReviewVersesViewModel
     public void StopVoiceInput() => voice.Stop();
     public Task<bool> ReceiveVoiceInputAsync(string text, bool isFinal = false) => voice.ReceiveAsync(new(text), isFinal);
 
-    public string? VoiceHint
+    private void RevealVoiceHint()
     {
-        get
-        {
-            if (!voice.Active || HintLevel != 1 || voice.NextWord(CurrentVerse) is not { } word)
-                return null;
-            var first = word.FirstOrDefault(char.IsLetterOrDigit);
-            return first == default ? null : first.ToString();
-        }
-    }
-
-    private void UseVoiceHint()
-    {
-        if (voice.NextWord(CurrentVerse) is null)
-            return;
-        if (++HintLevel == 1)
-            return;
-
-        var complete = voice.AcceptHint(CurrentVerse, revealRest: HintLevel >= 3);
-        UpdateVoiceProgress(complete ? AfterVoiceVerse(VerseIndex) : VerseIndex, resetHint: complete);
+        var nextBlank = learningPrompt?.FindBlank(voice.GetProgress(CurrentVerse).NextIndex);
+        if (voice.RevealHint(CurrentVerse, nextBlank))
+            AdvanceVoiceVerse(AfterVoiceVerse(VerseIndex));
     }
 
     private (TranscriptPosition End, bool Held) ApplyVoiceInput(VoiceTranscript transcript, TranscriptPosition start, bool holdTail)
     {
         var verseIndex = VerseIndex;
         var end = start;
-        bool held, progressed = false;
+        bool held;
         while (true)
         {
-            var (next, advanced, tailHeld, complete) =
+            var (next, tailHeld, complete) =
                 voice.MatchVerse(CurrentSection[verseIndex], transcript, end, holdTail);
             end = next;
             held = tailHeld;
-            progressed |= advanced;
             if (!complete)
                 break;
             var nextVerse = AfterVoiceVerse(verseIndex);
@@ -460,7 +447,7 @@ sealed partial class ReviewVersesViewModel
                 break;
             verseIndex = nextVerse;
         }
-        UpdateVoiceProgress(verseIndex, resetHint: progressed);
+        AdvanceVoiceVerse(verseIndex);
         return (end, held);
     }
 
@@ -472,12 +459,9 @@ sealed partial class ReviewVersesViewModel
         return verseIndex;
     }
 
-    private void UpdateVoiceProgress(int verseIndex, bool resetHint)
+    private void AdvanceVoiceVerse(int verseIndex)
     {
         if (verseIndex > VerseIndex)
             SelectVerse(verseIndex);
-        else if (resetHint)
-            HintLevel = 0;
-        InputText = string.Join(" ", (GetVoiceFeedback(CurrentVerse) ?? []).Select(word => word.OriginalText.Trim()));
     }
 }

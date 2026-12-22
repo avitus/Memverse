@@ -32,45 +32,37 @@ public class ReviewVerseViewModelTests
     [Fact]
     public void ExtraWordsShouldBeErrors()
     {
-        var feedback = Feedback.ClassifyText("1 2 3 4", @"1 2 3", revealAnswer: false);
+        var feedback = Feedback.ClassifyText("1 2 3 4", @"1 2 3");
         feedback.Correct.Should().BeFalse();
         feedback.Words.Last().Kind.Should().Be(MatchKind.Error);
     }
 
     [Fact]
-    public void EmptyGuessShouldShowPrompt()
+    public void EmptyGuessShouldHaveNoFeedbackWords()
     {
-        var feedback = Feedback.ClassifyText(" ", @"1 2 3", revealAnswer: false);
+        var feedback = Feedback.ClassifyText(" ", @"1 2 3");
         feedback.Correct.Should().BeFalse();
-        feedback.Words.First().Text.Should().Be("Waiting for you to begin typing...");
-    }
-
-    [Fact]
-    public void RevealAnswerShouldShowActual()
-    {
-        var feedback = Feedback.ClassifyText(" ", @"1 2 3", revealAnswer: true);
-        feedback.Correct.Should().BeFalse();
-        GetFeedbackString(feedback).Should().Be("1 2 3");
+        feedback.Words.Should().BeEmpty();
     }
 
     [Fact]
     public void TestFeedbackMnenomicNoSpaces()
     {
-        var feedback = Feedback.ClassifyText("qh1", @"""Quote - hyphen - 123,000 bar?", revealAnswer: false);
+        var feedback = Feedback.ClassifyText("qh1", @"""Quote - hyphen - 123,000 bar?");
         feedback.Correct.Should().BeFalse();
         feedback.Words.All(w => w.Kind == MatchKind.Correct).Should().BeTrue();
 
-        feedback = Feedback.ClassifyText("qh1b", @"""Quote - hyphen - 123,000 bar?", revealAnswer: false);
+        feedback = Feedback.ClassifyText("qh1b", @"""Quote - hyphen - 123,000 bar?");
         feedback.Correct.Should().BeTrue();
     }
 
     [Fact]
     public void TestErrorFeedbackMnenomicNoSpaces()
     {
-        var feedback = Feedback.ClassifyText("qh12", @"""Quote - hyphen - 123,000 bar?", revealAnswer: false);
+        var feedback = Feedback.ClassifyText("qh12", @"""Quote - hyphen - 123,000 bar?");
         feedback.Words.Last().Kind.Should().Be(MatchKind.Error);
 
-        feedback = Feedback.ClassifyText("qo", @"""Quote - hyphen - 123,000 bar?", revealAnswer: false);
+        feedback = Feedback.ClassifyText("qo", @"""Quote - hyphen - 123,000 bar?");
         feedback.Words.Should().HaveCount(2);
         feedback.Words.Last().Kind.Should().Be(MatchKind.Error);
         feedback.Words.Last().Text.Should().Be(" o...");
@@ -79,11 +71,11 @@ public class ReviewVerseViewModelTests
     [Fact]
     public void TestFeedbackMnenomicWithSingleLettersAndSpaces()
     {
-        var feedback = Feedback.ClassifyText("q h 1", @"""Quote - hyphen - 123,000 bar?", revealAnswer: false);
+        var feedback = Feedback.ClassifyText("q h 1", @"""Quote - hyphen - 123,000 bar?");
         feedback.Correct.Should().BeFalse();
         feedback.Words.All(w => w.Kind == MatchKind.Correct).Should().BeTrue();
 
-        feedback = Feedback.ClassifyText("q h 1 b", @"""Quote - hyphen - 123,000 bar?", revealAnswer: false);
+        feedback = Feedback.ClassifyText("q h 1 b", @"""Quote - hyphen - 123,000 bar?");
         feedback.Correct.Should().BeTrue();
     }
 
@@ -95,23 +87,23 @@ public class ReviewVerseViewModelTests
     [Fact]
     public void FeedbackShouldNotAssumeMnemonicIfPreviousWordWasSingleLetter()
     {
-        var feedback = Feedback.ClassifyText("and i w", @"And I want to", revealAnswer: false);
+        var feedback = Feedback.ClassifyText("and i w", @"And I want to");
         GetFeedbackString(feedback).Should().Be("And I w");
 
-        feedback = Feedback.ClassifyText("and i w ", @"And I want to", revealAnswer: false);
+        feedback = Feedback.ClassifyText("and i w ", @"And I want to");
         GetFeedbackString(feedback).Should().Be("And I want");
 
-        feedback = Feedback.ClassifyText("a i", @"And I want to", revealAnswer: false);
+        feedback = Feedback.ClassifyText("a i", @"And I want to");
         GetFeedbackString(feedback).Should().Be("And I");
 
-        feedback = Feedback.ClassifyText("and i w t", @"And I want to", revealAnswer: false);
+        feedback = Feedback.ClassifyText("and i w t", @"And I want to");
         GetFeedbackString(feedback).Should().Be("And I want to");
 
-        feedback = Feedback.ClassifyText("a x", @"And I want to", revealAnswer: false);
+        feedback = Feedback.ClassifyText("a x", @"And I want to");
         GetFeedbackString(feedback).Should().Be("And x");
         feedback.Words.Last().Kind.Should().Be(MatchKind.Error);
 
-        feedback = Feedback.ClassifyText("a i x", @"And I want to", revealAnswer: false);
+        feedback = Feedback.ClassifyText("a i x", @"And I want to");
         GetFeedbackString(feedback).Should().Be("And I x");
         feedback.Words.Last().Kind.Should().Be(MatchKind.Error);
     }
@@ -119,14 +111,14 @@ public class ReviewVerseViewModelTests
     [Fact]
     public void TestErrorFeedbackMnenomicWithSingleLettersAndSpaces()
     {
-        var feedback = Feedback.ClassifyText("i w ", @"I want to", revealAnswer: false);
+        var feedback = Feedback.ClassifyText("i w ", @"I want to");
         GetFeedbackString(feedback).Should().Be("I want");
     }
 
     [Fact]
     public void TestErrorFeedbackMnenomicWithSingleLettersAndSpaces3()
     {
-        var feedback = Feedback.ClassifyText("a x", @"And I want to", revealAnswer: false);
+        var feedback = Feedback.ClassifyText("a x", @"And I want to");
         GetFeedbackString(feedback).Should().Be("And x");
         feedback.Words.Last().Kind.Should().Be(MatchKind.Error);
     }
@@ -134,145 +126,140 @@ public class ReviewVerseViewModelTests
     [Fact]
     public void TestFeedbackFull()
     {
-        var feedback = Feedback.ClassifyText(@"""Quote - hyphen - 123,000 b", @"""Quote - hyphen - 123,000 bar?", revealAnswer: false);
+        var feedback = Feedback.ClassifyText(@"""Quote - hyphen - 123,000 b", @"""Quote - hyphen - 123,000 bar?");
         feedback.Correct.Should().BeFalse();
         feedback.Words.Any(w => w.Kind == MatchKind.Error).Should().BeFalse();
         feedback.Words.Last().Kind.Should().Be(MatchKind.Prefix);
 
-        feedback = Feedback.ClassifyText(@"Quote hyphen 123000 bar", @"""Quote - hyphen - 123,000 bar?", revealAnswer: false);
+        feedback = Feedback.ClassifyText(@"Quote hyphen 123000 bar", @"""Quote - hyphen - 123,000 bar?");
         feedback.Correct.Should().BeTrue();
     }
 
     [Fact]
     public void PrefixMatching()
     {
-        var feedback = Feedback.ClassifyText(@"""Quote hyp", @"""Quote - hyphen - 123,000 bar?", revealAnswer: false);
+        var feedback = Feedback.ClassifyText(@"""Quote hyp", @"""Quote - hyphen - 123,000 bar?");
         feedback.Words.ElementAt(1).Kind.Should().Be(MatchKind.Prefix);
 
-        feedback = Feedback.ClassifyText(@"""Quote hypp", @"""Quote - hyphen - 123,000 bar?", revealAnswer: false);
+        feedback = Feedback.ClassifyText(@"""Quote hypp", @"""Quote - hyphen - 123,000 bar?");
         feedback.Words.ElementAt(1).Kind.Should().Be(MatchKind.Error);
 
-        feedback = Feedback.ClassifyText(@"""Quote hyp 123", @"""Quote - hyphen - 123,000 bar?", revealAnswer: false);
+        feedback = Feedback.ClassifyText(@"""Quote hyp 123", @"""Quote - hyphen - 123,000 bar?");
         feedback.Words.ElementAt(1).Kind.Should().Be(MatchKind.Error);
         feedback.Words.ElementAt(2).Kind.Should().Be(MatchKind.Prefix);
     }
 
     [Fact]
-    public void FixNextWordWithoutErrors()
+    public void RevealNextWordWithoutErrors()
     {
         var input = "";
         var actual = @"""Quote - hyphen - 123,000 b";
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"Q");
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"Qh");
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"Qh1");
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"Qh1b");
+        input = Feedback.RevealNextWord(input, actual);
+        input.Should().Be(@"""Quote");
+        input = Feedback.RevealNextWord(input, actual);
+        input.Should().Be(@"""Quote - hyphen");
+        input = Feedback.RevealNextWord(input, actual);
+        input.Should().Be(@"""Quote - hyphen - 123,000");
+        input = Feedback.RevealNextWord(input, actual);
+        input.Should().Be(actual);
     }
 
     [Fact]
-    public void FixNextWordWithErrors()
+    public void RevealNextWordWithErrors()
     {
         var input = "a a a a a a";
         var actual = @"""Quote - hyphen - 123,000 b";
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"Q a a a a a");
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"Q h a a a a");
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"Q h 1 a a a");
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"Q h 1 b a a");
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"Q h 1 b");
+        input = Feedback.RevealNextWord(input, actual);
+        input.Should().Be(@"""Quote a a a a a");
+        input = Feedback.RevealNextWord(input, actual);
+        input.Should().Be(@"""Quote - hyphen a a a a");
+        input = Feedback.RevealNextWord(input, actual);
+        input.Should().Be(@"""Quote - hyphen - 123,000 a a a");
+        input = Feedback.RevealNextWord(input, actual);
+        input.Should().Be(actual);
     }
 
     [Fact]
-    public void FixNextWordWithMixedErrors()
+    public void RevealNextWordWithMixedErrors()
     {
         var input = "a hyphen 123,000 a";
         var actual = @"""Quote - hyphen - 123,000 be";
-        input = Feedback.FixNextWord(input, actual);
+        input = Feedback.RevealNextWord(input, actual);
         input.Should().Be(@"""Quote hyphen 123,000 a");
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"""Quote hyphen 123,000 be");
+        input = Feedback.RevealNextWord(input, actual);
+        input.Should().Be(actual);
     }
 
     [Fact]
-    public void FixMnemonicForMispelledFirstWord()
+    public void RevealNextWordAfterCorrectInitial()
     {
         var input = "qa";
         var actual = @"""Quote - hyphen - 123,000 be";
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"qh");
+        input = Feedback.RevealNextWord(input, actual);
+        input.Should().Be(@"""Quote - hyphen");
     }
 
     [Fact]
-    public void FixFullWordForPrefixMatch()
+    public void RevealWordForPrefixMatch()
     {
         var input = "qu";
         var actual = @"""Quote - hyphen - 123,000 be";
-        input = Feedback.FixNextWord(input, actual);
+        input = Feedback.RevealNextWord(input, actual);
         input.Should().Be(@"""Quote");
     }
 
     [Fact]
-    public void FixNextLetterForMnemonicWithoutSpaces()
+    public void RevealNextWordForMnemonicWithoutSpaces()
     {
         var input = "Qaaaaa";
         var actual = @"""Quote - hyphen - 123,000 b";
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"Qhaaaa");
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"Qh1aaa");
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"Qh1baa");
-        input = Feedback.FixNextWord(input, actual);
-        input.Should().Be(@"Qh1b");
+        input = Feedback.RevealNextWord(input, actual);
+        input.Should().Be(@"""Quote - hyphen a a a a");
+        input = Feedback.RevealNextWord(input, actual);
+        input.Should().Be(@"""Quote - hyphen - 123,000 a a a");
+        input = Feedback.RevealNextWord(input, actual);
+        input.Should().Be(actual);
     }
 
     [Theory]
     [InlineData("x", nameof(MatchKind.Error))]
-    [InlineData("q", nameof(MatchKind.Correct))]
-    [InlineData("q ", nameof(MatchKind.Correct))]
-    public void OneDayVerseShouldKeepFeedbackAndBlankUntypedWords(string input, string expectedKind)
+    [InlineData("q", nameof(MatchKind.Prefix))]
+    [InlineData("quote", nameof(MatchKind.Correct))]
+    public void OneDayMemorizedVerseShouldNotShowBlanks(string input, string expectedKind)
     {
         var verse = CreateVerse(1, DateTime.Today);
+        verse.Status = "Memorized";
         verse.TestInterval = TimeSpan.FromDays(1);
         verse.Text = "Quote hyphen last";
         var model = ReviewVersesViewModel.Create([verse], 15, DateTime.Today, _ => { })!;
 
         model.UpdateInput(input);
 
-        model.FeedbackWords[0].Kind.ToString().Should().Be(expectedKind);
-        model.FeedbackWords.Skip(1).Should().OnlyContain(word => word.Kind == MatchKind.None);
-        model.FeedbackWords.Skip(1).Select(word => word.Text).Should().Equal(" hyphen", " last");
+        model.FeedbackWords.Should().ContainSingle().Which.Value
+            .Should().BeOfType<Word>().Which.Kind.ToString().Should().Be(expectedKind);
         model.IsCorrect.Should().BeFalse();
         model.UpdateInput("");
-        model.FeedbackWords.Should().HaveCount(3).And.OnlyContain(word => word.Kind == MatchKind.None);
+        model.FeedbackWords.Should().BeEmpty();
     }
 
     [Theory]
-    [InlineData("t", 1)]
-    [InlineData("th", 2)]
-    [InlineData("th ", 2)]
+    [InlineData("t", 0)]
+    [InlineData("th", 0)]
     [InlineData("t h", 2)]
     [InlineData("tho", 3)]
     [InlineData("t h o", 3)]
-    public void OneDayVerseShouldCompleteEachInitialEvenWhenItLooksLikeAWordPrefix(
-        string input, int correctCount)
+    public void OneDayMemorizedVerseShouldUseOrdinaryMnemonicMatching(string input, int correctCount)
     {
         var verse = CreateVerse(1, DateTime.Today);
+        verse.Status = "Memorized";
         verse.TestInterval = TimeSpan.FromDays(1);
         verse.Text = "The hand opens";
         var model = ReviewVersesViewModel.Create([verse], 15, DateTime.Today, _ => { })!;
 
         model.UpdateInput(input);
 
-        model.FeedbackWords.Select(word => word.Text).Should().Equal("The", " hand", " opens");
-        model.FeedbackWords.Take(correctCount).Should().OnlyContain(word => word.Kind == MatchKind.Correct);
+        model.FeedbackWords.Count(word => word is Word { Kind: MatchKind.Correct })
+            .Should().Be(correctCount);
         model.IsCorrect.Should().Be(correctCount == 3);
     }
 
@@ -281,14 +268,21 @@ public class ReviewVerseViewModelTests
     {
         var today = DateTime.Today;
         var first = CreateVerse(1, today, "The hand opens wide");
+        first.Status = "Memorized";
         first.TestInterval = TimeSpan.FromDays(1);
         var second = CreateVerse(2, today, "In the beginning we waited");
         var model = ReviewVersesViewModel.Create([first, second], 15, today, _ => { })!;
 
+        model.UseHint();
+        model.InputText.Should().Be("The");
+        model.FeedbackWords.Should().ContainSingle().Which.Value
+            .Should().BeOfType<Word>().Which.Kind.Should().Be(MatchKind.Correct);
+
         model.UpdateInput("tx");
         model.UseHint();
-        model.InputText.Should().Be("th");
+        model.InputText.Should().Be("The hand");
         model.UseHint();
+        model.InputText.Should().Be("The hand opens");
         model.UseHint();
         (model.CorrectVerse, model.CurrentVerse).Should().Be((first, second));
 
@@ -296,14 +290,12 @@ public class ReviewVerseViewModelTests
         model.StartVoiceInput();
         await model.ReceiveVoiceInputAsync("in");
         model.UseHint();
-        model.VoiceHint.Should().Be("t");
-        model.UseHint();
         CorrectVoiceWords(model, second).Should().Equal("In", "the");
         await model.ReceiveVoiceInputAsync("in beginning");
         CorrectVoiceWords(model, second).Should().Equal("In", "the", "beginning");
 
         model.UseHint();
-        model.UseHint();
+        CorrectVoiceWords(model, second).Should().Equal("In", "the", "beginning", "we");
         model.UseHint();
         CorrectVoiceWords(model, second).Should().Equal("In", "the", "beginning", "we", "waited");
     }
@@ -583,6 +575,7 @@ public class ReviewVerseViewModelTests
     {
         var first = CreateVerse(1, DateTime.Today, "Be still");
         var last = CreateVerse(2, DateTime.Today, "And know");
+        last.TestInterval = TimeSpan.FromDays(1);
         var next = CreateVerse(4, DateTime.Today);
         var saved = new List<VerseReviewChange>();
         var model = StartVoiceReview([first, last, next], saved.AddRange);

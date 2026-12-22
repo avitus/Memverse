@@ -5,7 +5,7 @@ A Blazor WebAssembly progressive web app for memorizing Bible verses with
 
 ## Run locally
 
-Install the .NET 10 SDK, then run:
+Install the .NET 11 SDK, then run:
 
 ```powershell
 dotnet run --project .\Memverse.Pwa\Memverse.Pwa.csproj

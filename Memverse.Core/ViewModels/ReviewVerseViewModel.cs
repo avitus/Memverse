@@ -14,7 +14,6 @@ sealed class Feedback
         "(" + NormalWordWithLeadingWhiteSpace + @")|\s+",
         RegexOptions.ExplicitCapture);
 
-    private bool IsClassifiedAsMnemonic { get; set; }
     public int VerseNumber { get; set; }
     public IReadOnlyList<Word> Words =>
         AllWords.Where(word => !string.IsNullOrWhiteSpace(word.Text)).ToList();
@@ -24,26 +23,15 @@ sealed class Feedback
     public static string[] Split(string text) =>
         WordPattern.Matches(text).Cast<Match>().Select(match => match.Value).ToArray();
 
-    public static Feedback ClassifyText(string text, string actualVerse, bool revealAnswer, bool completeFirstLetters = false)
+    public static Feedback ClassifyText(string text, string actualVerse)
     {
         var feedback = new Feedback();
-        if (revealAnswer)
-        {
-            feedback.AllWords.Add(new Word(actualVerse, MatchKind.None));
-            return feedback;
-        }
         if (string.IsNullOrWhiteSpace(text))
-        {
-            feedback.AllWords.Add(new Word("Waiting for you to begin typing...", MatchKind.None));
             return feedback;
-        }
 
         var words = Split(text);
         var trimmedWords = words.Select(word => word.Trim()).ToArray();
         var actual = Split(actualVerse);
-
-        if (completeFirstLetters && !text.Trim().Any(char.IsWhiteSpace))
-            return ClassifyMnemonic(text.Trim(), actual, feedback);
 
         if (trimmedWords.Length == 1 &&
             trimmedWords[0].Length >= 2 &&
@@ -61,8 +49,7 @@ sealed class Feedback
                 continue;
             }
 
-            var matchKind = completeFirstLetters && trimmedWords[index].Length == 1 ||
-                IsMnemonic(trimmedWords, actual, index)
+            var matchKind = IsMnemonic(trimmedWords, actual, index)
                 ? IsMatch(GetFirstLetter(trimmedWords[index]), GetFirstLetter(actual[index]))
                     ? MatchKind.Correct
                     : MatchKind.Error
@@ -79,58 +66,14 @@ sealed class Feedback
         return feedback.CheckCorrectness(actual.Length);
     }
 
-    public static string FixNextWord(string inputText, string actualText, bool completeFirstLetters = false)
+    public static string RevealNextWord(string inputText, string actualText)
     {
-        var feedback = ClassifyText(inputText, actualText, revealAnswer: false, completeFirstLetters);
-        var words = feedback.AllWords.Where(word => word.Kind != MatchKind.None).ToArray();
+        var words = ClassifyText(inputText, actualText).AllWords;
         var actual = Split(actualText);
-        if (words.Length == 0)
-            return GetFirstLetter(actual[0]).ToString();
-
-        if (words.Length == 1)
-        {
-            var originalText = words[0].OriginalText.Trim();
-            return words[0].Kind switch
-            {
-                MatchKind.Error => completeFirstLetters ? GetFirstLetter(actual[0]).ToString() : actual[0],
-                MatchKind.Prefix => originalText.Length == 1
-                    ? words[0].OriginalText + GetFirstLetter(actual[1])
-                    : actual[0],
-                MatchKind.Correct => originalText.Length == 1
-                    ? words[0].OriginalText + GetFirstLetter(actual[1])
-                    : words[0].OriginalText + " " + GetFirstLetter(actual[1]),
-                _ => throw new ArgumentOutOfRangeException()
-            };
-        }
-
-        var fixedWords = words.Select(word => word.OriginalText).ToList();
-        var index = 0;
-        while (index < words.Length && words[index].Kind == MatchKind.Correct)
-            index++;
-        if (index >= actual.Length)
-            return string.Join(string.Empty, fixedWords.Take(actual.Length));
-
-        if (feedback.IsClassifiedAsMnemonic)
-        {
-            if (index < words.Length)
-                fixedWords[index] = GetFirstLetter(actual[index]).ToString();
-            else
-                fixedWords.Add(GetFirstLetter(actual[index]).ToString());
-        }
-        else if (index < words.Length)
-        {
-            var inputWords = words.Select(word => word.OriginalText.Trim()).ToList();
-            inputWords[index] = GetFirstLetter(actual[index]).ToString();
-            fixedWords[index] = completeFirstLetters || IsMnemonic(inputWords, actual, index)
-                ? (index == 0 ? string.Empty : " ") + GetFirstLetter(actual[index])
-                : actual[index];
-        }
-        else
-        {
-            fixedWords.Add(" " + GetFirstLetter(actual[index]));
-        }
-
-        return string.Join(string.Empty, fixedWords);
+        var next = words.TakeWhile(word => word.Kind == MatchKind.Correct).Count();
+        var revealed = string.Concat(actual.Take(next + 1));
+        return next >= actual.Length - 1 ? revealed :
+            string.Join(" ", words.Skip(next + 1).Select(word => word.OriginalText.Trim()).Prepend(revealed));
     }
 
     private static bool IsMnemonic(IList<string> words, string[] actual, int index)
@@ -160,7 +103,6 @@ sealed class Feedback
         string[] actual,
         Feedback feedback)
     {
-        feedback.IsClassifiedAsMnemonic = true;
         for (var index = 0; index < word.Length; index++)
         {
             if (index >= actual.Length)
@@ -175,10 +117,10 @@ sealed class Feedback
         return feedback.CheckCorrectness(actual.Length);
     }
 
-    private static char GetFirstLetter(string value) =>
+    internal static char GetFirstLetter(string value) =>
         value.First(char.IsLetterOrDigit);
 
-    private static bool IsMatch(char left, char right) =>
+    internal static bool IsMatch(char left, char right) =>
         char.ToLowerInvariant(left) == char.ToLowerInvariant(right);
 
     private static MatchKind GetMatchKind(string word, string actual)
@@ -207,6 +149,7 @@ sealed partial class ReviewVersesViewModel
     private readonly DateTime today;
     private readonly Action<IReadOnlyList<VerseReviewChange>> saveChanges;
     private readonly Dictionary<long, int> ratings = [];
+    private LearningReviewPrompt? learningPrompt;
     private bool voiceRatingEnabled;
 
     private ReviewVersesViewModel(
@@ -233,11 +176,14 @@ sealed partial class ReviewVersesViewModel
     public bool IsCorrect => CorrectVerse == CurrentVerse;
     public bool CanRate => voiceRatingEnabled || !voice.Active && CorrectVerse is not null;
     public bool VoiceRatingsLocked => voice.Active && !voiceRatingEnabled;
-    public int HintLevel { get; private set; }
-    private bool CompleteFirstLetters => CurrentVerse.TestInterval == TimeSpan.FromDays(1);
+    public bool UsesLearningPrompt => learningPrompt is not null;
+    private (int NextIndex, string? Mistake)? PromptSpeech =>
+        voice.Active || voiceRatingEnabled ? voice.GetProgress(CurrentVerse) : null;
     private bool IsLastVerse => VerseIndex == CurrentSection.Count - 1;
     private bool AllVersesRated => ratings.Count == CurrentSection.Count;
-    private IReadOnlyList<Memverse> RatingTargets
+    private bool HasStartedCurrentVerse => learningPrompt?.HasProgress ??
+        (!string.IsNullOrWhiteSpace(InputText) || GetVoiceFeedback(CurrentVerse) is { Count: > 0 });
+    public IReadOnlyList<Memverse> RatingTargets
     {
         get
         {
@@ -248,7 +194,8 @@ sealed partial class ReviewVersesViewModel
             if (!HasVoiceInput && !IsCorrect && CorrectVerse is { } correctVerse)
                 return [correctVerse];
             var previous = VerseIndex > 0 ? CurrentSection[VerseIndex - 1] : null;
-            if (string.IsNullOrWhiteSpace(InputText) && previous is not null &&
+            if (!voiceRatingEnabled && !IsCorrect && !HasStartedCurrentVerse &&
+                previous is not null &&
                 !ratings.ContainsKey(previous.Id))
                 return [previous];
             return IsLastVerse && ratings.Count == 0 ? CurrentSection : [CurrentVerse];
@@ -256,19 +203,15 @@ sealed partial class ReviewVersesViewModel
     }
     public string PassageReference =>
         CurrentSection[0].Reference + (CurrentSection.Count > 1 ? $"-{CurrentSection[^1].VerseNumber}" : "");
-    public IReadOnlyList<Word> FeedbackWords
+    public IReadOnlyList<ReviewWord> FeedbackWords
     {
         get
         {
-            var words = Feedback.ClassifyText(
-                    InputText, CurrentVerse.Text!, revealAnswer: false, CompleteFirstLetters)
-                .Words.Where(word => word.Kind != MatchKind.None).ToList();
-            if (CompleteFirstLetters)
-                words.AddRange(Feedback.Split(CurrentVerse.Text!)
-                    .Where(word => !string.IsNullOrWhiteSpace(word))
-                    .Skip(words.Count)
-                    .Select(word => new Word(word, MatchKind.None)));
-            return words;
+            if (learningPrompt is { } prompt)
+                return prompt.GetFeedback(PromptSpeech);
+
+            return Feedback.ClassifyText(InputText, CurrentVerse.Text!).Words
+                .Select<Word, ReviewWord>(word => word).ToArray();
         }
     }
 
@@ -290,41 +233,46 @@ sealed partial class ReviewVersesViewModel
 
     public void UpdateInput(string value)
     {
-        HintLevel = 0;
+        if (learningPrompt is { } prompt)
+        {
+            if (IsCorrect || !prompt.TryInitial(value))
+                return;
+        }
+        else
+            InputText = value;
+
         voice.RemoveFeedback(CurrentVerse.Id);
-        InputText = value;
         UpdateFeedback();
     }
 
     public void UseHint()
     {
-        if (IsCorrect)
+        if (IsCorrect || voiceRatingEnabled ||
+            (voice.Active ? !voice.CanRevealWord(CurrentVerse) : learningPrompt?.Complete == true))
             return;
 
         if (voice.Active)
         {
-            UseVoiceHint();
+            RevealVoiceHint();
             return;
         }
 
         voice.RemoveFeedback(CurrentVerse.Id);
-        var revealVerse = ++HintLevel >= 3;
-        InputText = revealVerse
-            ? CurrentVerse.Text!
-            : Feedback.FixNextWord(InputText, CurrentVerse.Text!, CompleteFirstLetters);
-        UpdateFeedback(revealVerse);
+        if (learningPrompt is { } prompt)
+            prompt.RevealNextBlank();
+        else
+            InputText = Feedback.RevealNextWord(InputText, CurrentVerse.Text!);
+        UpdateFeedback();
     }
 
-    private void UpdateFeedback(bool revealedVerse = false)
+    private void UpdateFeedback()
     {
         voiceRatingEnabled = false;
-        if (revealedVerse || Feedback.ClassifyText(
-            InputText, CurrentVerse.Text!, revealAnswer: false, CompleteFirstLetters).Correct)
+        if (learningPrompt?.Complete ?? Feedback.ClassifyText(InputText, CurrentVerse.Text!).Correct)
         {
             var verse = CurrentVerse;
             var saveProgress = verse.LastTest != today;
             verse.LastTest = today;
-            HintLevel = 0;
             if (!IsLastVerse)
                 SelectVerse(VerseIndex + 1);
             CorrectVerse = verse;
@@ -397,15 +345,14 @@ sealed partial class ReviewVersesViewModel
     private void SelectVerse(int verseIndex)
     {
         VerseIndex = NextReviewIndex(verseIndex);
+        learningPrompt = LearningReviewPrompt.Create(CurrentVerse);
         CorrectVerse = null;
         InputText = "";
-        HintLevel = 0;
     }
 }
 
 enum MatchKind
 {
-    None,
     Error,
     Prefix,
     Correct
@@ -423,4 +370,10 @@ readonly struct Word
         Kind = kind;
         OriginalText = originalText ?? text;
     }
+}
+
+union ReviewWord(Word, ReviewWord.Cue, ReviewWord.Blank)
+{
+    public sealed record Cue(string Text, bool Muted);
+    public sealed record Blank(string Text, string? Mistake = null);
 }

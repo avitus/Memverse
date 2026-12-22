@@ -12,9 +12,8 @@
     var voiceOnLastVerse = model.HasVoiceInput &&
         model.VerseIndex == model.CurrentSection.Count - 1;
     var voiceActive = voiceState is not null;
-    var voiceHint = model.VoiceHint;
     var showRatings = !model.VoiceRatingsLocked;
-    var ratingVerse = voiceOnLastVerse ? model.CurrentVerse : model.CorrectVerse;
+    var ratingTargets = model.CanRate ? model.RatingTargets : [];
     var ratingPrompt = voiceOnLastVerse ? "Last verse." : "Correct!";
     RenderFragment<Memverse> ratingChips = verse => @<span class="review-verse-ratings" role="group" aria-label="@($"{verse.Reference} rating")">
         @for (var rating = 1; rating <= 5; rating++)
@@ -69,32 +68,46 @@
 
         <div class="review-live-text" aria-live="polite">
             <sup>@model.CurrentVerse.VerseNumber</sup>
-            @if (model.GetVoiceFeedback(model.CurrentVerse) is { } currentSpoken)
+            @if (!model.UsesLearningPrompt && model.GetVoiceFeedback(model.CurrentVerse) is { } currentSpoken)
             {
                 @voiceWords(currentSpoken)
             }
             else
             {
-                var typedWords = model.FeedbackWords;
-                if (voiceHint is null && typedWords.Count == 0)
+                var feedbackWords = model.FeedbackWords;
+                if (feedbackWords.Count == 0)
                 {
                     <span class="review-waiting">@(voiceState is null ? "Waiting for you to begin typing..." : "Listening...")</span>
                 }
-                foreach (var word in typedWords)
+                foreach (var word in feedbackWords)
                 {
-                    var correct = word.Kind == MatchKind.Correct;
-                    var blank = word.Kind == MatchKind.None;
-                    <span class="review-word-slot @(blank ? "review-word-blank" : correct ? "review-word-correct" : "review-word-error")"
-                          role="@(blank ? "img" : null)"
-                          aria-label="@(blank ? "Blank word" : null)">
-                        <span class="review-word-measure" aria-hidden="true">@word.Text</span>
-                        <span class="review-word-value">@(blank ? "" : correct ? word.Text : "...")</span>
-                    </span>
+                    switch (word)
+                    {
+                        case ReviewWord.Cue cue:
+                            <span class="@(cue.Muted ? "review-word-muted" : null)">@cue.Text</span>
+                            break;
+                        case Word match:
+                            var correct = match.Kind == MatchKind.Correct;
+                            <span class="review-word-slot @(correct ? "review-word-correct" : "review-word-error")">
+                                <span class="review-word-measure" aria-hidden="true">@match.Text</span>
+                                <span class="review-word-value">@(correct ? match.Text : "...")</span>
+                            </span>
+                            break;
+                        case ReviewWord.Blank blank:
+                            var blankLabel = blank.Mistake is { } guess ? $"Incorrect guess: {guess}" : "Blank word";
+                            <span class="review-word-slot review-word-blank @(blank.Mistake is not null ? "review-word-retry" : null)"
+                                  role="img" aria-label="@blankLabel">
+                                <span class="review-word-measure" aria-hidden="true">@blank.Text</span>
+                                <span class="review-word-value">
+                                    @if (blank.Mistake is { } mistake)
+                                    {
+                                        <del class="review-word-error">@mistake</del>
+                                    }
+                                </span>
+                            </span>
+                            break;
+                    }
                 }
-            }
-            @if (voiceHint is not null)
-            {
-                <span class="hint">@voiceHint</span>
             }
             @if (showRatings && (model.IsCorrect || voiceOnLastVerse || model.GetRating(model.CurrentVerse) is not null))
             {
@@ -108,12 +121,13 @@
                       @key="model.CurrentVerse.Id"
                       @ref="verseEntry"
                       class="form-control review-input @(model.IsCorrect ? "review-input-correct" : "")"
-                      rows="3"
-                      value="@model.InputText"
+                      rows="@(model.UsesLearningPrompt ? 1 : 3)"
+                      @bind:get="model.InputText"
+                      @bind:set="UpdateInput"
+                      @bind:event="oninput"
                       data-rating-enabled="@(model.CanRate ? "true" : "false")"
-                      @oninput="UpdateInput"
                       @onkeydown="HandleKeyDown"
-                      aria-label="Type @model.CurrentVerse.Reference"
+                      aria-label="@(model.UsesLearningPrompt ? $"Type the first letter of each missing word for {model.CurrentVerse.Reference}" : $"Type {model.CurrentVerse.Reference}")"
                       autofocus
                       autocomplete="off"
                       autocapitalize="off"
@@ -132,29 +146,26 @@
                 </svg>
             </button>
             <p class="review-feedback @(model.CanRate ? "success" : "")" role="status">
-                @if (model.CanRate && ratingVerse is { } correctVerse)
+                @if (ratingTargets.Count > 0)
                 {
                     <span class="review-checkmark" aria-hidden="true">&#10003;</span>
                     <span>
-                        @if ((model.IsCorrect || voiceOnLastVerse) &&
-                            model.CurrentSection.Take(model.VerseIndex).Any(verse => model.GetRating(verse) is null))
+                        @if (ratingTargets is [var target])
                         {
-                            @if (model.GetRating(correctVerse) is not null)
-                            {
-                                <text>@ratingPrompt Rate the remaining unrated verses to finish this passage.</text>
-                            }
-                            else if (model.CurrentSection.Any(verse => model.GetRating(verse) is not null))
-                            {
-                                <text>@ratingPrompt Rate @correctVerse.Reference first, then rate the remaining unrated verses.</text>
-                            }
-                            else
-                            {
-                                <text>@ratingPrompt Choose a rating for the whole passage to finish.</text>
-                            }
+                            var nextAction = !model.IsCorrect && !voiceOnLastVerse
+                                ? " or keep typing the next verse."
+                                : model.CurrentSection.Any(verse => verse != target && model.GetRating(verse) is null)
+                                    ? " first, then rate the remaining unrated verses."
+                                    : " to continue.";
+                            <text>@ratingPrompt Rate @target.Reference@nextAction</text>
+                        }
+                        else if (ratingTargets.Count == model.CurrentSection.Count)
+                        {
+                            <text>@ratingPrompt Choose a rating for the whole passage to finish.</text>
                         }
                         else
                         {
-                            <text>@ratingPrompt Rate @correctVerse.Reference@(voiceOnLastVerse ? " to continue." : model.IsCorrect ? " to continue." : " or keep typing the next verse.")</text>
+                            <text>@ratingPrompt Rate the remaining unrated verses to finish this passage.</text>
                         }
                     </span>
                 }
@@ -162,8 +173,10 @@
                 {
                     <span>@(voiceError ?? (voiceState switch
                     {
+                        null when model.UsesLearningPrompt => "Type the first letter of each missing word, or use a hint.",
                         null => "Type the verse, or use a hint if you need help.",
                         "Starting..." => "Starting microphone...",
+                        _ when model.UsesLearningPrompt => "Recite the whole verse, including the visible words.",
                         _ => "Recite the verse, or use a hint if you need help."
                     }))</span>
                 }
@@ -179,7 +192,7 @@
                     <button class="rating" @onclick="() => Rate(4)" disabled="@(!model.CanRate)"><strong>4</strong><span>hesitated</span></button>
                     <button class="rating" @onclick="() => Rate(5)" disabled="@(!model.CanRate)"><strong>5</strong><span>perfect</span></button>
                 }
-                <button class="btn btn-primary" title="Hint (Ctrl+Space)" @onclick="UseHint" disabled="@model.IsCorrect">Hint</button>
+                <button class="btn btn-primary" title="Reveal next word (Ctrl+Space)" @onclick="UseHint">Hint</button>
             </div>
         </div>
     </article>
@@ -259,10 +272,10 @@ else
         lastRenderedVerse = review.CurrentVerse;
     }
 
-    private void UpdateInput(ChangeEventArgs args)
+    private void UpdateInput(string? value)
     {
         StopVoiceInput();
-        currentReview!.UpdateInput(args.Value?.ToString() ?? "");
+        currentReview!.UpdateInput(value ?? "");
     }
 
     private void UseHint()
@@ -276,8 +289,7 @@ else
         if (currentReview is not { } review)
             return;
 
-        if (args.CtrlKey && args.Code == "Space" &&
-            !review.IsCorrect)
+        if (args.CtrlKey && args.Code == "Space")
         {
             UseHint();
             return;
