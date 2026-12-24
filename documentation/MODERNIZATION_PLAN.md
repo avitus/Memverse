@@ -67,6 +67,7 @@ This document tracks the technical modernization progress of the Memverse applic
 - [x] CI/CD: CircleCI with Smarter Testing (`.circleci/test-suites.yml` defines the `rspec`, `cucumber` and `vitest` suites; PR runs select impacted tests, `main` runs everything)
 - [ ] Add code coverage reporting (SimpleCov)
 - [ ] Remove deprecated testing gems (guard-*)
+- [ ] Remove `spec/support/capybara_chrome_reset.rb` and its require in `features/support/capybara.rb` once a Capybara newer than 3.40.0 is released. Chrome 158+ rejects the command Capybara 3.40.0 resets a browser session with, which failed every browser test; the file backports the unreleased upstream fix ([capybara#2865](https://github.com/teamcapybara/capybara/issues/2865)), and `spec/features/browser_session_reset_spec.rb` checks that cookies and storage do not carry over between tests
 
 ### ✅ Background Processing (COMPLETED - August 2025)
 - [x] Upgrade Sidekiq from 6.5 to 7.3.10
