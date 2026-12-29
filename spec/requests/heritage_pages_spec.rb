@@ -45,26 +45,80 @@ RSpec.describe 'Heritage staging pages', type: :request do
   it 'renders real authentication forms with accessible password controls' do
     {
       new_user_session_path => ['Sign in.', '/users/sign_in'],
-      new_user_registration_path => ['Create your account.', '/users'],
+      new_user_registration_path => ['Create a free account', '/users'],
       new_user_password_path => ['Forgot your password?', '/users/password'],
-      new_user_confirmation_path => ['Confirm your email.', '/users/confirmation']
+      new_user_confirmation_path => ['Resend confirmation email', '/users/confirmation']
     }.each do |path, (heading, action)|
       get path
       expect(response).to have_http_status(:ok)
       document = Nokogiri::HTML(response.body)
       expect(document.at_css('#auth-title').text).to eq(heading)
+      expect(document.at_css('.heritage-auth-aside .heritage-eyebrow').text).to eq('Memverse')
+      expect(document.at_css('.heritage-auth-aside').text).not_to include('Free to use. A practice for life.')
+      expect(document.at_css('.heritage-auth-aside blockquote').text).to include(
+        'I have hidden your word in my heart that I might not sin against you.', 'Psalm 119:11 · NIV'
+      )
       expect(document.at_css('form.heritage-auth-form')['action']).to eq(action)
       expect(document.at_css('label[for="user_email"]')).to be_present
       expect(document.css('a[href*="designs.magicpath"]')).to be_empty
     end
   end
 
+  it 'keeps the sign-in and registration forms focused on the fields and account links' do
+    [new_user_session_path, new_user_registration_path].each do |path|
+      get path
+      form = Nokogiri::HTML(response.body).at_css('.heritage-auth-layout')
+      expect(form.css('.heritage-auth-aside h2, .heritage-auth-aside p')).to be_empty
+      expect(form.css('.heritage-auth-panel > .heritage-eyebrow, .heritage-auth-panel > .heritage-muted')).to be_empty
+      expect(form.at_css('.heritage-auth-panel > h1 + form')).to be_present
+      if path == new_user_session_path
+        expect(form.at_css('input[type=submit]')['value']).to eq('Sign in')
+        expect(form.css('a').map { |a| a['href'] }).to include(new_user_password_path, new_user_confirmation_path)
+      else
+        expect(form.at_css('label[for="user_name"]').text).to eq('Name')
+        expect(form.text).not_to include('Your name on Memverse.')
+        expect(form.at_css('#password-help')).to be_present
+      end
+    end
+  end
+
+  it 'keeps the email instructions without the recovery and confirmation slogans' do
+    {
+      new_user_password_path => 'Enter the email address you use for Memverse.',
+      new_user_confirmation_path => 'Enter your email address to receive a new confirmation link.'
+    }.each do |path, instruction|
+      get path
+      page = Nokogiri::HTML(response.body)
+      expect(page.css('.heritage-auth-aside h2, .heritage-auth-aside p')).to be_empty
+      expect(page.at_css('.heritage-auth-panel > .heritage-muted').text).to eq(instruction)
+    end
+  end
+
+  it 'keeps settings guidance and distinguishes email changes from cancellations' do
+    user = FactoryBot.create(:user, confirmed_at: Time.current)
+    user.update_column(:unconfirmed_email, 'pending@example.com')
+    sign_in user
+    get edit_user_registration_path
+    panel = Nokogiri::HTML(response.body).at_css('section.heritage-account-panel')
+    expect(panel.css('h1, h2, .heritage-eyebrow').map(&:text)).to eq(['Account settings'])
+    expect(panel.text).not_to include('Update your name, email, or password.')
+    expect(panel.text).to include('Leave blank to keep your current password.', 'Waiting for confirmation of pending@example.com.')
+    expect(I18n.t('devise.registrations.update_needs_confirmation', locale: :en))
+      .to end_with('Follow the link in the email to confirm your new address.')
+    expect(I18n.t('devise.registrations.destroyed', locale: :en))
+      .to eq('Bye! Your account was successfully cancelled. We hope to see you again soon.')
+  end
+
   it 'preserves reset tokens and displays invalid confirmation feedback' do
     get edit_user_password_path, params: { reset_password_token: 'sample-token' }
     expect(response).to have_http_status(:ok)
     expect(Nokogiri::HTML(response.body).at_css('input[name="user[reset_password_token]"]')['value']).to eq('sample-token')
+    expect(response.body).to include('Psalm 119:11 · NIV', 'Your verses and progress stay with your account.',
+                                     'At least 6 characters. Use a unique password.')
+    expect(response.body).not_to include('Ready for a fresh start.', 'Set a new password to return to your account.')
+    expect(response.body).not_to include('Free to use. A practice for life.')
     get user_confirmation_path, params: { confirmation_token: 'invalid-token' }
-    expect(response.body).to include('Confirmation token is invalid', 'Confirm your email.')
+    expect(response.body).to include('Confirmation token is invalid', 'Resend confirmation email')
   end
 
   it 'renders signed-in pages using the user’s data and existing form actions' do
@@ -160,7 +214,20 @@ RSpec.describe 'Heritage staging pages', type: :request do
     expect(response.body).not_to include('id="narrow-login"', 'id="banner-bg"')
     document = Nokogiri::HTML(response.body)
     expect(document.css('.how-grid article').length).to eq(3)
-    expect(document.at_css('.sample-visual')).to be_present
+    landing = document.at_css('.landing-hero')
+    expect(landing.at_css('h1').text).to include('Treasure God’s word.', 'Know it by heart.')
+    expect(landing.text).to include('obey', 'Psalm 119:11 · NIV', 'Try a missing-word exercise')
+    expect(landing.at_css('cite a')['href']).to end_with('version=NIV')
+    expect(landing.at_css('.sample-visual').text).to include('Psalm 23:1 · NIV', 'I shall not be in want.')
+    expect(document.at_css('[data-demo-reading]').text).to include('I shall not be in want.')
+    expect(document.at_css('[data-demo-instruction]').text).to eq('Read the verse carefully.')
+    expect(document.at_css('[data-demo-status]').text).to be_empty
+    expect(document.css('.hero-actions a:last-child, .final-invitation a').map(&:text)).to eq(['Create a free account'] * 2)
+    expect(document.css('.community-links b').map(&:text)).to eq(['Forum', 'Live quiz', 'Blog', 'Leaderboards'])
+    expect(document.at_css('.community-links small').text).to eq('Ask questions about memorizing Scripture')
+    expect(document.at_css('.how-grid').text).to include('Rate how well you remembered each verse.')
+    expect(document.css('.floating-label, .sample-status, .little-arrow, .section-intro, .final-invitation h2')).to be_empty
+    expect(document.at_css('.lp').text).not_to match(/KJV|A growing collection|02 \/ Learn|03 \/ Remember|Commit this verse/)
     expect(document.at_css('#heritage-demo-answer')['aria-label']).to eq('Missing word in Psalm 23:1')
     expect(document.at_css('[data-demo-continue]')['href']).to eq(new_user_registration_path)
     expect(document.at_css('nav[aria-label="Main navigation"]').text).to include('How it works', 'Community')
@@ -168,6 +235,30 @@ RSpec.describe 'Heritage staging pages', type: :request do
     get '/'
     expect(response.body).to include('id="narrow-login"')
     expect(response.body).not_to include('heritage_application')
+  end
+
+  it 'uses NIV for public passages and keeps other translations available to signed-in readers' do
+    niv = FactoryBot.create(:verse, translation: 'NIV')
+    kjv = FactoryBot.create(:verse, chapter: niv.chapter, translation: 'KJV', text: 'Other translation')
+    Popverse.create!(pop_ref: niv.ref_long, book: niv.book, chapter: niv.chapter, versenum: niv.versenum,
+                     num_users: 10, niv: niv.id, niv_text: niv.text, kjv: kjv.id, kjv_text: kjv.text)
+    %w[1 members 0].each do |mode|
+      ENV['MEMVERSE_HERITAGE'] = mode
+      get popular_path
+      expect(response.body).to include(niv.text)
+      expect(response.body).not_to include(kjv.text)
+      [verse_path(kjv), show_vs_path(vs: kjv.id)].each do |path|
+        get path
+        expect(response.body).to include(niv.text, '[NIV]')
+        expect(response.body).not_to include(kjv.text)
+      end
+    end
+    ENV['MEMVERSE_HERITAGE'] = '1'
+    sign_in FactoryBot.create(:user, translation: 'KJV')
+    get popular_path
+    expect(response.body).to include(kjv.text)
+    get verse_path(kjv)
+    expect(response.body).to include(kjv.text, '[KJV]')
   end
 
   it 'shows the signed-in account’s due reviews, streak and collection progress' do

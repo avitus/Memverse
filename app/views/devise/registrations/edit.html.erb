@@ -1,5 +1,7 @@
 <% if heritage_enabled? %>
-<% page_title 'Account access' %><section class="heritage-auth-panel heritage-account-panel"><span class="heritage-eyebrow">Your account</span><h1>Account access.</h1><p class="heritage-muted">Update your name, email, or password.</p>
+<% page_title 'Account settings' %>
+<section class="heritage-auth-panel heritage-account-panel">
+<h1>Account settings</h1>
 <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: {method: :put, class: 'heritage-auth-form'}) do |f| %>
 <%= render 'devise/shared/error_messages', resource: resource %>
 <div class="heritage-field"><%= f.label :name %><%= f.text_field :name, autocomplete: 'name', required: true %></div>

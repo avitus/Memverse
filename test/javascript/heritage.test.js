@@ -80,27 +80,33 @@ it.each(['Classic', 'Heritage'])('reveals the %s onboarding action after five ad
 
 describe('Heritage landing Scripture practice', () => {
   beforeEach(() => {
-    document.body.innerHTML = '<button data-demo-start>Begin</button><div data-demo-reading>Read</div><div data-demo-exercise hidden><input id="heritage-demo-answer"><button data-demo-reveal>Reveal the word</button><span data-demo-status role="status"></span><a data-demo-continue hidden>Continue</a></div>';
+    document.body.innerHTML = '<button data-demo-start>Begin</button><p data-demo-instruction>Read the verse carefully.</p><div data-demo-reading>Read</div><div data-demo-exercise hidden><input id="heritage-demo-answer"><button data-demo-reveal>Reveal the word</button><span data-demo-status role="status"></span><a data-demo-continue hidden>Continue</a></div>';
     document.dispatchEvent(new Event('DOMContentLoaded'));
   });
   it('opens keyboard practice and recognizes a recalled word', () => {
     document.querySelector('[data-demo-start]').click();
     const answer = document.getElementById('heritage-demo-answer');
     expect(document.querySelector('[data-demo-reading]').hidden).toBe(true);
+    expect(document.querySelector('[data-demo-instruction]').hidden).toBe(true);
+    expect(document.querySelector('[data-demo-status]').textContent).toBe('');
     expect(document.querySelector('[data-demo-exercise]').hidden).toBe(false);
     expect(document.activeElement).toBe(answer);
+    answer.value = 'shep';
+    answer.dispatchEvent(new Event('input'));
+    expect(document.querySelector('[data-demo-status]').textContent).toBe('');
     answer.value = ' Shepherd ';
     answer.dispatchEvent(new Event('input'));
-    expect(document.querySelector('[data-demo-status]').textContent).toContain('Correct');
+    expect(document.querySelector('[data-demo-status]').textContent).toBe('Correct');
     expect(document.querySelector('[data-demo-continue]').hidden).toBe(false);
     answer.value = 'wrong'; answer.dispatchEvent(new Event('input'));
+    expect(document.querySelector('[data-demo-status]').textContent).toBe('Try again');
     expect(document.querySelector('[data-demo-continue]').hidden).toBe(true);
   });
   it('does not count revealing the word as correct recall', () => {
     const reveal = document.querySelector('[data-demo-reveal]');
     reveal.click();
     expect(document.getElementById('heritage-demo-answer').value).toBe('shepherd');
-    expect(document.querySelector('[data-demo-status]').textContent).not.toContain('Correct');
+    expect(document.querySelector('[data-demo-status]').textContent).toBe('');
     expect(document.querySelector('[data-demo-continue]').hidden).toBe(true);
     reveal.click();
     expect(document.getElementById('heritage-demo-answer').value).toBe('');

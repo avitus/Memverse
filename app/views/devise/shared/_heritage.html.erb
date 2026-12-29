@@ -1,22 +1,28 @@
-<% eyebrow, title, aside, copy = heritage_auth_content %>
-<% page_title title %>
+<% content = heritage_auth_content(mode) %>
+<% page_title content.fetch(:title) %>
 <div class="heritage-auth-layout">
   <aside class="heritage-auth-aside">
-    <span class="heritage-eyebrow">Memverse · Scripture by heart</span>
-    <h2><%= aside %></h2><p><%= copy %></p>
-    <blockquote>“Thy word have I hid in mine heart, that I might not sin against thee.”<cite>Psalm 119:11 · KJV</cite></blockquote>
-    <small>Free to use. A practice for life.</small>
+    <span class="heritage-eyebrow">Memverse</span>
+    <% if content[:copy] %>
+      <p><%= content[:copy] %></p>
+    <% end %>
+    <blockquote>“I have hidden your word in my heart that I might not sin against you.”<cite>Psalm 119:11 · NIV</cite></blockquote>
   </aside>
   <section class="heritage-auth-panel" aria-labelledby="auth-title">
-    <span class="heritage-eyebrow"><%= eyebrow %></span><h1 id="auth-title"><%= title %></h1>
+    <% if content[:eyebrow] %>
+      <span class="heritage-eyebrow"><%= content[:eyebrow] %></span>
+    <% end %>
+    <h1 id="auth-title"><%= content[:title] %></h1>
+    <% if content[:intro] %>
+      <p class="heritage-muted"><%= content[:intro] %></p>
+    <% end %>
     <% signup = mode == 'registrations/new'; login = mode == 'sessions/new'; reset = mode == 'passwords/edit' %>
-    <p class="heritage-muted"><%= signup ? 'A free place to learn Scripture by heart.' : login ? 'Sign in to continue your practice.' : reset ? 'Set a new password to return to your account.' : mode == 'confirmations/new' ? 'Enter your email address to receive a new confirmation link.' : 'Enter the email address you use for Memverse.' %></p>
     <% target = signup ? registration_path(resource_name) : login ? session_path(resource_name) : mode == 'confirmations/new' ? confirmation_path(resource_name) : password_path(resource_name) %>
     <%= form_for(resource, as: resource_name, url: target, html: { method: reset ? :put : :post, class: 'heritage-auth-form' }) do |f| %>
       <%= render 'devise/shared/error_messages', resource: resource %>
       <%= f.hidden_field :reset_password_token if reset %>
       <%= f.hidden_field :referred_by, value: session[:referrer] if signup && session[:referrer] %>
-      <% if signup %><div class="heritage-field"><%= f.label :name %><%= f.text_field :name, autocomplete: 'name', required: true %><small>Your name on Memverse.</small></div><% end %>
+      <% if signup %><div class="heritage-field"><%= f.label :name %><%= f.text_field :name, autocomplete: 'name', required: true %></div><% end %>
       <% unless reset %><div class="heritage-field"><%= f.label :email, 'Email address' %><%= f.email_field :email, autocomplete: login ? 'username' : 'email', required: true %></div><% end %>
       <% if signup || login || reset %>
         <div class="heritage-field"><%= f.label :password, reset ? 'New password' : 'Password' %>

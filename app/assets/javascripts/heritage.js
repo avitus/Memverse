@@ -158,6 +158,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('[data-demo-start]').forEach(function (button) {
     button.addEventListener('click', function (event) {
       event.preventDefault();
+      document.querySelector('[data-demo-instruction]').hidden = true;
       document.querySelector('[data-demo-reading]').hidden = true;
       exercise.hidden = false;
       answer.focus();
@@ -166,15 +167,16 @@ document.addEventListener('DOMContentLoaded', function () {
   answer.addEventListener('input', function () {
     shown = false;
     reveal.textContent = 'Reveal the word';
-    var correct = answer.value.trim().toLowerCase() === 'shepherd';
-    status.textContent = correct ? 'Correct. You recalled the word.' : 'Recall the missing word. Reveal it if needed.';
+    var word = answer.value.trim().toLowerCase();
+    var correct = word === 'shepherd';
+    status.textContent = correct ? 'Correct' : ('shepherd'.indexOf(word) === 0 ? '' : 'Try again');
     next.hidden = !correct;
   });
   reveal.addEventListener('click', function () {
     shown = !shown;
     answer.value = shown ? 'shepherd' : '';
     reveal.textContent = shown ? 'Hide the word' : 'Reveal the word';
-    status.textContent = shown ? 'Read the word, then recall it again.' : 'Recall the missing word. Reveal it if needed.';
+    status.textContent = '';
     next.hidden = true;
     answer.focus();
   });

@@ -1,6 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { addVerse, createVerse, lookupVerse, popularVerses, savePreference, verseKey } from './api';
 
+function OpenBible() {
+  return <svg className="onboarding-book" viewBox="0 0 260 116" fill="none" aria-hidden="true"
+    stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <g stroke="var(--mv-action)">
+      <path d="M130 24V4m-12 22-5-15m-6 20L96 16m46 10 5-15m6 20 11-15" />
+      <path d="m73 32 1.8-5.4L80 25l-5.2-1.6L73 18l-1.7 5.4L66 25l5.3 1.6Z" />
+      <path d="m188 23 1-4 4-1-4-1-1-4-1 4-4 1 4 1Z" />
+    </g>
+    <path d="M6 97h65m115 0h68M38 103h53m70 0h56M28 103h4m190 0h8" opacity=".4" />
+    <path d="M130 51Q101 32 48 42L21 93Q78 90 118 101q12 11 24 0 38-11 97-8l-27-51Q159 32 130 51Z" fill="var(--mv-bg)" />
+    <path d="M130 50Q98 31 52 40L28 87Q82 83 130 98q44-15 102-11l-24-47q-46-9-78 10Z" />
+    <path d="M130 47Q97 27 57 37L35 81q52-8 95 14 43-22 95-14l-22-44q-40-10-73 10Z" fill="var(--mv-surface)" />
+    <path d="M130 47v48M35 81l-7 6m197-6 7 6" />
+    <g opacity=".6" strokeWidth="1">
+      {[0,1,2,3,4,5].map(i => <path key={i} d={`M${65 - 2.5*i} ${43 + 5*i} Q91 ${39 + 5*i} 119 ${49 + 6*i} M141 ${49 + 6*i} Q169 ${39 + 5*i} ${195 + 2.5*i} ${43 + 5*i}`} />)}
+    </g>
+    <path d="M162 39q7 31 11 74l8-9 9 4-16-71Z" stroke="var(--mv-action)" fill="var(--mv-action)" />
+  </svg>;
+}
+
 function VerseCard({ verse, owned, busy, labels, onAdd }) {
   return <article className="onboarding-verse">
     <h3>{verse.ref}</h3><p>{verse.text}</p>
@@ -82,10 +102,12 @@ function VersePicker({ config, translation, owned, markOwned, back }) {
 
   const shownVerse = created || current?.verse;
   return <>
-    <div className="onboarding-actions"><button type="button" disabled={busy} onClick={back}>{labels.back}</button>
-      <span>{translation}</span></div>
-    <p className="onboarding-progress" role="status">{labels.saved}: <strong>{owned.size}</strong> · {labels.target}</p>
-    {owned.size >= 5 && <a className="onboarding-start" href={config.practiceUrl}>{labels.start} →</a>}
+    <div className="onboarding-toolbar">
+      <button type="button" disabled={busy} onClick={back}>{labels.back}</button>
+      <span className="onboarding-version">{translation}</span>
+      <p className="onboarding-progress" role="status">{labels.saved}: <strong>{owned.size}</strong> · {labels.target}</p>
+      {owned.size >= 5 && <a className="onboarding-start" href={config.practiceUrl}>{labels.start} →</a>}
+    </div>
     <p role="status">{busy ? labels.saving : message}</p>
     {error && <p role="alert">{error}</p>}
     <div className="onboarding-verses">
@@ -134,6 +156,7 @@ export function QuickStart({ config }) {
   const locked = useRef(false);
   const mounted = useRef(false);
   const heading = useRef(null);
+  const translationName = Object.values(config.translations).flat().find(([, code]) => code === translation)?.[0];
   const titles = [labels.translationStep, labels.timeStep, labels.versesStep];
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => { heading.current?.focus(); }, [step]);
@@ -156,28 +179,42 @@ export function QuickStart({ config }) {
   }
 
   return <main className="onboarding">
-    <header className="heritage-page-heading"><h1>{labels.title}</h1><a href={config.collectionUrl}>{labels.collection} →</a></header>
-    <p>{labels.introduction}</p>
-    <ol className="onboarding-steps" aria-label={labels.steps}>{titles.map((title, index) =>
-      <li key={title} aria-current={step === index + 1 ? 'step' : undefined}>{index + 1}. {title}</li>)}</ol>
-    <h2 ref={heading} tabIndex={-1}>{titles[step - 1]}</h2>
-    {step < 3 ? <form onSubmit={advance}>
-      {step === 1 ? <><label htmlFor="onboarding-translation">{labels.translation}</label>
-        <select id="onboarding-translation" value={translation} disabled={busy} onChange={event => setTranslation(event.target.value)}>
-          {Object.entries(config.translations).map(([group, options]) => <optgroup key={group} label={group}>
-            {options.map(([name, code]) => <option key={code} value={code}>{name}</option>)}
-          </optgroup>)}
-        </select></> : <><label htmlFor="onboarding-minutes">{labels.minutes}</label>
-          <select id="onboarding-minutes" value={minutes} disabled={busy} onChange={event => setMinutes(Number(event.target.value))}>
-            {[5, 10, 20].map(value => <option key={value} value={value}>{value}</option>)}
-          </select></>}
-      <p role="status">{busy ? labels.saving : ''}</p>
-      {error && <p role="alert">{error}</p>}
-      <div className="onboarding-actions">
-        {step === 2 && <button type="button" disabled={busy} onClick={() => { setError(''); setStep(1); }}>{labels.back}</button>}
-        <button type="submit" disabled={busy}>{labels.continue}</button>
+    <header className="onboarding-header"><h1>{labels.title}</h1><a href={config.collectionUrl}>{labels.collection} →</a></header>
+    <div className={step === 3 ? 'onboarding-panel onboarding-picker' : 'onboarding-panel'}>
+      <div className="onboarding-rail">
+        <ol className="onboarding-steps" aria-label={labels.steps}>
+          {titles.map((title, index) => <li key={title} aria-current={step === index + 1 ? 'step' : undefined}
+            className={index + 1 < step ? 'is-complete' : undefined}>
+            <span className="onboarding-number">{index + 1}</span>
+            <span>{title}</span>
+          </li>)}
+        </ol>
+        {step < 3 && <OpenBible />}
       </div>
-    </form> : <VersePicker config={config} translation={translation} owned={owned}
-      markOwned={key => setOwned(previous => new Set([...previous, key]))} back={() => setStep(2)} />}
+      <div className="onboarding-body">
+        <h2 id="onboarding-title" ref={heading} tabIndex={-1}>{titles[step - 1]}</h2>
+        {step < 3 ? <form onSubmit={advance} aria-labelledby="onboarding-title">
+          {step === 1 ? <><label htmlFor="onboarding-translation">{labels.translation}</label>
+            <div className="onboarding-choice">
+              <span aria-hidden="true">{translationName || translation}</span>
+              <select className="mv-select" id="onboarding-translation" value={translation} disabled={busy} onChange={event => setTranslation(event.target.value)}>
+                {Object.entries(config.translations).map(([group, options]) => <optgroup key={group} label={group}>
+                  {options.map(([name, code]) => <option key={code} value={code}>{name}</option>)}
+                </optgroup>)}
+              </select>
+            </div></> : <><label htmlFor="onboarding-minutes">{labels.minutes}</label>
+              <select className="mv-select" id="onboarding-minutes" value={minutes} disabled={busy} onChange={event => setMinutes(Number(event.target.value))}>
+                {[5, 10, 20].map(value => <option key={value} value={value}>{value}</option>)}
+              </select></>}
+          <p role="status">{busy ? labels.saving : ''}</p>
+          {error && <p role="alert">{error}</p>}
+          <div className="onboarding-actions">
+            {step === 2 && <button type="button" disabled={busy} onClick={() => { setError(''); setStep(1); }}>{labels.back}</button>}
+            <button type="submit" disabled={busy}>{labels.continue}</button>
+          </div>
+        </form> : <VersePicker config={config} translation={translation} owned={owned}
+          markOwned={key => setOwned(previous => new Set([...previous, key]))} back={() => setStep(2)} />}
+      </div>
+    </div>
   </main>;
 }

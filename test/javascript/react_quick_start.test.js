@@ -48,6 +48,17 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => root.unmount()); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('React Quick Start', () => {
+  it('shows the numbered steps without the repeated setup summary', async () => {
+    await mount();
+    const steps = [...document.querySelectorAll('.onboarding-steps li')];
+    expect(steps.map(step => step.firstElementChild.textContent)).toEqual(['1', '2', '3']);
+    expect(steps[0].getAttribute('aria-current')).toBe('step');
+    expect(document.querySelector('.onboarding').textContent).not.toContain(labels.introduction);
+    expect(document.querySelector('.onboarding-choice span').textContent).toBe('New International Version');
+    await change('#onboarding-translation', 'ESV');
+    expect(document.querySelector('.onboarding-choice span').textContent).toBe('English Standard Version');
+  });
+
   it('waits for preference saves, locks duplicate submits, and sends the selected translation and minutes', async () => {
     let finish;
     fetch.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));

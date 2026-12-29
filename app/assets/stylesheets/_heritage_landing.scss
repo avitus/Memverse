@@ -1,4 +1,4 @@
-// Landing layout and palette from MagicPath revision 462396588447387649.
+// Landing layout and palette from MagicPath revision 488725888293277696.
 .lp { --bg:#fbf9f2;--paper:#fff;--ink:#1e3c34;--muted:#65746b;--line:#dce3d7;--green:#31764b;--blue:#355dc2;--pink:#ffe0d1;--mint:#e0edcf;--lavender:#e3eaff;--gold:#f4cb6d;background:var(--bg);color:var(--ink);font:14px/1.6 'Manrope',sans-serif;width:100%;min-height:1650px;color-scheme:light }
 .lp * { box-sizing:border-box }
 .lp h1, .lp h2, .lp h3, .lp p { margin:0 }
@@ -64,7 +64,7 @@
 .lp .landing-demo h2 { font-size:26px;line-height:1.3;letter-spacing:-.6px;font-weight:550;margin:10px 0 }
 .lp .landing-demo>div>p { font-size:11px;color:var(--muted) }
 .lp .demo-card { border-left:1px solid var(--line);padding-left:40px }
-.lp .demo-card>p { font-size:23px;line-height:1.8;margin:14px 0;color:var(--ink) }
+.lp .demo-card>div>p { font-size:23px;line-height:1.8;margin:14px 0;color:var(--ink) }
 .lp .text-cta { font-size:11px;font-weight:650;color:var(--blue);padding:0 }
 .lp .demo-card input { width:125px;border:0;border-bottom:2px solid var(--blue);background:var(--lavender);color:var(--ink);padding:0 5px;line-height:1.5 }
 .lp .demo-controls { display:flex;align-items:center;gap:16px;font-size:10px;margin:10px 0 }
@@ -142,7 +142,7 @@
 .lp .how-grid p { max-width:90% }
 .lp .landing-demo { grid-template-columns:1fr;gap:25px;margin:0 24px 35px;padding:25px }
 .lp .demo-card { border-left:0;border-top:1px solid var(--line);padding:23px 0 0 }
-.lp .demo-card>p { font-size:21px }
+.lp .demo-card>div>p { font-size:21px }
 .lp .demo-card input { width:115px }
 .lp .demo-controls { flex-direction:column;align-items:flex-start;gap:8px }
 .lp .landing-community { grid-template-columns:1fr;margin:0 24px 35px;gap:25px }
@@ -203,4 +203,22 @@
 .mv-heritage .lp .hero-kicker, .mv-heritage .lp .kicker, .mv-heritage .lp .window-top { text-transform:uppercase; }
 @media(max-width:760px) {
 .mv-heritage .lp.heritage h1 { font-size:40px; letter-spacing:-1.8px; }
+}
+
+.lp.heritage .hero-actions { flex-wrap: wrap; }
+.lp.heritage .sample-visual { min-height: 0; margin: 0; padding-block: 42px; }
+.lp.heritage .return-card { width: fit-content; margin: -8px 0 0 auto; }
+.lp.heritage .return-card small { margin: 0; }
+.lp.heritage .belief-strip h2, .lp.heritage .belief-strip p { margin: 0; }
+.lp.heritage .how-grid article p:last-child { margin-bottom: 0; }
+.lp.heritage .demo-card .full-review { display: block; width: fit-content; margin-top: 14px; }
+.lp.heritage .community-links { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.lp.heritage .community-links a { display: flex; gap: 4px; min-height: 44px; }
+.lp.heritage .community-links small { margin: 0; }
+.lp.heritage .community-links a:nth-child(4) { border-top-color: var(--success); }
+.lp.heritage .final-invitation { align-items: center; justify-content: center; }
+@media (max-width: 760px) {
+  .lp.heritage .community-links { grid-template-columns: 1fr; }
+  .lp.heritage .sample-visual { margin-inline: 12px; padding-block: 24px; }
+  .lp.heritage .belief-strip p { margin-top: 8px; }
 }

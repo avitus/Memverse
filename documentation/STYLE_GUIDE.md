@@ -70,9 +70,9 @@ passages use keyboard-accessible buttons in a scrollable dropdown, above the rea
 Successful rating saves unlock an explicit Next passage action. Awards retain original eligibility
 and bronze/silver/gold finishes, using SVG medallions adapted from the approved canvas.
 
-### Canvas coverage (November 28, 2026)
+### Canvas coverage (December 29, 2026)
 
-The Memverse canvas (project `462325534328770560`) has 21 implemented pages or route states, three
+The Memverse canvas (project `462325534328770560`) has 22 implemented pages or route states, three
 alternate page designs, and one completed design-system reference. The separate inline-scale
 passage concept has no completed revision.
 Canvas-only sample accounts, preview selectors, and simulated saves are replaced with Rails data
@@ -80,7 +80,7 @@ and existing server actions.
 
 | Canvas design | Rails destination | Component / pinned revision |
 | --- | --- | --- |
-| Navy & copper · Landing | Signed-out `/` | 462396588447387648 / 477483651936964608 |
+| Navy & copper · Landing | Signed-out `/` | 462396588447387648 / 488725888293277696 |
 | Signed-in home · Review cards | Signed-in `/` | 476447666843291648 / 477483305172873216 |
 | Dashboard · Heritage | `/users/:id` | 469887795507384320 / 477483713681297408 |
 | Profile · Heritage settings | `/update_profile` | 469886147158487040 / 477483656512937984 |
@@ -89,12 +89,13 @@ and existing server actions.
 | Progress | `/progress` | 469897030748221440 / 477483115900706816 |
 | Add verses | `/add_verse` | 469904081952063488 / 477483110947229696 |
 | Passage review | `/review` | 462399451038912512 / 477483054957481984 |
-| Sign in | `/users/sign_in` | 469907834654568448 / 469908814318178304 |
-| Create account | `/users/sign_up` | 469907844456681472 / 469908819468750848 |
-| Forgot password | `/users/password/new` | 469907849682780160 / 469911142555353088 |
-| Reset password | `/users/password/edit` with reset token | 469907915847913472 / 469911147458498560 |
-| Confirm email | `/users/confirmation/new` and confirmation feedback | 469907923246661632 / 469911152533594112 |
-| Account access | `/users/edit` | 469907928204333056 / 477483173543022592 |
+| Sign in | `/users/sign_in` | 469907834654568448 / 488730640871727104 |
+| Create account | `/users/sign_up` | 469907844456681472 / 488730648102707200 |
+| Forgot password | `/users/password/new` | 469907849682780160 / 488732398612258816 |
+| Reset password | `/users/password/edit` with reset token | 469907915847913472 / 488732403431510016 |
+| Confirm email | `/users/confirmation/new` and confirmation feedback | 469907923246661632 / 488732408540176384 |
+| Quick Start · Heritage | `/quick_start` | 488732433030725632 / 488734511975247872 |
+| Account settings | `/users/edit` | 469907928204333056 / 488734059267239936 |
 | Blog · Index | `/blog/` | 469881757005647872 / 477483788960669696 |
 | Blog · Article and comments | `/blog/:blog/:article` | 469881751557263360 / 477483856124063744 |
 | Blog · Browse and search | `/blog/blog_search` | 469881764224053248 / 477483719947603968 |
@@ -103,8 +104,22 @@ and existing server actions.
 | Blog · Older posts | Blog index with `page` | 469881948446273536 / 477483724527779840 |
 | Memverse · Design system | Shared tokens, controls, forms, and charts | 469884063197564928 / 477483184406269952 |
 
-The public landing page includes the Scripture illustration, navy belief strip, blue/sage/copper
-feature cards, local Psalm 23:1 practice, community links, and invitation. The signed-in Today page shows two review cards, with the copper action on the first
+Sign-in and registration open with “Sign in.” and “Create a free account” respectively.
+Both forms keep the title above the fields at every width. The wide sidebar shows
+Memverse and Psalm 119:11. Password recovery and email confirmation
+keep the email instructions. The reset form keeps the password requirements and the
+assurance about saved progress. Account settings shows pending email changes and
+explains how to keep the current password.
+
+The public landing page and signed-out account forms quote Psalm 119:11 in NIV.
+Use Memverse’s NIV text (1984) for all signed-out passages, including Psalm 23:1
+in the illustration and practice card. The practice card hides the reading instruction
+when the exercise opens. A wrong word shows “Try again”. Only a typed match shows
+“Correct” and the continuation link. Revealing the word gives no recall credit.
+Popular verses and individual verse pages show NIV for guests in every layout. Signed-in
+readers retain their translation choices.
+
+The signed-in Today page shows two review cards, with the copper action on the first
 card that has work due. A finished card displays “Review complete.” The cards stack on phones.
 Below them, the current streak counts consecutive completed review days through today or
 yesterday. Collection progress is the number of memorized verses out of all verses in the
@@ -266,6 +281,11 @@ The Heritage `/quick_start` page mounts `app/javascript/quick_start/`. React own
 translation selection, the 5/10/20-minute daily time choice, and starter verse
 selection. Each preference is saved through its existing endpoint before advancing.
 The translation catalog is shared with Add Verse, including other languages.
+
+The three numbered steps replace the setup summary. They sit beside the first two
+forms and above the verse picker. On phones, the steps stack above each form and
+long translation names wrap over the native selector. The canvas uses sample verses.
+Rails loads the member’s translations, verses and saved preferences.
 
 Popular suggestions and single-reference lookups use the selected translation.
 Stale lookups are aborted and ignored; failed reads can be retried independently.
