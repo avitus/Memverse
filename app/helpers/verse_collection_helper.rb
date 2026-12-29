@@ -1,4 +1,10 @@
 module VerseCollectionHelper
+  def saved_verse_translations
+    current_user.memverses.joins(:verse)
+                .pluck('verses.book_index', 'verses.chapter', 'verses.versenum', 'verses.translation')
+                .map { |book, chapter, verse, code| [[book, chapter, verse].join(':'), code] }
+  end
+
   def verse_collection_config(memverses)
     labels = I18n.t('verse_collection', locale: :en).deep_merge(I18n.t('verse_collection', default: {}))
     labels[:title] = t('page_titles.my_memory_verses')

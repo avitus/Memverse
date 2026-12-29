@@ -46,12 +46,18 @@ RSpec.describe 'Heritage React progress', type: :feature, js: true do
     user = FactoryBot.create(:user, confirmed_at: Time.current)
     login_as(user, scope: :user)
     visit progress_path
-    expect(page).to have_text('Start with one verse.')
+    expect(page).to have_text('Your progress begins with your first review.')
+    expect(page).to have_no_link('Continue practicing', exact: false)
     expect(page).to have_link('Add a verse', href: add_verse_path)
     expect(page).to have_no_css('.heritage-stat')
-    FactoryBot.create(:memverse, user: user)
+    mv = FactoryBot.create(:memverse, user: user)
+    mv.update_columns(status: 'Learning', next_test: Date.tomorrow)
     visit progress_path
-    expect(page).to have_text('Your first review is waiting.')
+    expect(page).to have_text('Rate a verse during review to see your progress here.')
+    expect(page).to have_no_link('Continue practicing', exact: false)
+    mv.update_column(:next_test, Date.today)
+    visit progress_path
+    expect(page).to have_link('Continue practicing', exact: false, href: test_verse_quick_path)
     expect(page).to have_no_css('#heritage-progress')
   end
 end

@@ -5,7 +5,7 @@ module QuickStartHelper
       translations: Translation.select_options,
       translation: current_user.translation.presence || 'NIV',
       minutes: current_user.time_allocation,
-      owned: current_user.memverses.joins(:verse).pluck('verses.book_index', 'verses.chapter', 'verses.versenum').map { |key| key.join(':') },
+      owned: saved_verse_translations,
       translationUrl: '/set_translation/', timeUrl: '/set_time_alloc/',
       practiceUrl: test_verse_quick_path, collectionUrl: manage_verses_path,
       books: BIBLEBOOKS[:en].values.map { |book| book == 'Psalms' ? 'Psalm' : book }

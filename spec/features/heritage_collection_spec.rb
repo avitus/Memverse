@@ -19,10 +19,14 @@ RSpec.describe 'Heritage React collection', type: :feature, js: true do
     visit manage_verses_path
     expect(page).to have_css('tbody tr', count: 25)
     check "mv_#{verses.first.id}"
+    expect(page).to have_button('View verse')
+    expect(page).to have_no_css('select[name="format"]')
     click_button 'Next', exact: true
     expect(page).to have_css('tbody tr', count: 1)
     check "mv_#{verses.last.id}"
     expect(page).to have_css('#heritage-selection-count', text: '2 selected')
+    expect(page).to have_button('Show first letters')
+    expect(page).to have_select('format', options: %w[Screen Print])
     dismiss_confirm('Delete 2 selected verses?') { click_button 'Delete Selected' }
     expect(user.memverses.count).to eq(26)
     accept_confirm('Delete 2 selected verses?') { click_button 'Delete Selected' }
@@ -35,11 +39,11 @@ RSpec.describe 'Heritage React collection', type: :feature, js: true do
     mv = FactoryBot.create(:memverse, status: 'Learning')
     login_as(mv.user, scope: :user)
     visit manage_verses_path
-    within('tbody tr') { click_button 'Learning' }
-    expect(page).to have_button('Pending', exact: true)
+    within('tbody tr') { click_button 'Pause reviews' }
+    expect(page).to have_button('Resume reviews', exact: true)
     expect(mv.reload.status).to eq('Pending')
     check "mv_#{mv.id}"
-    click_button 'Show Selected'
+    click_button 'View verse'
     expect(page).to have_current_path(memory_verse_path(mv))
   end
 end

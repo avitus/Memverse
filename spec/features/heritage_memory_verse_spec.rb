@@ -68,8 +68,11 @@ RSpec.describe 'Heritage memory verse detail', type: :feature, js: true do
     expect(page).to have_css('h1', exact_text: 'Psalm 121:3')
     find('a[rel=prev]').click
 
+    expect(page).to have_css('dt', exact_text: 'Ease')
+    expect(page).to have_css('section[aria-label="Tags"] h3', text: 'Your tags')
+    expect(page).to have_no_css('#verse-tags h2', exact_text: 'Tags')
     click_button 'Pause reviews'
-    expect(page).to have_css('.verse-pill', text: 'Pending')
+    expect(page).to have_css('.verse-pill', text: 'Reviews paused')
     expect(page).to have_css('dd', exact_text: 'Unscheduled')
     click_button 'Resume reviews'
     expect(page).to have_css('.verse-pill', text: 'Learning')

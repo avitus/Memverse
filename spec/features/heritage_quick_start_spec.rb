@@ -37,7 +37,7 @@ RSpec.describe 'Heritage React Quick Start', type: :feature, js: true do
     expect(page).to have_css('.onboarding-progress strong', exact_text: '4')
     expect(page).to have_no_link('Start memorizing')
     fill_in 'Verse reference', with: 'Psalm 23:1'
-    expect(page).to have_css('.onboarding-verses section:first-child article', text: 'In your verses')
+    expect(page).to have_css('.onboarding-verses section:first-child article', text: 'Saved in this translation')
     find(".onboarding-popular article", text: verses.last.ref).click_button "Add verse"
     expect(page).to have_css('.onboarding-progress strong', exact_text: '5')
     expect(page).to have_link('Start memorizing', href: test_verse_quick_path)
@@ -67,13 +67,13 @@ RSpec.describe 'Heritage React Quick Start', type: :feature, js: true do
     fill_in 'Verse text', with: 'Alabad a Jehová, naciones todas; pueblos todos, alabadle.'
     click_button 'Create and add verse'
     expect(page).to have_css('.onboarding-progress strong', exact_text: '1')
-    expect(page).to have_css('.onboarding-verse', text: 'In your verses')
+    expect(page).to have_css('.onboarding-verse', text: 'Saved in this translation')
     expect(user.memverses.count).to eq(1)
     expect(user.memverses.first.verse).to have_attributes(translation: 'RVR', book: 'Psalms', chapter: 117, versenum: 1)
     fill_in 'Verse reference', with: 'Psalm 117:2'
     expect(page).to have_field('Verse text', with: '')
     fill_in 'Verse reference', with: 'Psalm 117:1'
-    expect(page).to have_css('.onboarding-verse', text: 'In your verses')
+    expect(page).to have_css('.onboarding-verse', text: 'Saved in this translation')
     expect(page).to have_no_css('button[aria-label="Add verse Psalm 117:1"]')
   end
 end

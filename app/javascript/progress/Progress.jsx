@@ -30,7 +30,7 @@ function Chart({ rows, memory, labels }) {
         yAxis: memory ? [
           { title: { text: labels.verses, style: { color: muted } }, labels: { style: { color: muted } }, gridLineColor: border, min: 0 },
           { title: { text: labels.review_minutes, style: { color: muted } }, labels: { style: { color: muted } }, gridLineColor: border, opposite: true, min: 0 }
-        ] : [{ title: { text: labels.sessions, style: { color: muted } }, labels: { style: { color: muted } }, gridLineColor: border, allowDecimals: false, min: 0 }],
+        ] : [{ title: { text: labels.days, style: { color: muted } }, labels: { style: { color: muted } }, gridLineColor: border, allowDecimals: false, min: 0 }],
         plotOptions: { series: { marker: { enabled: rows.length === 1, radius: 4 }, lineWidth: 2, animation: false } },
         series: names.map((name, index) => ({ name, data: rows.map(row => row.values[index]), color: colors[index],
           type: memory && index > 0 ? 'line' : 'area', fillOpacity: 0.09,
@@ -97,19 +97,25 @@ export function History({ memory = false, url, yearStart, labels }) {
 export function Progress({ config }) {
   const { labels: t, stats } = config;
   return <>
-    <div className="heritage-page-heading"><div><span className="heritage-eyebrow">{t.eyebrow}</span><h1>{t.title}</h1></div><a href={config.practiceUrl} className="heritage-primary">{t.practice}</a></div>
-    {config.state !== 'ready' ? <div className="white-box-with-margins"><h2>{config.state === 'empty' ? t.empty_title : t.waiting_title}</h2>
+    <div className="heritage-page-heading"><h1>{t.title}</h1>
+      {config.state !== 'empty' && config.practiceUrl && <a href={config.practiceUrl} className="heritage-primary">{t.practice}</a>}
+    </div>
+    {config.state !== 'ready' ? <div className="white-box-with-margins">
       <p>{config.state === 'empty' ? t.empty_description : t.waiting_description}</p>
       {config.state === 'empty' && <a href={config.addUrl} className="heritage-primary">{t.add}</a>}
     </div> : <>
       <div className="heritage-stats">
         <div className="heritage-stat"><span>{t.memorized}</span><strong>{stats.memorized}</strong><small>{interpolate(t.total, { count: stats.total })}</small></div>
-        <div className="heritage-stat"><span>{t.sessions}</span><strong>{stats.sessions}</strong><small>{t.preceding_year}</small></div>
+        <div className="heritage-stat"><span>{t.sessions}</span><strong>{stats.sessions}</strong></div>
         <div className="heritage-stat"><span>{t.daily_review}</span><strong>{interpolate(t.minutes, { count: stats.minutes })}</strong><small>{t.estimated_time}</small></div>
       </div>
       <History memory url={config.memoryUrl} yearStart={config.yearStart} labels={t} />
       <History url={config.consistencyUrl} yearStart={config.yearStart} labels={t} />
-      <details className="heritage-progress-help"><summary>{t.help_title}</summary><p>{t.help_description} <a href={config.addUrl}>{t.add_more}</a>. {t.help_recall} <a href={config.referenceUrl}>{t.references}</a>.</p></details>
+      <details className="heritage-progress-help">
+        <summary>{t.help_title}</summary>
+        <p>{t.help_description}</p>
+        <a href={config.addUrl}>{t.add_more}</a> · <a href={config.referenceUrl}>{t.references}</a>
+      </details>
     </>}
   </>;
 }

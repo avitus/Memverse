@@ -7,7 +7,7 @@
 <%= tag.div id: 'heritage-add-verse', data: {
   translation: @translation,
   translations: Translation.select_options.to_json,
-  owned: current_user.memverses.joins(:verse).pluck('verses.book_index', 'verses.chapter', 'verses.versenum').map { |key| key.join(':') }.to_json,
+  owned: saved_verse_translations.to_json,
   collection: manage_verses_path,
   practice: passage_review_path
 } %>

@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 
 const columns = ['reference', 'translation', 'efactor', 'status', 'lastTested', 'nextTest', 'interval', 'attempts', 'refInterval', 'nextRefTest', 'tags', 'verification'];
 const sortable = new Set(['reference', 'efactor', 'status', 'lastTested', 'nextTest', 'interval', 'attempts', 'refInterval', 'nextRefTest']);
-const widths = [50, 240, 90, 90, 170, 130, 130, 90, 90, 90, 130, 220, 220];
+const widths = [50, 240, 90, 90, 170, 130, 130, 90, 90, 205, 180, 220, 220];
 const interpolate = (text, values) => text.replace(/%\{(\w+)\}/g, (_, key) => String(values[key]));
 
 export function Collection({ config }) {
@@ -85,8 +85,10 @@ export function Collection({ config }) {
   return <div className="white-box-bg"><div className="mv-manage">
     <div className="top-heading"><h2>{t.title}</h2>
       {!!verses.length && <div className="mv-manage-filter"><input type="search" id="filter" aria-label={t.search} placeholder={t.search}
+        aria-describedby={detail === 'compact' ? 'collection-search-help' : undefined}
         value={query} onChange={e => { setQuery(e.target.value); setPage(1); }} /></div>}
     </div>
+    {!!verses.length && detail === 'compact' && <p className="heritage-muted" id="collection-search-help">{t.search_help}</p>}
     {!verses.length ? <p>{t.empty} <a href={config.addUrl}>{t.add}</a></p> : <div className="verse-list">
       <form method="post" action={config.actionUrl} id="manage_verses_form" onSubmit={submit}>
         <input type="hidden" name="authenticity_token" value={config.csrf} />
@@ -104,28 +106,37 @@ export function Collection({ config }) {
           <button type="button" onClick={() => { setSelected(new Set()); setNotice(''); }}>{t.clear}</button>
         </div>
         {failed.size > 0 && <p role="alert">{t.save_error}</p>}
-        <table className={'memverse-standard' + (detail === 'compact' ? ' heritage-compact' : '')}>
-          <colgroup>{widths.map((width, index) => <col key={index} style={{ width }} />)}</colgroup>
-          <thead><tr><th><input id="checkAll" type="checkbox" aria-label={t.select_page}
-            checked={visible.length > 0 && visibleSelected === visible.length}
-            ref={node => { if (node) node.indeterminate = visibleSelected > 0 && visibleSelected < visible.length; }}
-            onChange={e => select(visible.map(v => v.id), e.target.checked)} /></th>
-            {columns.map(key => <th key={key} aria-sort={sort?.key === key ? (sort.direction === 1 ? 'ascending' : 'descending') : undefined}>
-              {sortable.has(key) ? <a href="#" onClick={e => { e.preventDefault(); setSort({ key, direction: sort?.key === key ? -sort.direction : 1 }); }}>{t.columns[key]}</a> : t.columns[key]}
-            </th>)}
-          </tr></thead>
-          <tbody>{visible.map(verse => <tr key={verse.id}>
-            <td><input className="boxes" type="checkbox" id={'mv_' + verse.id} aria-label={interpolate(t.select_verse, { reference: verse.reference })}
-              checked={selected.has(verse.id)} onChange={e => select([verse.id], e.target.checked)} /></td>
-            {columns.map(key => <td key={key} className={key === 'reference' ? 'mv-col-ref' : key === 'tags' ? 'mv-col-tags' : undefined}>
-              {key === 'reference' ? <a href={verse.url}>{verse.reference}</a>
-                : key === 'status' ? <button type="button" className="collection-link" disabled={busy.has(verse.id) || failed.has(verse.id)} onClick={() => change(verse, 'status')}>{value(verse, key)}</button>
-                : key === 'verification' && verse.verified ? <button type="button" className="collection-link" disabled={busy.has(verse.id) || failed.has(verse.id)} onClick={() => change(verse, 'errorFlag')}>{value(verse, key)}</button>
-                : key === 'verification' && !verse.locked ? <a href={verse.editUrl}>{t.editable}</a>
-                : value(verse, key)}
-            </td>)}
-          </tr>)}</tbody>
-        </table>
+        {detail === 'all' && <p className="heritage-muted">{t.ease_help}</p>}
+        <div className="collection-scroll" role="region" aria-label={t.title} tabIndex={0}>
+          <table className={'memverse-standard' + (detail === 'compact' ? ' heritage-compact' : '')}>
+            <colgroup>{widths.map((width, index) => <col key={index} style={{ width }} />)}</colgroup>
+            <thead><tr><th><input id="checkAll" type="checkbox" aria-label={t.select_page}
+              checked={visible.length > 0 && visibleSelected === visible.length}
+              ref={node => { if (node) node.indeterminate = visibleSelected > 0 && visibleSelected < visible.length; }}
+              onChange={e => select(visible.map(v => v.id), e.target.checked)} /></th>
+              {columns.map(key => <th key={key} aria-sort={sort?.key === key ? (sort.direction === 1 ? 'ascending' : 'descending') : undefined}>
+                {sortable.has(key) ? <a href="#" onClick={e => { e.preventDefault(); setSort({ key, direction: sort?.key === key ? -sort.direction : 1 }); }}>{t.columns[key]}</a> : t.columns[key]}
+              </th>)}
+            </tr></thead>
+            <tbody>{visible.map(verse => <tr key={verse.id}>
+              <td><input className="boxes" type="checkbox" id={'mv_' + verse.id} aria-label={interpolate(t.select_verse, { reference: verse.reference })}
+                checked={selected.has(verse.id)} onChange={e => select([verse.id], e.target.checked)} /></td>
+              {columns.map(key => <td key={key} className={key === 'reference' ? 'mv-col-ref' : key === 'tags' ? 'mv-col-tags' : undefined}>
+                {key === 'reference' ? <a href={verse.url}>{verse.reference}</a>
+                  : key === 'status' || (key === 'verification' && verse.verified) ? <>
+                    <span>{value(verse, key)}</span>
+                    <button type="button" className="collection-link" disabled={busy.has(verse.id) || failed.has(verse.id)}
+                      onClick={() => change(verse, key === 'status' ? 'status' : 'errorFlag')}>
+                      {key === 'status' ? (verse.status === 'Pending' ? t.resume : t.pause)
+                        : (verse.errorFlag ? t.withdraw : t.report)}
+                    </button>
+                  </>
+                  : key === 'verification' && !verse.locked ? <a href={verse.editUrl}>{t.editable}</a>
+                  : value(verse, key)}
+              </td>)}
+            </tr>)}</tbody>
+          </table>
+        </div>
         <div className="heritage-pagination">
           <span id="heritage-range" role="status">{matches.length ? interpolate(t.range, { first: (currentPage - 1) * size + 1, last: Math.min(currentPage * size, matches.length), count: matches.length }) : t.no_matches}</span>
           <label>{t.per_page} <select value={size} onChange={e => { setSize(Number(e.target.value)); setPage(1); }}>{[25, 50, 100].map(n => <option key={n}>{n}</option>)}</select></label>
@@ -134,9 +145,9 @@ export function Collection({ config }) {
           <button type="button" disabled={currentPage === pages} onClick={() => setPage(currentPage + 1)}>{t.next}</button>
         </div>
         <div className="mv-manage-actions">
-          <input type="submit" name="Show" value={t.actions.show_selected} />
-          <input type="submit" name="Prompt" value={t.actions.show_prompt} />
-          <select name="format" aria-label={t.format}><option value="html">{t.screen}</option><option value="pdf">{t.print}</option></select>
+          <input type="submit" name="Show" value={selected.size === 1 ? t.view_verse : t.actions.show_selected} />
+          <input type="submit" name="Prompt" value={t.show_letters} />
+          {selected.size !== 1 && <select name="format" aria-label={t.format}><option value="html">{t.screen}</option><option value="pdf">{t.print}</option></select>}
           <input type="submit" name="Delete" value={t.actions.delete_selected} />
         </div>
       </form>

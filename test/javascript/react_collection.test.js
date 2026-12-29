@@ -5,8 +5,11 @@ import { Collection } from '../../app/javascript/manage_verses/Collection';
 
 const columns = Object.fromEntries(['reference', 'translation', 'efactor', 'status', 'lastTested', 'nextTest', 'interval', 'attempts', 'refInterval', 'nextRefTest', 'tags', 'verification'].map(key => [key, key]));
 const labels = {
-  title: 'My verses', search: 'Search', all: 'All verses', status: 'Status', view: 'View', compact: 'Compact', details: 'All details', add: 'Add verses',
-  statuses: { Memorized: 'Memorized', Learning: 'Learning', Pending: 'Pending' }, columns,
+  pause: 'Pause reviews', resume: 'Resume reviews', report: 'Report a text error', withdraw: 'Withdraw error report',
+  search_help: 'Includes hidden columns in compact view.', ease_help: 'A higher ease score means the verse is easier to recall.',
+  view_verse: 'View verse', show_letters: 'Show first letters',
+  title: 'My verses', search: 'Search all columns', all: 'All verses', status: 'Status', view: 'View', compact: 'Compact', details: 'All details', add: 'Add verses',
+  statuses: { Memorized: 'Memorized', Learning: 'Learning', Pending: 'Reviews paused' }, columns,
   selected: '%{count} selected', outside: '%{count} outside this filter', select_matching: 'Select all matching', clear: 'Clear selection', select_page: 'Select current page', select_verse: 'Select %{reference}', select_required: 'Select at least one verse.',
   range: '%{first}–%{last} of %{count}', no_matches: 'No matching verses', per_page: 'Per page', page: 'Page', previous: 'Previous', next: 'Next', format: 'Output format', screen: 'Screen', print: 'Print',
   delete_confirm: 'Delete %{count} selected verses?', report_error: 'Report error?', cancel_error: 'Cancel error?', save_error: 'Could not save. Reload.', verified: 'Verified', error_reported: 'Error Reported', editable: 'Editable', verification_pending: 'Pending Verification', unscheduled: 'N/A', empty: 'No verses.',
@@ -88,11 +91,26 @@ describe('React verse collection', () => {
     expect(form.getAttribute('action')).toBe('/handle_verse_action');
   });
 
+  it('searches hidden columns and keeps verification separate from its action', async () => {
+    await mount();
+    expect(document.body.textContent).toContain(labels.search_help);
+    await change(document.getElementById('filter'), '2026-12-02');
+    expect(document.getElementById('mv_1')).not.toBeNull();
+    expect(document.getElementById('mv_2')).toBeNull();
+    await change(document.getElementById('heritage-detail'), 'all');
+    expect(document.body.textContent).not.toContain(labels.search_help);
+    expect(document.body.textContent).toContain(labels.ease_help);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ mv_error_flag: true }) }));
+    await click(button(labels.report));
+    expect(button(labels.withdraw).previousElementSibling.textContent).toBe(labels.error_reported);
+  });
+
   it('updates status, scheduled dates, and filtered results from the server response', async () => {
     await mount();
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ mv_status: 'Pending' }) }));
-    await click(button('Learning'));
-    expect(document.querySelector('tbody tr').textContent).toContain('PendingN/A');
+    await click(button(labels.pause));
+    expect(document.querySelector('tbody tr').textContent).toContain('Reviews pausedResume reviewsN/A');
     expect(fetch).toHaveBeenCalledWith('/toggle/1', expect.objectContaining({ credentials: 'same-origin', headers: expect.objectContaining({ 'X-CSRF-Token': 'csrf-token' }) }));
     await change(document.getElementById('heritage-status'), 'Learning');
     expect(document.getElementById('mv_1')).toBeNull();
@@ -102,13 +120,13 @@ describe('React verse collection', () => {
     await mount();
     vi.spyOn(window, 'confirm').mockReturnValue(false);
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Disconnected')));
-    await click(button('Verified'));
+    await click(button(labels.report));
     expect(fetch).not.toHaveBeenCalled();
     window.confirm.mockReturnValue(true);
-    await click(button('Verified'));
+    await click(button(labels.report));
     expect(document.querySelector('[role="alert"]').textContent).toBe(labels.save_error);
-    expect(button('Verified').disabled).toBe(true);
-    expect(button('Learning').disabled).toBe(true);
+    expect(button(labels.report).disabled).toBe(true);
+    expect(button(labels.pause).disabled).toBe(true);
   });
 
   it('renders empty and no-match states without losing selected IDs', async () => {

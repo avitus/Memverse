@@ -7,10 +7,10 @@ import { historyRows } from '../../app/javascript/progress/history';
 const labels = {
   title: 'Your progress', eyebrow: 'A practice that grows', practice: 'Continue practicing',
   empty_title: 'Start with one verse.', empty_description: 'Your progress begins with your first review.',
-  waiting_title: 'Your first review is waiting.', waiting_description: 'Complete a session.', add: 'Add a verse',
-  total: 'Of %{count} verses', minutes: '%{count} min', sessions: 'Sessions', memorized: 'Memorized', learning: 'Learning',
-  review_minutes: 'Review minutes', sessions_year: 'Sessions in preceding year', verses: 'Verses',
-  memory_title: 'Scripture taking root', consistency_title: 'Consistency over time',
+  waiting_title: 'Your first review is waiting.', waiting_description: 'Rate a verse during review to see your progress here.', add: 'Add a verse',
+  total: 'Of %{count} verses', minutes: '%{count} min', sessions: 'Days with review activity in the past year', days: 'Days', memorized: 'Memorized', learning: 'Learning',
+  review_minutes: 'Review minutes', sessions_year: 'Days with review activity in the past year', verses: 'Verses',
+  memory_title: 'Memorization history', consistency_title: 'Consistency over time',
   show: 'Show', year: '1 year', all: 'All time', loading: 'Loading your history…', load_error: 'History unavailable.', retry: 'Try again',
   no_recent_history: 'Choose All time.', no_history: 'No history yet.', chart_unavailable: 'Use the data table.',
   view_data: 'View chart data', memory_caption: 'Memorization history', consistency_caption: 'Consistency history', date: 'Date'
@@ -133,10 +133,14 @@ describe('Progress history', () => {
 
   it('does not load history for empty collections or accounts awaiting a first review', async () => {
     await act(async () => root.render(React.createElement(Progress, { config: { ...config, state: 'empty', stats: null } })));
-    expect(document.body.textContent).toContain(labels.empty_title);
+    expect(document.body.textContent).toContain(labels.empty_description);
+    expect(document.body.textContent).not.toContain(labels.empty_title);
+    expect(document.querySelector('a[href="/test_verse_quick"]')).toBeNull();
     expect(document.querySelector('a[href="/add_verse"]')).not.toBeNull();
     await act(async () => root.render(React.createElement(Progress, { config: { ...config, state: 'waiting', stats: null } })));
-    expect(document.body.textContent).toContain(labels.waiting_title);
+    expect(document.body.textContent).toContain(labels.waiting_description);
+    expect(document.body.textContent).not.toContain(labels.waiting_title);
+    expect(document.querySelector('a[href="/test_verse_quick"]')).not.toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });
 });

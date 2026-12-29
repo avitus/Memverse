@@ -9,6 +9,24 @@ RSpec.describe 'Heritage Add Verse', type: :feature, js: true do
     ENV['MEMVERSE_HERITAGE'] = original
   end
 
+  it 'shows which translation is saved without offering a duplicate' do
+    user = FactoryBot.create(:user, translation: 'NIV')
+    %w[NIV ESV].each do |code|
+      verse = FactoryBot.create(:verse, book: 'Psalms', book_index: 19, chapter: 23, versenum: 1, translation: code)
+      FactoryBot.create(:memverse, user: user, verse: verse) if code == 'ESV'
+    end
+    login_as(user, scope: :user)
+    visit add_verse_path
+    fill_in 'Reference or words from a verse', with: 'Psalm 23:1'
+    expect(page).to have_css('.mv-add-status', text: 'Saved in another translation')
+    expect(page).to have_no_css('.av-verses article button')
+    # The native select is a transparent overlay on the visible translation code.
+    find('.av-translation select option[value="ESV"]', visible: :all).select_option
+    expect(page).to have_css('.av-translation', text: 'ESV')
+    expect(page).to have_css('.mv-add-status', text: 'Saved in this translation')
+    expect(user.memverses.count).to eq(1)
+  end
+
   it 'keeps the search in place while browsing results and saves a selected verse' do
     user = FactoryBot.create(:user, confirmed_at: Time.current, translation: 'NIV')
     verses = (1..12).map do |n|
@@ -63,12 +81,12 @@ RSpec.describe 'Heritage Add Verse', type: :feature, js: true do
       JS
     end
     first('.av-verses article').find_button('+ Add verse').click
-    expect(first('.av-verses article')).to have_text('✓ In your verses')
+    expect(first('.av-verses article')).to have_text('✓ Saved in this translation')
     expect(user.memverses.pluck(:verse_id)).to eq([verses.first.id])
     visit add_verse_path
     fill_in 'Reference or words from a verse', with: 'Psalm 37:1'
     expect(page).to have_css('h2#results-label', exact_text: '1 verse')
-    expect(page).to have_css('.av-verses article .mv-add-status', text: 'In your verses')
+    expect(page).to have_css('.av-verses article .mv-add-status', text: 'Saved in this translation')
   ensure
     browser&.execute_cdp('Emulation.clearDeviceMetricsOverride')
   end

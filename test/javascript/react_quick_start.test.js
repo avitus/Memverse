@@ -13,7 +13,7 @@ const labels = { title: 'Quick start', introduction: 'Set up practice', steps: '
   referenceHelp: 'Enter one verse', invalidReference: 'Invalid reference', searching: 'Searching', lookupError: 'Lookup failed',
   retry: 'Retry', missing: 'Missing text', verseText: 'Verse text', create: 'Create and add', popular: 'Popular verses',
   loadingPopular: 'Loading', popularError: 'Popular failed', noPopular: 'No suggestions', add: 'Add verse',
-  inCollection: 'In your verses', saveError: 'Save failed' };
+  inCollection: 'Saved in this translation', otherTranslation: 'Saved in another translation', saveError: 'Save failed' };
 const config = { labels, translation: 'NIV', minutes: 5, owned: [], books: ['Psalm', 'John'],
   translations: { English: [['New International Version', 'NIV'], ['English Standard Version', 'ESV']] },
   translationUrl: '/set_translation/', timeUrl: '/set_time_alloc/', practiceUrl: '/review', collectionUrl: '/manage_verses' };
@@ -93,8 +93,9 @@ describe('React Quick Start', () => {
   });
 
   it('counts only confirmed distinct references across popular suggestions, lookups, and existing translations', async () => {
-    await start([verse(), verse(2)], { owned: ['19:23:1', '19:23:3', '19:23:4', '19:23:5'] });
+    await start([verse(), verse(2)], { owned: ['19:23:1', '19:23:3', '19:23:4', '19:23:5'].map(key => [key, 'NIV']) });
     expect(count()).toBe('4');
+    expect(document.querySelector('.onboarding-popular article').textContent).toContain(labels.inCollection);
     expect(document.querySelector('.onboarding-progress').textContent).toContain(labels.target);
     expect(document.querySelector('a[href="/review"]')).toBeNull();
     let finish;
@@ -109,7 +110,7 @@ describe('React Quick Start', () => {
     fetch.mockResolvedValueOnce(response(verse(2)));
     await search('Psalm 23:2');
     expect(document.querySelector('.onboarding-announcement').textContent).toBe('');
-    expect(document.querySelector('.onboarding-verses section:first-child article').textContent).toContain('In your verses');
+    expect(document.querySelector('.onboarding-verses section:first-child article').textContent).toContain(labels.otherTranslation);
     expect(document.querySelectorAll('.onboarding-verse button')).toHaveLength(0);
     expect(posts()[0][1].headers['X-CSRF-Token']).toBe('test-token');
   });
@@ -172,7 +173,7 @@ describe('React Quick Start', () => {
   });
 
   it('preserves saved progress when returning to setup and reloads suggestions after changing translation', async () => {
-    await start([], { owned: ['19:23:1', '19:23:2', '19:23:3', '19:23:4', '19:23:5'] });
+    await start([], { owned: ['19:23:1', '19:23:2', '19:23:3', '19:23:4', '19:23:5'].map(key => [key, 'NIV']) });
     expect(document.querySelector('a[href="/review"]')).not.toBeNull();
     await click('Back'); await click('Back'); await change('select', 'ESV');
     fetch.mockResolvedValueOnce(response()).mockResolvedValueOnce(response()).mockResolvedValueOnce(response([]));

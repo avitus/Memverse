@@ -27,7 +27,7 @@ RSpec.describe 'React Quick Start', type: :request do
     get quick_start_path
     expect(response).to have_http_status(:ok)
     config = JSON.parse(Nokogiri::HTML(response.body).at_css('#heritage-quick-start')['data-config'])
-    expect(config).to include('translation' => 'RVR', 'minutes' => 20, 'owned' => ['19:117:1'], 'practiceUrl' => test_verse_quick_path)
+    expect(config).to include('translation' => 'RVR', 'minutes' => 20, 'owned' => [['19:117:1', verse.translation]], 'practiceUrl' => test_verse_quick_path)
     expect(config['translations'].values.flatten(1).map(&:last)).to include('NIV', 'ESV', 'RVR', 'CUV')
     expect(config['labels']['translationStep']).to eq('Choose your translation')
     expect(response.body).to include('heritage_quick_start')

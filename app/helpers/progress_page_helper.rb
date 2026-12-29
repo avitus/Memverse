@@ -12,7 +12,8 @@ module ProgressPageHelper
       yearStart: Date.current.prev_year.iso8601,
       memoryUrl: load_progress_path(format: :json),
       consistencyUrl: load_consistency_progress_path(format: :json),
-      practiceUrl: test_verse_quick_path, addUrl: add_verse_path, referenceUrl: test_ref_path
+      practiceUrl: (test_verse_quick_path if count.positive? && current_user.due_verses.positive?),
+      addUrl: add_verse_path, referenceUrl: test_ref_path
     }
   end
 end

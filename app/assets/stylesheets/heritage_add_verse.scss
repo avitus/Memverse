@@ -54,7 +54,10 @@
     background: transparent; color: var(--mv-action); font: 12px/1.5 Arial, sans-serif; white-space: nowrap;
   }
   .mv-add-action:hover { background: var(--mv-soft, #dce7f3); }
-  .mv-add-status { border-color: transparent; color: var(--mv-success); }
+  .mv-add-status {
+    border-color: transparent; color: var(--mv-success);
+    flex-shrink: 1; white-space: normal; text-align: right;
+  }
   .av-notice { margin-top: 14px; color: var(--mv-success); font-size: 13px; }
   .av-notice strong { font-weight: 500; }
   .av-error, [role=alert] { color: var(--mv-error, #9c3932); }
@@ -69,7 +72,8 @@
     .av-heading { margin: 0 0 18px; }
     .av-search input[type=search] { padding-inline: 10px; }
     .av-verses article > p { font-size: 20px; }
-    .mv-add-action, .mv-add-status { min-width: 112px; padding: 8px 10px; }
+    .mv-add-action { min-width: 112px; padding: 8px 10px; }
+    .mv-add-status { min-width: 0; padding-inline: 0; }
   }
 }
 [data-theme="dark"] #heritage-add-verse { --mv-soft: #2b4562; --mv-error: #f3b7af; }

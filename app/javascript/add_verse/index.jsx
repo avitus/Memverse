@@ -23,7 +23,7 @@ function SearchBox({ query, setQuery, translation, setTranslation, translations,
 
 function AddAction({ scope = 'verse', added, disabled, onClick, label, expanded }) {
   return added
-    ? <span className="mv-add-status">✓ In your verses</span>
+    ? <span className="mv-add-status">✓ {added}</span>
     : <button type="button" className="mv-add-action" disabled={disabled} aria-label={label}
         aria-expanded={expanded} aria-controls={expanded === undefined ? undefined : 'chapter-confirmation'} onClick={onClick}>
         <span aria-hidden="true">+</span> Add {scope}
@@ -40,6 +40,14 @@ function Results({ result, query, translation, owned, markOwned, practice }) {
   const inFlight = useRef(false);
   const verses = created ? [created] : result.verses;
   const pending = verses.filter(v => !owned.has(keyFor(v)));
+
+  function savedLabel(verse) {
+    const key = keyFor(verse);
+    if (!owned.has(key)) return null;
+    return owned.get(key) === translation ? 'Saved in this translation' : 'Saved in another translation';
+  }
+  const chapterStatus = result.chapterParams && !pending.length && verses.length > 0 &&
+    (new Set(verses.map(v => owned.get(keyFor(v)))).size > 1 ? 'Saved in multiple translations' : savedLabel(verses[0]));
 
   async function save(operation) {
     if (inFlight.current) return;
@@ -59,7 +67,7 @@ function Results({ result, query, translation, owned, markOwned, practice }) {
 
   async function saveVerse(verse) {
     const outcome = await addVerse(verse.id);
-    markOwned([verse]);
+    markOwned([verse], outcome === 'Added in another translation' ? null : translation);
     setMessage(reference(verse) + (outcome === 'Added' ? ' added to your practice.' : ' is already in your verses.'));
   }
 
@@ -68,13 +76,13 @@ function Results({ result, query, translation, owned, markOwned, practice }) {
     {message && <div role="status" className="av-notice"><div><strong>✓ {message}</strong></div><a href={practice}>Start practicing →</a></div>}
     {verses.length > 0 ? <section className="av-results">
       <div className="av-results-head"><h2 id="results-label">{verses.length} {verses.length === 1 ? 'verse' : 'verses'}</h2>
-        {result.chapterParams && <AddAction scope="chapter" added={!pending.length} disabled={saving} expanded={confirm} onClick={() => setConfirm(!confirm)} />}
+        {result.chapterParams && <AddAction scope="chapter" added={chapterStatus} disabled={saving} expanded={confirm} onClick={() => setConfirm(!confirm)} />}
       </div>
       {confirm && !!pending.length && <div id="chapter-confirmation">
         <strong>Add {pending.length} {translation} {pending.length === 1 ? 'verse' : 'verses'} to your practice?</strong>
         <button type="button" className="mv-add-action" disabled={saving} onClick={() => save(async () => {
           await addChapter(result.chapterParams);
-          markOwned(verses);
+          markOwned(pending, translation);
           setConfirm(false);
           setMessage(query + ' is in your verses.');
         })}>Add {pending.length} {pending.length === 1 ? 'verse' : 'verses'}</button>
@@ -82,7 +90,7 @@ function Results({ result, query, translation, owned, markOwned, practice }) {
       </div>}
       <div className="av-verses" role="region" aria-labelledby="results-label" tabIndex={0}>{verses.map(verse =>
         <article key={verse.id}><div className="av-verse-top"><h3>{reference(verse)}</h3>
-          <AddAction label={'Add ' + reference(verse)} disabled={saving} added={owned.has(keyFor(verse))} onClick={() => save(() => saveVerse(verse))} />
+          <AddAction label={'Add ' + reference(verse)} disabled={saving} added={savedLabel(verse)} onClick={() => save(() => saveVerse(verse))} />
         </div><p>{verse.text}</p></article>
       )}</div>
     </section> : result.missing ? <form className="av-manual" onSubmit={event => {
@@ -103,7 +111,7 @@ function Results({ result, query, translation, owned, markOwned, practice }) {
 function AddVerses({ config }) {
   const [query, setQuery] = useState('');
   const [translation, setTranslation] = useState(config.translation);
-  const [owned, setOwned] = useState(() => new Set(JSON.parse(config.owned)));
+  const [owned, setOwned] = useState(() => new Map(JSON.parse(config.owned)));
   const [composing, setComposing] = useState(false);
   const [response, setResponse] = useState(null);
   const [retry, setRetry] = useState(0);
@@ -130,7 +138,7 @@ function AddVerses({ config }) {
     {!term || !current ? null
         : current.error ? <p role="alert">We couldn’t search right now. <button onClick={() => setRetry(r => r + 1)}>Search again</button></p>
         : <Results key={searchKey} result={current.result} query={term} translation={translation} owned={owned} practice={config.practice}
-            markOwned={items => setOwned(existing => new Set([...existing, ...items.map(keyFor)]))} />}
+            markOwned={(items, code) => setOwned(existing => new Map([...existing, ...items.map(v => [keyFor(v), code])]))} />}
   </>;
 }
 

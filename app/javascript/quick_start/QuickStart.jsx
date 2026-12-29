@@ -21,10 +21,10 @@ function OpenBible() {
   </svg>;
 }
 
-function VerseCard({ verse, owned, busy, labels, onAdd }) {
+function VerseCard({ verse, translation, owned, busy, labels, onAdd }) {
   return <article className="onboarding-verse">
     <h3>{verse.ref}</h3><p>{verse.text}</p>
-    {owned.has(verse.key) ? <span>{labels.inCollection}</span> :
+    {owned.has(verse.key) ? <span>{owned.get(verse.key) === translation ? labels.inCollection : labels.otherTranslation}</span> :
       <button type="button" disabled={busy} onClick={() => onAdd(verse)} aria-label={`${labels.add} ${verse.ref}`}>{labels.add}</button>}
   </article>;
 }
@@ -90,10 +90,11 @@ function VersePicker({ config, translation, owned, markOwned, back }) {
         verse.key = verseKey(verse);
         setCreated(verse);
       }
-      await addVerse(verse.id);
+      const outcome = await addVerse(verse.id);
       if (!mounted.current) return;
-      markOwned(verse.key);
-      setMessage(`${verse.ref} · ${labels.inCollection}`);
+      const other = outcome === 'Added in another translation';
+      markOwned(verse.key, other ? null : translation);
+      setMessage(`${verse.ref} · ${other ? labels.otherTranslation : labels.inCollection}`);
     } catch {
       if (mounted.current) setError(labels.saveError);
     } finally {
@@ -128,7 +129,7 @@ function VersePicker({ config, translation, owned, markOwned, back }) {
         </form>
         {ref && !current && <p role="status">{labels.searching}</p>}
         {current?.error && <p role="alert">{labels.lookupError} <button type="button" onClick={() => setLookupRetry(value => value + 1)}>{labels.retry}</button></p>}
-        {shownVerse && !composing && <VerseCard verse={shownVerse} owned={owned} busy={busy} labels={labels} onAdd={save} />}
+        {shownVerse && !composing && <VerseCard translation={translation} verse={shownVerse} owned={owned} busy={busy} labels={labels} onAdd={save} />}
         {current && !current.error && current.verse === null && !created && <form onSubmit={event => { event.preventDefault(); save(); }}>
           <p>{labels.missing}</p><label htmlFor="onboarding-text">{labels.verseText}</label>
           <textarea id="onboarding-text" value={text} required rows={5} disabled={busy} onChange={event => setText(event.target.value)} />
@@ -141,7 +142,7 @@ function VersePicker({ config, translation, owned, markOwned, back }) {
           <p role="alert">{labels.popularError} <button type="button" onClick={() => setPopularRetry(value => value + 1)}>{labels.retry}</button></p> :
           popular.verses.length === 0 ? <p>{labels.noPopular}</p> :
           <div className="onboarding-popular" tabIndex={0} role="region" aria-labelledby="onboarding-popular-title">
-            {popular.verses.map(verse => <VerseCard key={verse.id} verse={verse} owned={owned} busy={busy} labels={labels} onAdd={save} />)}
+            {popular.verses.map(verse => <VerseCard translation={translation} key={verse.id} verse={verse} owned={owned} busy={busy} labels={labels} onAdd={save} />)}
           </div>}
       </section>
     </div>
@@ -153,7 +154,7 @@ export function QuickStart({ config }) {
   const [step, setStep] = useState(1);
   const [translation, setTranslation] = useState(config.translation);
   const [minutes, setMinutes] = useState([5, 10, 20].includes(config.minutes) ? config.minutes : 5);
-  const [owned, setOwned] = useState(() => new Set(config.owned));
+  const [owned, setOwned] = useState(() => new Map(config.owned));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const locked = useRef(false);
@@ -217,7 +218,7 @@ export function QuickStart({ config }) {
             <button type="submit" disabled={busy}>{labels.continue}</button>
           </div>
         </form> : <VersePicker config={config} translation={translation} owned={owned}
-          markOwned={key => setOwned(previous => new Set([...previous, key]))} back={() => setStep(2)} />}
+          markOwned={(key, code) => setOwned(previous => new Map(previous).set(key, code))} back={() => setStep(2)} />}
       </div>
     </div>
   </main>;

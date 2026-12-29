@@ -84,17 +84,17 @@ and existing server actions.
 | Signed-in home · Review cards | Signed-in `/` | 476447666843291648 / 488740382432182272 |
 | Dashboard · Heritage | `/users/:id` | 469887795507384320 / 488740387150766080 |
 | Profile · Heritage settings | `/update_profile` | 469886147158487040 / 477483656512937984 |
-| Manage verses | `/manage_verses` | 469890787795161088 / 477483121269420032 |
-| Memory verse detail · Heritage | `/memory_verse/:id` | 477309810883305472 / 477483647008653312 |
-| Progress | `/progress` | 469897030748221440 / 477483115900706816 |
-| Add verses | `/add_verse` | 469904081952063488 / 477483110947229696 |
+| Manage verses | `/manage_verses` | 469890787795161088 / 488752977771900928 |
+| Memory verse detail · Heritage | `/memory_verse/:id` | 477309810883305472 / 488752984956743680 |
+| Progress | `/progress` | 469897030748221440 / 488753253211840512 |
+| Add verses | `/add_verse` | 469904081952063488 / 488752527714684928 |
 | Passage review | `/review` | 462399451038912512 / 477483054957481984 |
 | Sign in | `/users/sign_in` | 469907834654568448 / 488730640871727104 |
 | Create account | `/users/sign_up` | 469907844456681472 / 488730648102707200 |
 | Forgot password | `/users/password/new` | 469907849682780160 / 488732398612258816 |
 | Reset password | `/users/password/edit` with reset token | 469907915847913472 / 488732403431510016 |
 | Confirm email | `/users/confirmation/new` and confirmation feedback | 469907923246661632 / 488732408540176384 |
-| Quick Start · Heritage | `/quick_start` | 488732433030725632 / 488740378028158976 |
+| Quick Start · Heritage | `/quick_start` | 488732433030725632 / 488752541748830208 |
 | Account settings | `/users/edit` | 469907928204333056 / 488734059267239936 |
 | Blog · Index | `/blog/` | 469881757005647872 / 477483788960669696 |
 | Blog · Article and comments | `/blog/:blog/:article` | 469881751557263360 / 477483856124063744 |
@@ -148,7 +148,9 @@ The reading card keeps a viewport-dependent height while its contents scroll. Th
 and tags each occupy an 18rem card with internal scrolling. They share a row on desktop and
 stack on phones. Moving between adjacent verses retains the navigation row’s viewport position. Owners can pause or resume reviews and manage their personal tags. Pausing preserves
 the interval and review history and displays the next test as unscheduled. Memverse tags link
-to the tag collection and can be copied into personal tags.
+to the tag collection and can be copied into personal tags. The two visible headings
+identify each tag group. The section retains the accessible name Tags. Higher Ease
+scores indicate easier recall.
 
 ### Add a verse
 
@@ -158,6 +160,8 @@ During lookup, a small ring occupies the selector arrow’s space. It stays stil
 Results scroll in a keyboard-accessible region below the field and result count.
 Each row pairs the reference with a right-aligned, outlined copper Add verse button.
 Scripture runs at full width underneath. The saved state occupies the same action slot.
+Both Add Verse and Quick Start compare the saved translation with the selected one.
+A reference counts once, including after a change of translation.
 
 After editing the JSX, run `npm ci` and `npm run build:add-verse`, and commit the resulting
 Sprockets bundle with the source. The staging asset build serves it locally.
@@ -168,7 +172,9 @@ The Heritage My Verses page mounts React from `app/javascript/manage_verses/` us
 escaped, server-rendered collection data. React owns filtering, sorting, pagination,
 selection, and status/error-flag feedback. Selected IDs remain selected across pages
 and filters and are submitted once each through the existing Rails forms, including
-print and prompt actions. Delete confirms the entire selection, including hidden rows.
+print and first-letter actions. A single selection offers View verse without a format menu.
+Search includes hidden columns. Review status and text verification each show their
+current value separately from the available action. Delete confirms the entire selection, including hidden rows.
 A failed toggle requires a reload before another attempt because the server may have
 saved the change even if the response was lost. The legacy ERB page remains available
 when `MEMVERSE_HERITAGE=0`.
@@ -183,7 +189,9 @@ The Heritage Progress page mounts `app/javascript/progress/` with server-calcula
 statistics and translated labels. React loads the existing chart endpoints with native
 fetch, aborts requests on unmount, and offers independent retry controls. The memory
 chart and its accessible table share the selected date range, including the first day
-of the preceding year; consistency always shows the full history of annual session counts.
+of the preceding year. Consistency shows the full history of annual review day counts.
+Continue practicing appears only when active verses are due. Empty collections
+offer Add a verse. The first rating can create history before a session ends.
 The existing Highcharts renderer is isolated in a React lifecycle wrapper and is destroyed
 and recreated when the range or Heritage theme changes. If chart rendering is unavailable,
 the data table remains readable. Empty collections and accounts awaiting a first review
