@@ -28,6 +28,25 @@ RSpec.describe 'React Learn a Verse', type: :request do
     expect(response.body).not_to include('practiceState.addToQueue', 'observe_field')
   end
 
+  it 'starts with only the three newest learning verses owned by this member' do
+    user = FactoryBot.create(:user)
+    # Creation assigns a status from the member's workload. Set the two states explicitly.
+    saved = FactoryBot.create_list(:memverse, 4, user: user)
+    saved.each { |item| item.update!(status: 'Learning') }
+    FactoryBot.create(:memverse, user: user).update!(status: 'Pending')
+    FactoryBot.create(:memverse)
+    sign_in user
+    get learn_path
+    page = Nokogiri::HTML(response.body)
+    config = JSON.parse(page.at_css('#heritage-learn')['data-config'])
+    expect(config['initial'].pluck('id')).to eq(saved.last(3).reverse.map(&:id))
+    expect(config['initial'].first['text']).to eq(saved.last.verse.text)
+    expect(page.at_css('#heritage-learn-tools')).to be_present
+    expect(page.at_css('.heritage-header nav')).to be_nil
+    get learn_path, params: { verse: 'Hope' }
+    expect(JSON.parse(Nokogiri::HTML(response.body).at_css('#heritage-learn')['data-config'])['initial']).to be_empty
+  end
+
   it 'keeps reference, passage and tag searches scoped to the current user without updating schedules' do
     user = FactoryBot.create(:user)
     verse = FactoryBot.create(:verse, chapter: 117, versenum: 1)

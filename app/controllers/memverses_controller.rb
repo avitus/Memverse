@@ -1268,6 +1268,9 @@ class MemversesController < ApplicationController
     @sub = "learn"
 
     @hide_select = true # hide translation dropdown
+    if helpers.heritage_enabled? && params[:verse].blank?
+      @practice_list = current_user.memverses.learning.includes(:verse).order(id: :desc).limit(3)
+    end
 
     add_breadcrumb I18n.t("menu.learn"), :test_verse_quick_path
     add_breadcrumb I18n.t('learn_menu.Learn'), :drill_verse_path

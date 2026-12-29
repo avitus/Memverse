@@ -1,106 +1,133 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Button, Icon } from './Controls';
 import { LearningRound } from './LearningRound';
+import { Recall } from './Recall';
+import { VersePicker } from './VersePicker';
 import { searchMemoryVerses } from './search';
 
-export function Learn({ config, tokensFor, matches, search = searchMemoryVerses }) {
-  const labels = config.labels;
-  const [query, setQuery] = useState(config.query || '');
-  const [composing, setComposing] = useState(false);
-  const [response, setResponse] = useState(null);
-  const [retry, setRetry] = useState(0);
-  const [page, setPage] = useState(0);
-  const [practice, setPractice] = useState({ current: null, queue: [], level: 0, round: 0 });
-  const [message, setMessage] = useState('');
-  const heading = useRef(null);
-  const term = query.trim();
-  const searchKey = JSON.stringify([term, retry]);
-  const result = !composing && response?.key === searchKey ? response : null;
-  const { current, queue, level, round } = practice;
-  const selected = new Set([current?.id, ...queue.map(verse => verse.id)]);
-  useEffect(() => {
-    if (!term || composing) return;
-    const request = new AbortController();
-    const timer = setTimeout(async () => {
-      try {
-        const verses = await search(term, config.urls, request.signal);
-        if (!request.signal.aborted) setResponse({ key: searchKey, verses });
-      } catch {
-        if (!request.signal.aborted) setResponse({ key: searchKey, error: true });
-      }
-    }, 200);
-    return () => { clearTimeout(timer); request.abort(); };
-  }, [term, composing, searchKey, config.urls, search]);
+export function Learn({ config, toolsHost, search = searchMemoryVerses }) {
+  const { labels } = config;
+  const [list, setList] = useState(config.initial || []);
+  const [picking, setPicking] = useState(false);
+  const dialog = useRef(null);
+  const current = list[0];
 
-  useEffect(() => { if (current) heading.current?.focus({ preventScroll: true }); }, [current?.id]);
+  useEffect(() => {
+    if (!picking) return;
+    dialog.current.showModal();
+    dialog.current.querySelector('input').focus();
+  }, [picking]);
+
+  function open() {
+    if (current) setPicking(true);
+    else document.getElementById('learn-query').focus();
+  }
+
+  function choose(verse) {
+    dialog.current?.close();
+    setList(items => [verse, ...items.filter(item => item.id !== verse.id)]);
+  }
 
   function add(verse) {
-    setPractice(previous => {
-      if (previous.current?.id === verse.id || previous.queue.some(item => item.id === verse.id)) return previous;
-      return previous.current ? { ...previous, queue: [...previous.queue, verse] }
-        : { current: verse, queue: [], level: 0, round: 0 };
-    });
+    setList(items => items.some(item => item.id === verse.id) ? items : [...items, verse]);
   }
 
-  function changeLevel(change, complete = false) {
-    setPractice(previous => ({ ...previous, level: Math.max(0, Math.min(10, previous.level + change)), round: previous.round + 1 }));
-    setMessage(complete ? (level === 10 ? labels.repeat : labels.levelComplete) : '');
+  function remove(verse) {
+    setList(items => items.filter(item => item.id !== verse.id));
   }
 
-  const pages = Math.ceil((result?.verses?.length || 0) / 7);
+  function advance(repeat = false) {
+    setList(([verse, ...rest]) => repeat ? [...rest, { ...verse, retry: true }] : rest);
+  }
+
+  const tools = <Button variant="quiet" aria-haspopup={current ? 'dialog' : undefined}
+    aria-label={labels.practiceList + ' (' + list.length + ')'} onClick={open}>
+    <Icon i="list" /><span>{labels.practiceList}</span><b>{list.length}</b>
+  </Button>;
+  const picker = <VersePicker {...{ config, search, list, add, choose, remove }} />;
   return <main className="learn-page">
-    <header className="heritage-page-heading"><h1>{labels.title}</h1><a href={config.addUrl}>{labels.addVerses} →</a></header>
-    <p>{labels.introduction}</p>
-    <div className="learn-layout">
-      <section className="learn-search" aria-labelledby="learn-search-heading">
-        <h2 id="learn-search-heading">{labels.find}</h2>
-        <form role="search" onSubmit={event => event.preventDefault()}>
-          <label htmlFor="learn-query">{labels.query}</label>
-          <input id="learn-query" type="search" value={query} placeholder={labels.placeholder} autoComplete="off"
-            onChange={event => { setQuery(event.target.value); setPage(0); }}
-            onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)} />
-        </form>
-        <p role="status">{term && !composing && !result ? labels.searching : ''}</p>
-        {result?.error && <p role="alert">{labels.searchError} <button type="button" onClick={() => { setRetry(value => value + 1); setPage(0); }}>{labels.retry}</button></p>}
-        {result?.verses && <>
-          <ul className="learn-results">{result.verses.slice(page * 7, page * 7 + 7).map(verse => <li key={verse.id}>
-            <h3>{verse.ref} <small>[{verse.tl}]</small></h3><p>{verse.text.slice(0, 90)}{verse.text.length > 90 ? '…' : ''}</p>
-            <button type="button" disabled={selected.has(verse.id)} onClick={() => add(verse)}
-              aria-label={`${labels.select} ${verse.ref} [${verse.tl}]`}>{selected.has(verse.id) ? labels.selected : labels.select}</button>
-          </li>)}</ul>
-          {result.verses.length === 0 && <p role="status">{labels.noResults} <a href={config.addUrl}>{labels.addVerses}</a></p>}
-          {pages > 1 && <nav aria-label={labels.resultsPages} className="learn-pagination">
-            <button type="button" disabled={page === 0} onClick={() => setPage(value => value - 1)}>{labels.previous}</button>
-            <span>{page + 1} / {pages}</span>
-            <button type="button" disabled={page + 1 >= pages} onClick={() => setPage(value => value + 1)}>{labels.next}</button>
-          </nav>}
-        </>}
+    {toolsHost ? createPortal(tools, toolsHost) : tools}
+    {!current ? <>
+      <header className="heading"><h1>{labels.title}</h1><p>{labels.empty}</p></header>
+      {picker}
+    </> : <>
+      <Lesson key={current.id} verse={current} translation={config.translations?.[current.tl] || current.tl}
+        labels={labels} count={list.length - 1} advance={advance} open={open} />
+      <section className="nextline" aria-label={labels.upNext}>
+        <div className="row"><span className="eyebrow">{labels.upNext}</span>
+          <Button variant="quiet" onClick={open}><Icon i="add" size={16} />{labels.addVerse}</Button>
+        </div>
+        {list.length === 1 ? <p className="sub">{labels.queueEmpty}</p> :
+          <div className="queue">{list.slice(1, 3).map(verse =>
+            <button key={verse.id} className="ref" type="button" onClick={() => choose(verse)}>
+              {verse.ref} <small>{verse.tl}</small>{verse.retry && <small>{labels.again}</small>}<Icon i="right" size={16} />
+            </button>)}</div>}
       </section>
-      <section className="learn-practice" aria-label={labels.practice}>
-        {current ? <>
-          <h2 ref={heading} tabIndex={-1}>{current.ref} <small>[{current.tl}]</small></h2>
-          <p className="learn-mnemonic">{current.mnemonic && current.mnemonic !== '-' ? current.mnemonic : ''}</p>
-          <p id="learn-word-help">{labels.wordHelp}</p>
-          {level === 0 ? <p className="learn-exercise">{current.text}</p> :
-            <LearningRound key={`${current.id}:${level}:${round}`} tokens={tokensFor(current.text, level * 10)}
-              matches={matches} labels={labels} onComplete={() => changeLevel(1, true)} />}
-          <div className="learn-level-controls">
-            <button type="button" disabled={level === 0} onClick={() => changeLevel(-1)}>{labels.easier}</button>
-            <span role="status">{labels.level} {level} / 10</span>
-            <button type="button" disabled={level === 10} onClick={() => changeLevel(1)}>{labels.harder}</button>
+      {picking && <dialog ref={dialog} aria-labelledby="learn-list" onClose={() => setPicking(false)}
+        onClick={event => { if (event.target === dialog.current) dialog.current.close(); }}>
+        <div className="picker">
+          <div className="row"><h2 id="learn-list">{labels.practiceList}</h2>
+            <Button variant="quiet" aria-label={labels.close} onClick={() => dialog.current.close()}><Icon i="close" /></Button>
           </div>
-          <p role="status">{message}</p>
-          <button type="button" disabled={queue.length === 0} onClick={() => {
-            setPractice(previous => previous.queue.length ? { current: previous.queue[0], queue: previous.queue.slice(1), level: 0, round: 0 } : previous);
-            setMessage('');
-          }}>{labels.nextVerse} →</button>
-        </> : <p>{labels.empty}</p>}
-        <aside className="learn-queue"><h2>{labels.practiceList}</h2>
-          {queue.length ? <ol>{queue.map(verse => <li key={verse.id}><span>{verse.ref} [{verse.tl}]</span>
-            <button type="button" aria-label={`${labels.remove} ${verse.ref} [${verse.tl}]`}
-              onClick={() => setPractice(previous => ({ ...previous, queue: previous.queue.filter(item => item.id !== verse.id) }))}>{labels.remove}</button>
-          </li>)}</ol> : <p>{labels.queueEmpty}</p>}
-        </aside>
-      </section>
-    </div>
+          {picker}
+        </div>
+      </dialog>}
+    </>}
   </main>;
+}
+
+function Lesson({ verse, translation, labels, count, advance, open }) {
+  const stages = [labels.read, labels.gaps, labels.letters, labels.recall];
+  const [stage, setStage] = useState(verse.retry ? 3 : 0);
+  const [passed, setPassed] = useState([]);
+  const [retry, setRetry] = useState([]);
+  const [round, setRound] = useState(0);
+  const heading = useRef(null);
+
+  useEffect(() => {
+    if (!verse.retry) heading.current.focus({ preventScroll: true });
+  }, []);
+
+  function go(index, words = []) {
+    setRetry(words);
+    setStage(index);
+    setRound(n => n + 1);
+  }
+
+  function next() {
+    setPassed(previous => [...new Set([...previous, stage])]);
+    go(stage + 1);
+  }
+
+  return <>
+    <header className="heading">
+      <div className="eyebrow">{verse.retry && stage === 3 ? labels.again : labels.title}</div>
+      <h1 ref={heading} tabIndex={-1}>{verse.ref}</h1>
+      <p className="sub">{translation}</p>
+    </header>
+    <nav className="steps" aria-label={labels.stages}>
+      {stages.map((label, index) => {
+        const done = passed.includes(index) && stage !== index;
+        return <button key={index} type="button" aria-label={done ? label + ', ' + labels.complete : label}
+          aria-current={stage === index ? 'step' : undefined} className={done ? 'passed' : ''}
+          onClick={() => { if (stage !== index) go(index); }}>
+          <span>{done ? <Icon i="check" size={15} /> : index + 1}</span>{label}
+        </button>;
+      })}
+    </nav>
+    <section key={round} className="learn-practice" aria-label={stages[stage]}>
+      {stage === 0 && <>
+        <p className="sub">{labels.readHelp}</p>
+        <p className="learn-exercise" dir="auto">{verse.text}</p>
+        <div className="actions">
+          <Button variant="quiet" onClick={() => go(3)}>{labels.skip}</Button>
+          <Button onClick={next}>{labels.fill}<Icon i="right" /></Button>
+        </div>
+      </>}
+      {(stage === 1 || stage === 2) && <LearningRound text={verse.text} firstLetters={stage === 2}
+        labels={labels} retry={retry} next={next} repeat={words => go(stage, words)} />}
+      {stage === 3 && <Recall {...{ verse, labels, count, advance, open }} reset={() => go(3)} study={() => go(0)} />}
+    </section>
+  </>;
 }

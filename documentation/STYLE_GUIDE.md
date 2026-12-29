@@ -72,8 +72,8 @@ and bronze/silver/gold finishes, using SVG medallions adapted from the approved 
 
 ### Canvas coverage (December 29, 2026)
 
-The Memverse canvas (project `462325534328770560`) has 22 implemented pages or route states, three
-alternate page designs, and one completed design-system reference. The separate inline-scale
+The Memverse canvas (project `462325534328770560`) includes the following implemented pages,
+route states and design-system reference. The separate inline-scale
 passage concept has no completed revision.
 Canvas-only sample accounts, preview selectors, and simulated saves are replaced with Rails data
 and existing server actions.
@@ -88,6 +88,7 @@ and existing server actions.
 | Memory verse detail · Heritage | `/memory_verse/:id` | 477309810883305472 / 488752984956743680 |
 | Progress | `/progress` | 469897030748221440 / 488753253211840512 |
 | Add verses | `/add_verse` | 469904081952063488 / 488752527714684928 |
+| Learn · Fading cues | `/learn` | 488760960325136384 / 488762313613131776 |
 | Passage review | `/review` | 462399451038912512 / 477483054957481984 |
 | Sign in | `/users/sign_in` | 469907834654568448 / 488730640871727104 |
 | Create account | `/users/sign_up` | 469907844456681472 / 488730648102707200 |
@@ -255,21 +256,25 @@ Run `npm run build:daily-review` and commit
 
 ### Learn a Verse
 
-The Heritage `/learn` page mounts `app/javascript/learn/`. Reference, passage, and
-tag searches use the existing authenticated memory-verse endpoints and reference
-parsers. Search is debounced, supports composition input, cancels stale requests,
-and shows seven results per page. The practice list is held in the current page;
-selecting a verse starts at level 0, and queued verses can be removed or advanced
-without altering review schedules or saving ratings.
+The Heritage `/learn` page mounts `app/javascript/learn/` and opens at Read with
+the member’s three most recently added verses in Learning status. A `verse` query
+or an empty list opens the search view. Practice list and Add verse open a dialog
+for finding saved verses by reference, passage or tag. Search uses the existing
+authenticated endpoints, supports composition input, cancels stale requests and
+shows seven results per page. Selecting a reference switches verses. Add queues
+a verse without disturbing the current exercise.
 
-Levels 1–10 reuse `verseBlankTokens`, hiding the longest words at ten-percent
-increments, including every occurrence of a selected word. Correct words use the
-existing `scrub_text` comparison, and completing a level advances automatically.
-At level 10 the exercise repeats; moving to another queued verse remains manual.
-Down Arrow briefly reveals the focused word without marking it correct. The shared
-React `PassageWord` component preserves each word's width and baseline. Verse text,
-prompts, and search results are rendered as text. The legacy learning page remains
-available outside Heritage.
+Learners can move between Read, Fill gaps, First letters and Recall. Fill gaps
+hides roughly one word in five, favoring longer words spaced apart. Correct
+words retain their width and baseline as focus advances. The hint button and
+Down Arrow reveal an initial and then the word. Only words that needed help
+repeat on the next attempt. First letters asks for the complete words.
+
+Recall compares words in order, ignoring case and punctuation. It highlights
+omissions and shows extra words in the learner’s attempt. A deferred verse
+returns at Recall with an empty answer after the remaining queue. The list and
+retries last only for the page session. Practice never saves ratings or changes
+review schedules. Classic retains the original learning page.
 
 Run `npm run build:learn` and commit `vendor/assets/javascripts/heritage_learn.js`
 with source changes.
