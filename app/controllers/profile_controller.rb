@@ -52,6 +52,16 @@ class ProfileController < ApplicationController
   end
 
 
+  def update_design
+    return head :not_found unless User.design_mode == 'members'
+
+    design = params.require(:design)
+    return head :unprocessable_entity unless %w[classic heritage].include?(design)
+
+    current_user.choose_design!(design)
+    redirect_to update_profile_path
+  end
+
   # ----------------------------------------------------------------------------------------------------------
   # Update Profile - this allows users to see the update profile form. Requests handled through "update" action
   # ----------------------------------------------------------------------------------------------------------

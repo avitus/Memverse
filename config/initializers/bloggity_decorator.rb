@@ -6,6 +6,15 @@
 # The gem's blog_params also omits feedburner_url, which its edit form submits,
 # so that field was silently dropped on update.
 Rails.application.config.to_prepare do
+  # Classic uses the engine's original templates, including its partials and cache keys.
+  Bloggity::BlogPostsController.class_eval do
+    before_action :select_blog_design
+
+    private def select_blog_design
+      request.variant = :heritage if helpers.heritage_enabled?
+    end
+  end
+
   Bloggity::BlogsController.class_eval do
     include Bloggity::ApplicationHelper
 

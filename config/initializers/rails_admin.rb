@@ -64,8 +64,9 @@ RailsAdmin.config do |config|
   # Add all excluded models here:
   # config.excluded_models << [User]
   
-  # Exclude Thredded models from RailsAdmin to avoid routing conflicts
+  # Keep member design choices in Profile and avoid Thredded routing conflicts.
   config.excluded_models = [
+    'HeritagePreference',
     'Thredded::UserDetail',
     'Thredded::UserPreference',
     'Thredded::UserPostNotification',
@@ -94,11 +95,12 @@ RailsAdmin.config do |config|
   # Application wide tried label methods for models' instances
   # config.label_methods << [:description] # Default is [:name, :title]
 
-  # Configure User model to exclude Thredded associations
+  # Exclude member-managed design preferences and Thredded associations.
   # Using exclude_fields at the model level lets RailsAdmin auto-infer all
   # database columns and standard associations while hiding Thredded noise.
   config.model User do
-    exclude_fields :thredded_user_detail,
+    exclude_fields :heritage_preference,
+                   :thredded_user_detail,
                    :thredded_user_preference,
                    :thredded_posts,
                    :thredded_topics,

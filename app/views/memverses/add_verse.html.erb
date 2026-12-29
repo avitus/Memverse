@@ -1,17 +1,13 @@
 <% page_title I18n.t :add_new_verses, :scope => 'page_titles' %>
 <% page_description I18n.t :add_new_verses, :scope => 'page_descriptions' %>
-<% if heritage_enabled? %>
-<div class="heritage-page-heading"><div><span class="heritage-eyebrow">Build your practice</span><h1>Add a verse</h1><p class="heritage-muted">Start with words you want to carry with you.</p></div><%= link_to 'My verses →', manage_verses_path %></div>
-<div class="heritage-discovery-layout"><div class="heritage-discovery-primary">
-<% end %>
 <div class="white-box-bg">
 
 	<!-- SEARCH ENTRY: LEFT COLUMN -->
-	<div id="add-verse-enter-ref" <% if heritage_enabled? %>data-owned-references="<%= current_user.memverses.includes(:verse).map { |mv| mv.verse.ref }.to_json %>"<% end %>>
+	<div id="add-verse-enter-ref">
 
-		<% unless heritage_enabled? %><div class="top-heading">
+		<div class="top-heading">
 	    	<h3><span>Add a New Memory Verse</span></h3>
-	    </div><% end %>
+	    </div>
 
 		<%= content_tag "div", id: "translation", data: {tl: @translation } do %>
 		<!-- Get translation -->
@@ -19,13 +15,12 @@
 
 		<!-- Reference entry box -->
 		<div class="verse-field ui-widget">
-			<label class="tag" for="js_flex-verse-search">Enter a reference or keyword</label>
+			<label class="tag">Enter a reference or keyword</label>
 			<%= image_tag("indicator2.gif", alt: "Searching...", style: "display: none", class: "spinner spinner-add-verse", id: "ajax_spinner") %>
 			<%= text_field_tag(:verse, params[:verse], :class => "flex-verse-search", :id => "js_flex-verse-search" )%>
 		</div>
 
-		<% if heritage_enabled? %><details class="heritage-translation"><summary><span id="heritage-current-translation"><%= @translation %></span> · Change translation</summary><label for="heritage-translation">Bible translation</label><%= select_tag 'heritage-translation', grouped_options_for_select(Translation.select_options, @translation) %></details><p id="heritage-search-message" role="status">Try John 3:16, Psalm 23, or a word you remember.</p><% end %>
-        <!-- Add entire chapter -->
+		<!-- Add entire chapter -->
 		<div class="add-chapter">
 			<%= link_to 'Add Chapter', '#', :class => "add-chapter-button", :id => "add-chapter" %>
 		</div>
@@ -63,10 +58,6 @@
 
 	<div class="clr"></div><!-- Clear floats -->
 </div> <!-- white-box-bg -->
-<% if heritage_enabled? %>
-<section class="heritage-discovery-start"><span class="heritage-eyebrow">A place to begin</span><h2>One verse is a good start.</h2><p class="heritage-muted">Choose a familiar verse, or explore one of these passages.</p><div class="heritage-discovery-suggestions"><% [['John 3:16', 'God’s love'], ['Psalm 23', 'The Lord is my shepherd'], ['Psalm 46:1', 'Strength in trouble']].each do |reference, description| %><button type="button" data-verse-suggestion="<%= reference %>"><strong><%= reference %></strong><small><%= description %></small><span aria-hidden="true">↗</span></button><% end %></div></section>
-</div><aside class="heritage-discovery-guide"><span class="heritage-eyebrow">Your first verse</span><h2>A small beginning.<br>A lasting treasure.</h2><p>You don’t need a long list. Start with a verse you want to remember, and return to it a little each day.</p><details open><summary>A little guidance</summary><ol><li><strong>Find words that matter.</strong><p>Search a reference you know or a few words you remember.</p></li><li><strong>Read, then add.</strong><p>Check the wording and translation before adding it to your verses.</p></li><li><strong>Make time to practice.</strong><p>Memverse helps you review at the right time.</p></li></ol></details><%= link_to 'Explore your collection →', manage_verses_path %></aside></div>
-<% end %>
 
 <script language="JavaScript" type="text/javascript"><!--
 	$(document).ready(function() {
@@ -89,18 +80,13 @@
 	    });
 
 		// Setup jEditable for version changing
-		$('.js_bible-version select, #heritage-translation').change(function() {
+		$('.js_bible-version select').change(function() {
 			tl = $( this ).val(); // change tl
-            $("#heritage-current-translation").text(tl);
-            $(".js_bible-version select, #heritage-translation").val(tl);
 			flexversesearch($("#js_flex-verse-search").val()); // refresh results
 		});
 
 		// Verse entry and retrieval
-		var composingVerseSearch = false;
-        $("#js_flex-verse-search").on('compositionstart', function() { composingVerseSearch = true; }).on('compositionend', function() { composingVerseSearch = false; flexversesearch(this.value); });
-        $("#js_flex-verse-search").observe_field(0.2, function( ) {
-            if (composingVerseSearch) return;
+		$("#js_flex-verse-search").observe_field(0.2, function( ) {
 			flexversesearch(this.value);
 		});
 
@@ -118,14 +104,11 @@
 		});
 
 		// User adds entire passage
-		$('.add-chapter').on("click", ".add-chapter-button", function(event) {
-            event.preventDefault();
+		$('.add-chapter').on("click", ".add-chapter-button", function() {
 			ref = parsePassageRef( $.trim( $("#js_flex-verse-search").val() ) );
-			if (!ref) return;
-            if (document.body.classList.contains('mv-heritage') && !confirm('Add ' + ($('#add-chapter').attr('data-remaining') || 'the remaining') + ' verses from this chapter? Verses already in your account will be skipped.')) return;
-            $.post("/add_chapter.json", { bk: ref.bk, ch: ref.ch, tl: tl }, function(response) {
-				$(".add-chapter-button").replaceWith("<div class='verse-added' role='status'>In your verses</div>");
-			}).fail(function() { $("#heritage-search-message").text("We couldn’t add this chapter. Please try again."); });
+			$.post("/add_chapter.json", { bk: ref.bk, ch: ref.ch, tl: tl }, function(response) {
+				$(".add-chapter-button").replaceWith("<div class='verse-added'></div>");
+			});
 		});
 
 		// Focus on search box

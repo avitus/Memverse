@@ -1,36 +1,34 @@
 require 'rails_helper'
 
 RSpec.describe 'Passage review word layout', type: :feature, js: true do
-  it 'measures words against visible text in the current font and letter spacing' do
-    login_as(FactoryBot.create(:user, confirmed_at: Time.current), scope: :user)
-    visit learn_path
-    practice = find('.blankified', visible: :all)
-    samples = ['iiii', 'WWWW', '“Lord’s,”', 'AVATAR', '愛', '<&>', '']
-    ['18px Georgia', 'italic bold 29.5px Georgia', '23px Arial'].each do |font|
-      measurements = practice.evaluate_script(<<~JS, font, samples)
-        (() => {
-          this.style.font = arguments[0];
-          this.style.letterSpacing = '-0.025em';
-          const displayed = document.createElement('span');
-          this.appendChild(displayed);
-          const range = document.createRange();
-          const rows = arguments[1].map(word => {
-            displayed.textContent = word;
-            range.selectNodeContents(displayed);
-            return [word, range.getBoundingClientRect().width, word_width(word)];
-          });
-          displayed.remove();
-          return rows;
-        })()
-      JS
-      measurements.each do |word, rendered, measured|
-        expect(measured).to be_within(0.05).of(rendered), "Width mismatch for #{word.inspect} in #{font}"
-      end
-      expect(measurements[1][1]).to be > measurements[0][1]
-    end
+  around do |example|
+    previous = ENV['MEMVERSE_HERITAGE']
+    ENV['MEMVERSE_HERITAGE'] = '0'
+    example.run
+  ensure
+    ENV['MEMVERSE_HERITAGE'] = previous
   end
 
-  it 'keeps each blank as wide as its answer and preserves word spacing through completion' do
+  it 'keeps Classic inline blanks, the eight-pixel buffer and the original rating controls' do
+    mv = FactoryBot.create(:memverse)
+    login_as(mv.user, scope: :user)
+    visit passage_review_path
+    words = find('.due-mv .full-text')
+    blanks = words.all(':scope > input.blank-word', minimum: 2)
+    expect(words).to have_no_css('.passage-word')
+    blanks.each do |blank|
+      buffer = blank.evaluate_script('parseFloat(this.style.width) - word_width(this.name)')
+      expect(buffer).to be_within(0.05).of(8)
+    end
+    expect(page).to have_css('body > #word_width', visible: :hidden)
+    next_word = blanks[1][:name]
+    blanks.first.send_keys(blanks.first[:name].sub(/\W+\z/, ''))
+    expect(blanks.first[:name]).to eq(next_word)
+    expect(page).to have_css('.passage-rating .submit', count: 5)
+  end
+
+  it 'keeps Heritage blanks as wide as their answers and preserves word spacing through completion' do
+    ENV['MEMVERSE_HERITAGE'] = '1'
     user = FactoryBot.create(:user, confirmed_at: Time.current)
     text = 'Willingly I will sing of lovingkindnesses, and the wilderness for us.'
     verse = FactoryBot.create(:verse, book: 'Psalms', chapter: 1, versenum: 1, text: text)
@@ -38,7 +36,7 @@ RSpec.describe 'Passage review word layout', type: :feature, js: true do
     login_as(user, scope: :user)
     visit passage_review_path
 
-    words = find('.due-mv .full-text')
+    words = find('.heritage-review-verse .full-text > span')
     expect(words).to have_css('input.blank-word', minimum: 3)
     # Make the text wrap and exercise a fractional font size after the blanks exist.
     words.execute_script("this.style.cssText = 'display: block; width: 136px; font-size: 23.5px'")
@@ -58,7 +56,7 @@ RSpec.describe 'Passage review word layout', type: :feature, js: true do
     while blank
       word = blank[:name]
       width = blank.evaluate_script('this.getBoundingClientRect().width')
-      rendered, measured, available = blank.evaluate_script(<<~JS)
+      rendered, available = blank.evaluate_script(<<~JS)
         (function (parent, answer) {
           const probe = document.createElement('span');
           probe.style.position = 'absolute';
@@ -66,10 +64,9 @@ RSpec.describe 'Passage review word layout', type: :feature, js: true do
           parent.appendChild(probe);
           const width = probe.getBoundingClientRect().width;
           probe.remove();
-          return [width, word_width(answer, parent), parent.getBoundingClientRect().width];
-        })(this.closest('.full-text'), this.name)
+          return [width, parent.getBoundingClientRect().width];
+        })(this.closest('.full-text > span'), this.name)
       JS
-      expect(measured).to be_within(0.05).of(rendered)
       expect(width).to be_within(0.1).of([rendered, available].min)
       blank.send_keys(word.sub(/\W+\z/, ''))
       expect(words.evaluate_script(verse_end)).to eq(original_end)

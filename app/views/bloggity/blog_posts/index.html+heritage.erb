@@ -3,7 +3,6 @@
 <!-- Namespace for Bloggity styles -->
 <% content_for :body_css do %>id='bloggity_container'<% end -%>
 
-<% if heritage_enabled? %>
   <%= link_to 'Community news', main_app.news_path if user_signed_in? %>
   <% category = Bloggity::BlogCategory.find_by(id: params[:category_id]) if params[:category_id].present? %>
   <% heading = if params[:tag_name].present?
@@ -16,13 +15,12 @@
     'Words for the journey.'
   end %>
   <div class="heritage-page-heading"><div><span class="heritage-eyebrow">The Memverse journal</span><h1><%= heading %></h1><p>Scripture, stories, and a life of remembering.</p></div><%= link_to 'Search the journal', blog_search_path, class: 'heritage-secondary' %></div>
-<% end %>
 <div id="main_content">
 
 	<%= flash[:error] %>
 	<%= flash[:message] %>
 
-	<% cache(["Blog-canvas-v3", heritage_enabled?, blog_logged_in? && current_user.can_blog?(@blog_id), params[:tag_name], params[:category_id], params[:page] ], :expires_in => 5.minutes) do %>
+	<% cache(["Blog-canvas-v3", 'heritage', blog_logged_in? && current_user.can_blog?(@blog_id), params[:tag_name], params[:category_id], params[:page] ], :expires_in => 5.minutes) do %>
 
 		<!-- Create new post -->
 		<% if blog_logged_in? && current_user.can_blog?(@blog_id) %>
@@ -44,7 +42,7 @@
 		<div id="bsap_1270635" class="bsarocks bsap_e48f1701bd375546050e63082dc7a164"></div>
 		<!-- End Beacon Ads Zone Code -->
 
-		<% if heritage_enabled? && @blog_posts.blank? %><p>No articles found. <%= link_to 'Browse all articles', blog_named_link(nil, :index, {blog: @blog}) %></p><% end %>
+		<% if @blog_posts.blank? %><p>No articles found. <%= link_to 'Browse all articles', blog_named_link(nil, :index, {blog: @blog}) %></p><% end %>
         <!-- Show each post -->
 		<% for blog_post in @blog_posts %>
 			<%= render :partial => 'bloggity/blog_posts/show', :locals => { :blog_post => blog_post, :header_style => 'h2', :show_comment_count => true } %>

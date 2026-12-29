@@ -15,7 +15,8 @@ This document defines the visual design standards and coding conventions for the
 ## Heritage staging redesign
 
 The staging branch uses the Heritage 1.4 design language. `HeritageHelper#heritage_enabled?`
-enables it by default in the Rails staging environment. Set `MEMVERSE_HERITAGE=1` for local
+uses the signed-in member’s profile preference in `MEMVERSE_HERITAGE=members` mode.
+Signed-out visitors see Classic except during registration, which uses Heritage. Set `MEMVERSE_HERITAGE=1` for local
 preview or `MEMVERSE_HERITAGE=0` to restore the legacy presentation without changing data.
 The implementation remains server-rendered Rails with progressive JavaScript; canvas preview
 forms and sample data are not deployed.
@@ -54,7 +55,13 @@ responses, composition, translation changes, failed lookup and confirmed additio
 
 Progress charts use existing JSON endpoints, a 1 year/All time selector and accessible data tables.
 Review minutes are estimated daily requirements; consistency counts sessions in the preceding year.
-Passage review blanks reserve the exact width of the answer in the current reading font, including punctuation. The Heritage React reader draws the draft and accepted word on the same baseline. Completing a word keeps the paragraph and viewport stationary, including when focus advances to the rating scale. Rebuild the committed browser bundle with `npm run build:passage-words` after editing `app/javascript/passage_review/`. For JavaScript measurements, `word_width(word, element)` returns the rendered width in CSS pixels using that element’s typography.
+The Heritage React reader reserves the exact width of each answer in the current reading
+font, including punctuation. It draws the draft and accepted word on the same baseline.
+Completing a word keeps the paragraph and viewport stationary, including when focus advances
+to the rating scale. Classic uses the original inline inputs, the shared `word_width` probe
+with an eight-pixel buffer, and the original scrolling and rating controls. Keep the mobile
+viewport tag and Heritage assets specific to the responsive design so Classic continues to
+fit its fixed-width layout on phones.
 Passage review centers the heading over the continuous Scripture column. When the last blank in a verse is filled, its 1–5 scale appears in the right margin at the end of the verse. A saved score becomes a numbered circle. Reopening it edits the same review attempt for that day. Navigating to the next due verse centers its focused control. Reduce Motion makes that navigation immediate.
 The passage review shell preserves the pinned QuietReview canvas: a compact brand header,
 top-right passage picker and reading help, centered heading, 25px Georgia Scripture with

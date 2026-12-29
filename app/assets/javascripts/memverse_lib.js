@@ -298,17 +298,20 @@ function calculateInputWidth(word) {
 }
 
 /******************************************************************************
- * Measure a word in the typography of the element that displays it.
+ * Classic measures blanks in a shared, larger-font span on the body.
  ******************************************************************************/
-var word_width = function (word, context) {
-    var parent = context || document.querySelector('.blankified, .passage-text .full-text') || document.body;
-    var probe = document.createElement('span');
-    probe.style.cssText = 'position:absolute; visibility:hidden; white-space:pre; width:max-content; padding:0; border:0';
-    probe.textContent = word;
-    parent.appendChild(probe);
-    var width = probe.getBoundingClientRect().width;
-    probe.remove();
-    return width;
+var word_width = function (word) {
+    var probe = $("#word_width");
+    if (!probe.length) {
+        probe = $("<span/>").attr("id", "word_width").css({
+            "font-size": "larger",
+            "position": "absolute",
+            "visibility": "hidden",
+            "height": "auto",
+            "width": "auto"
+        }).appendTo("body");
+    }
+    return probe.text(word).width();
 };
 
 /******************************************************************************
@@ -321,22 +324,17 @@ function verseBlankTokens(text, percentage) {
     return words.map(function (word) { return { word: word, blank: blankWords.has(word) }; });
 }
 
-function blankifyVerse(versetext, reduction_percentage, passageReview) {
+function blankifyVerse(versetext, reduction_percentage) {
     if (reduction_percentage == 0) return versetext;
 
     return verseBlankTokens(versetext, reduction_percentage).map(function (token) {
         var x = token.word;
         var word = x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
         if (!token.blank) {
-            return passageReview ? word : "<span>" + word + " </span>";
+            return "<span>" + word + " </span>";
         }
 
         var name = word.replace(/"/g, '&quot;');
-        if (passageReview) {
-            // The hidden answer occupies its natural width in the reading font.
-            return '<span class="passage-word passage-blank">' + word + '<input name="' + name +
-                '" class="blank-word" autocomplete="off"></span>';
-        }
         return '<input name="' + name + '" class="blank-word" style="width:' +
             calculateInputWidth(x) + 'px" autocomplete="off">';
     }).join(" ");

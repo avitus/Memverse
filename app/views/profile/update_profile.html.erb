@@ -3,6 +3,13 @@
 <h1><%=t('.Update profile')%></h1>
 <% if heritage_enabled? %><p><%= link_to "Account access and password", edit_user_registration_path %></p><% end %>
 
+<% if User.design_mode == 'members' %>
+  <% if current_user.heritage? %>
+    <%= button_to "Switch to Classic", profile_design_path, method: :patch, params: { design: "classic" } %>
+  <% else %>
+    <%= button_to "Try the new design", profile_design_path, method: :patch, params: { design: "heritage" } %>
+  <% end %>
+<% end %>
 <% if heritage_enabled? %><div class="heritage-settings-layout"><nav class="heritage-profile-nav" aria-label="Profile sections"><a href="#profile-personal">Personal information</a><a href="#profile-affiliations">Affiliations</a><a href="#profile-preferences">Practice settings</a><a href="#delete-my-account">Account</a></nav><% end %>
 <div class="entry-form" id="edit-profile-form">
 
@@ -22,7 +29,7 @@
 
 		<ul>
 
-		<div class="profile-section" id="profile-personal"><h2>Personal Information</h2>
+		<div class="profile-section"<% if heritage_enabled? %> id="profile-personal"<% end %>><h2>Personal Information</h2>
 			<li>
 				<%= f.label 		:name, t('.Name') %>
 				<%= f.text_field 	:name, :class => "profile-wide-text-field" %>
@@ -57,7 +64,7 @@
 			</li>
 		</div>
 
-		<div class="profile-section" id="profile-affiliations"><h2>Affiliations</h2>
+		<div class="profile-section"<% if heritage_enabled? %> id="profile-affiliations"<% end %>><h2>Affiliations</h2>
 
 			<li>
 				<div class="ui-widget">
@@ -89,7 +96,7 @@
 			</li>
 		</div>
 
-		<div class="profile-section" id="profile-preferences"><h2>Application Settings</h2>
+		<div class="profile-section"<% if heritage_enabled? %> id="profile-preferences"<% end %>><h2>Application Settings</h2>
 
 			<li>
 				<%= f.label 			:reminder_freq, t('.Reminder frequency') %>
@@ -216,7 +223,7 @@
 					<span><%= link_to (image_tag("blue-icon.png", :width=>"16", :height=>"16")), "#sync-subsections-explanation", :id => "inline" %></span>
 				<% end %>
 				<%= f.check_box 		:sync_subsections %>
-
+				<% unless heritage_enabled? %><span class="warning">Experimental - Use with Caution!</span><% end %>
 			</li>
 
 			<!-- Explanation for Supsection Sync -->
@@ -353,17 +360,15 @@
 			togglestate();
 		});
 
-		a = $('#user_country').autocomplete({ source:'/profile/country_autocomplete', change: function(event, ui) { togglestate(); }
-		});
+		function setupAutocomplete(field, options) {
+			if (!document.body.classList.contains('mv-heritage')) field.focus();
+			field.autocomplete(options);
+		}
 
-		c = $('#user_american_state').autocomplete({ source:'/profile/state_autocomplete'
-		});
-
-		b = $('#user_church').autocomplete({ source:'/profile/church_autocomplete'
-		});
-
-		d = $('#user_group').autocomplete({ source:'/profile/group_autocomplete'
-		});
+		setupAutocomplete($country, { source: '/profile/country_autocomplete', change: togglestate });
+		setupAutocomplete($('#user_american_state'), { source: '/profile/state_autocomplete' });
+		setupAutocomplete($('#user_church'), { source: '/profile/church_autocomplete' });
+		setupAutocomplete($('#user_group'), { source: '/profile/group_autocomplete' });
 	});
 </script>
 

@@ -5,7 +5,7 @@
 
 <div id="main_content">
 
-	<% cache( [@blog_post, heritage_enabled?, blog_logged_in? && (current_user.can_blog?(@blog_id) || current_user.can_moderate_blog_comments?(@blog_id))] ) do %>
+	<% cache( [@blog_post, 'heritage', blog_logged_in? && (current_user.can_blog?(@blog_id) || current_user.can_moderate_blog_comments?(@blog_id))] ) do %>
 		<%= render :partial => 'show', :locals => { :blog_post => @blog_post } %>
 	<% end %>
 

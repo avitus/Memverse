@@ -2,7 +2,9 @@
 <html>
 <head>
 <meta charset="utf-8" />
+<% if heritage_enabled? %>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<% end %>
 <title><%= page_title %></title>
 
 <meta name="distribution" content="all" />
@@ -56,6 +58,7 @@
 
 <!-- Main Javascript Manifest -->
 <%= javascript_include_tag "application" %>
+<%= javascript_include_tag "heritage" if heritage_enabled? %>
 
 <!-- Auxiliary stylesheets, scripts, etc -->
 <%= yield(:head) %>
@@ -111,7 +114,7 @@
 		<div class="mvMessageBox"></div>
 
 		<div class="header-top"><!--header-top start-->
-			<div id="logo"><a href="/" aria-label="Memverse home" title="<%= I18n.t :mainpage, :scope => 'page_titles' %> - Memverse"><%= image_tag("logo.png", :size => "253x31", :alt => "") %></a></div>
+			<div id="logo"><a href="/" title="<%= I18n.t :mainpage, :scope => 'page_titles' %> - Memverse"><%= image_tag("logo.png", :size => "253x31", :alt => "") %></a></div>
 			<% if user_signed_in? %>
 				<div class="inner-top-right"><!--inner-top-right start-->
 					<strong>Welcome:</strong> <%= current_user.name_or_login %> <strong><%= link_to "(Logout)", main_app.destroy_user_session_path, :method => :delete %></strong>
@@ -175,7 +178,7 @@
 <% end %>
 
 	<!--Content Block -->
-	<div class="page-content" id="heritage-main" tabindex="-1">
+	<div class="page-content"<% if heritage_enabled? %> id="heritage-main" tabindex="-1"<% end %>>
 		<div <%= content_for?(:body_css) ? yield(:body_css) : "id=standard_page" %> >
 
 			<!-- Main Page Content -->

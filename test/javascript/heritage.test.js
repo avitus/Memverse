@@ -34,30 +34,43 @@ describe('Heritage authentication enhancements', () => {
   });
 });
 
-it('reveals the onboarding review action after five saved additions', () => {
+it.each(['Classic', 'Heritage'])('reveals the %s onboarding action after five additions', design => {
   const originalJQuery = globalThis.$;
   const callbacks = {};
   let prompts = 0;
   function stub(selector) {
     const chain = new Proxy({}, { get: (_, key) => {
       if (key === 'ready') return callback => { callback(); return chain; };
+      if (key === 'hasClass') return name => document.body.classList.contains(name);
       if (key === 'fadeIn') return () => { if (selector === '#start-memorizing') prompts++; return chain; };
-      if (key === 'on') return (event, target, callback) => { callbacks[event] = callback; return chain; };
+      if (key === 'on') return (event, target, callback) => {
+        if (selector === '.quick-start-add-section') callbacks[event] = callback;
+        return chain;
+      };
       return () => chain;
     } });
     if (typeof selector === 'function') selector();
     return chain;
   }
   globalThis.$ = stub;
-  document.body.className = 'mv-heritage';
+  document.body.className = design === 'Heritage' ? 'mv-heritage' : '';
   try {
     new Function(fs.readFileSync('app/assets/javascripts/memverse_quick_start.js', 'utf8'))();
-    new Function(source)();
-    callbacks['ajax:success'].call({}, { detail: [{ msg: 'Error' }] });
+    if (design === 'Heritage') {
+      new Function(source)();
+      callbacks.click();
+      callbacks['ajax:success'].call({}, { detail: [{ msg: 'Error' }] });
+    } else {
+      document.dispatchEvent(new Event('heritage:verse-added'));
+    }
+    const add = () => {
+      callbacks.click();
+      if (design === 'Heritage') callbacks['ajax:success'].call({}, { detail: [{ msg: 'Success' }] });
+    };
     expect(prompts).toBe(0);
-    for (let count = 0; count < 4; count++) callbacks['ajax:success'].call({}, { detail: [{ msg: 'Success' }] });
+    for (let count = 0; count < 4; count++) add();
     expect(prompts).toBe(0);
-    callbacks['ajax:success'].call({}, { detail: [{ msg: 'Success' }] });
+    add();
     expect(prompts).toBe(1);
   } finally {
     globalThis.$ = originalJQuery;

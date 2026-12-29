@@ -317,6 +317,7 @@ MemverseApp::Application.routes.draw do
   get '/mygroup'                  => 'groups#show',                     :as => 'mygroup'
 
   get '/update_profile'           => 'profile#update_profile',          :as => 'update_profile'
+  patch '/profile/design' => 'profile#update_design', as: :profile_design
   patch '/profile/update/:id'     => 'profile#update'
   get '/church'                   => 'profile#show_church',             :as => 'church'
   get '/referrals/:id'            => 'profile#referrals',               :as => 'referrals'

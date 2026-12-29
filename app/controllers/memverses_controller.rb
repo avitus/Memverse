@@ -360,11 +360,15 @@ class MemversesController < ApplicationController
       add_breadcrumb I18n.t("home_menu.My Verses"), :manage_verses_path
       add_breadcrumb @mv.verse.ref_long, {:action => 'show', :id => params[:id] }
 
-      @user_tags  = @mv.tags.distinct
-      @tags       = @verse.tags
-      # @other_tags = @verse.all_user_tags  # TODO: this is a very expensive transaction
-
-      @prev_mv, @next_mv = @mv.collection_neighbors
+      @tags = @verse.tags
+      if helpers.heritage_enabled?
+        @user_tags = @mv.tags.distinct
+        @prev_mv, @next_mv = @mv.collection_neighbors
+      else
+        @user_tags = @mv.tags
+        @next_mv = @mv.next_verse || @mv.next_verse_in_user_list
+        @prev_mv = @mv.prev_verse || @mv.prev_verse_in_user_list
+      end
 
     # ==== Displaying multiple verses ====
     elsif (!mv_ids.blank?) and (params[:Show])
@@ -446,25 +450,33 @@ class MemversesController < ApplicationController
   # In place editing support for tag addition
   # ----------------------------------------------------------------------------------------------------------
   def add_mv_tag
+    unless params[:verse_detail]
+      # The Classic inline editor submits a comma-separated tag list.
+      new_tag = params[:value].to_s.titleize
+      if new_tag.present?
+        @mv.with_lock do
+          current_user.tag(@mv, with: "#{@mv.all_tags_list}, #{new_tag}", on: :tags)
+          @mv.verse.update_tags
+        end
+      end
+      return render json: new_tag.presence || "[Enter tag name here]"
+    end
+
     new_tag = params[:value].to_s.strip.titleize
     if new_tag.present?
       @mv.with_lock do
         if @mv.tags.exists?(name: new_tag)
-          flash[:notice] = "You already have this tag." if params[:verse_detail]
+          flash[:notice] = "You already have this tag."
         else
           @mv.tags_from(current_user).add(new_tag)
           @mv.save!
           @mv.verse.update_tags
         end
       end
-    end
-
-    if params[:verse_detail]
-      flash[:alert] = "Enter a tag name." if new_tag.blank?
-      redirect_to memory_verse_path(@mv, anchor: 'verse-tags'), status: :see_other
     else
-      render json: new_tag.presence || "[Enter tag name here]"
+      flash[:alert] = "Enter a tag name."
     end
+    redirect_to memory_verse_path(@mv, anchor: 'verse-tags'), status: :see_other
   end
 
   # ----------------------------------------------------------------------------------------------------------
@@ -490,12 +502,21 @@ class MemversesController < ApplicationController
     mv.with_lock do
       tag = mv.tags.find_by(id: params[:id])
       if tag
-        mv.taggings.where(tag_id: tag.id, context: 'tags').destroy_all
+        taggings = mv.taggings.where(tag_id: tag.id, context: 'tags')
+        if params[:verse_detail]
+          taggings.destroy_all
+        else
+          taggings.first&.destroy!
+        end
         tag.destroy! unless tag.taggings.exists?
       end
     end
 
-    redirect_to memory_verse_path(mv, anchor: ('verse-tags' if params[:verse_detail])), status: :see_other
+    if params[:verse_detail]
+      redirect_to memory_verse_path(mv, anchor: 'verse-tags'), status: :see_other
+    else
+      redirect_to action: 'show', id: mv.id
+    end
   end
 
   # ----------------------------------------------------------------------------------------------------------
@@ -638,13 +659,7 @@ class MemversesController < ApplicationController
     # Find all the verses for the chapter
     chapter_verses = Verse.where("book = ? and chapter = ? and translation = ? and versenum not in (?)", bk, ch, tl, 0)
 
-    current_user.with_lock do
-      chapter_verses.order(:versenum).each do |verse|
-        next if current_user.has_verse?(verse.book, verse.chapter, verse.versenum)
-
-        current_user.memverses.create!(verse: verse)
-      end
-    end
+    current_user.add_chapter_verses(chapter_verses, atomic: helpers.heritage_enabled?)
     render json: { msg: "Added Chapter" }
   rescue ActiveRecord::RecordInvalid => error
     render json: { msg: "Error", errors: error.record.errors.full_messages }, status: :unprocessable_entity

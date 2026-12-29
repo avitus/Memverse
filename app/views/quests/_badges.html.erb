@@ -11,7 +11,9 @@ $(document).ready(function() {
 	$.getJSON('/earned_badges/<%=@user.id%>.json', function(badges_array) {
 		$.each(badges_array, function(index, badge) {
 			var badgeclass = badge.name.replace(/ +/g, '-').toLowerCase();
+			<% if heritage_enabled? %>
 			$('.badges-container .' + badgeclass + ' .heritage-award-tier').text(badge.color === 'solo' ? 'Earned' : badge.color.charAt(0).toUpperCase() + badge.color.slice(1));
+			<% end %>
 			switch( badge.color ) {
 				case 'gold'  : $("." + badgeclass).removeClass("unearned").addClass("earned-gold");   break;
 				case 'silver': $("." + badgeclass).removeClass("unearned").addClass("earned-silver"); break;

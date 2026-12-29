@@ -13,7 +13,11 @@
 <% end %>
 <div class="white-box-with-margins">
 
-	<%= content_tag(heritage_enabled? ? :h2 : :h1, 'Frequently asked questions') %>
+	<% if heritage_enabled? %>
+    <h2>Frequently asked questions</h2>
+  <% else %>
+    <h1><b>List of Frequently Asked Questions</b></h1>
+  <% end %>
 	<%= render layout: 'info/faq_answer', locals: { question: 'My verse has an error in it.  How do I fix it?' } do %>
 		<p>
 			Go to the ‘My Verses’ page and scroll down until you find the verse that has the error in it.

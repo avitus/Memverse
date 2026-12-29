@@ -1,6 +1,10 @@
 module HeritageHelper
   def heritage_enabled?
-    ENV.fetch('MEMVERSE_HERITAGE', Rails.env.staging? ? '1' : '0') == '1'
+    mode = User.design_mode
+    return mode == '1' unless mode == 'members'
+    return current_user.heritage? if user_signed_in?
+
+    devise_controller? && controller_name == 'registrations' && %w[new create].include?(action_name)
   end
 
   def heritage_scripture_text(text)

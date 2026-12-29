@@ -3,12 +3,6 @@
 <% else %>
 <% page_title I18n.t :memory_verse_review, :scope => 'page_titles' %>
 
-<% if heritage_enabled? %>
-  <% content_for :head do %>
-    <%= javascript_include_tag 'heritage_passage_words', defer: true %>
-  <% end %>
-<% end %>
-
 <div class="white-box-bg">
 <div class="main-verse-review">
 
@@ -16,34 +10,18 @@
 
         <div class="passage-id"></div>
 
-        <% if heritage_enabled? %>
-          <div class="heritage-passage-heading">
-            <p class="heritage-passage-kicker">Holy Bible</p>
-            <h1 class="passage-title"></h1>
-            <span class="heritage-passage-version"></span>
-          </div>
-        <% else %>
-          <h2 class="passage-title"></h2>
-        <% end %>
+        <h2  class="passage-title"></h2>
 
-        <div class="passage-text"></div>
-        <% if heritage_enabled? %>
-          <div class="heritage-review-footer" hidden>
-            <span class="heritage-review-count"></span>
-            <button type="button" class="heritage-next-passage" hidden>Next passage →</button>
-          </div>
-          <p class="heritage-review-status" role="status"></p>
-          <p class="heritage-niv-credit" hidden>Scripture taken from the Holy Bible, New International Version®. Copyright © 1973, 1978, 1984 by International Bible Society.</p>
-        <% end %>
+        <div class="passage-text">
+
+        </div>
 
 
     </div> <!-- end: passage-entry column -->
 
-    <% unless heritage_enabled? %>
     <div class="upcoming-passages upcoming">
         <h2>Upcoming Passages</h2>
     </div> <!-- end: upcoming-passage column -->
-    <% end %>
 
 </div>
 </div>
@@ -56,24 +34,9 @@
 
         //------- Initialize session ------------------
         reviewState.initialize();
-        $('#passage-reading-size').on('change', function () {
-            document.body.dataset.readingSize = this.value;
-            mvArrangeMarginRatings();
-        });
-        $('.heritage-queue-search').on('input', function () {
-            var query = this.value.trim().toLowerCase();
-            $('.passage-list li').each(function () { this.hidden = this.textContent.toLowerCase().indexOf(query) < 0; });
-        });
-        $('.heritage-next-passage').on('click', reviewState.autoAdvancePassage);
 
         //------- Select passage for review -----------
         $( ".upcoming-passages" ).on( "click", ".upcoming-verse-ref", function( e ) {
-            e.preventDefault();
-            var picker = $(this).closest('details')[0];
-            if (picker) {
-                picker.open = false;
-                picker.querySelector('summary').focus({ preventScroll: true });
-            }
             $(this).fadeOut();
             reviewState.clearCurrentPassage();    // clear current passage
             reviewState.selectPassage( $(this).text(), $(this).attr('id') );
@@ -89,7 +52,7 @@
         });
 
         //------- Typing a verse ----------------------
-        $(".passage-text").on( "keyup", ".single-verse-in-passage:not(.heritage-review-verse) input.blank-word", function( e ) {
+        $(".passage-text").on( "keyup", "input.blank-word", function( e ) {
 
             var $inputCell  = $(this);
             var correctWord = this.name;

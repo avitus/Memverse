@@ -140,10 +140,19 @@ on martial-eagle at `/home/avitus/staging.memverse.com`. It intentionally reads 
 records affect live data. It starts from `main`; deploy redesign changes to the `staging` branch.
 
 Run `bundle exec cap staging deploy` after committing and pushing authorized changes to that
-branch. The Heritage redesign is enabled automatically in this environment. To preview it locally,
-run `MEMVERSE_HERITAGE=1 bundle exec rails server`; use a local development database and sample
-account. Set `MEMVERSE_HERITAGE=0` in the staging application process to temporarily restore
-legacy presentation, then restart the application. This changes presentation only.
+branch. Staging defaults to `MEMVERSE_HERITAGE=members`. Until the shared database has the
+`heritage_preferences` table, staging continues to preview Heritage for everyone.
+Apply the migration through an authorized production release and restart staging to enable
+account preferences. The table starts empty. A row selects Heritage for that member, and
+switching back to Classic removes it. The migration leaves existing user records and API
+fields intact. Staging and production share these choices once the table exists.
+
+Production defaults to Classic. Set `MEMVERSE_HERITAGE=members` and restart the application
+to offer the profile switch and start newly created accounts in Heritage. Accounts created
+before activation start in Classic. For local testing, migrate the development database and
+start Rails with the same setting. Set `MEMVERSE_HERITAGE=1` to force Heritage or
+`MEMVERSE_HERITAGE=0` to force Classic and restart Rails. Both overrides hide the switch and
+preserve saved choices.
 
 The staging stage disables migrations and skips production Sidekiq hooks. It does not
 index or restart Sphinx, change the production release, or upgrade the shared Ruby installation.

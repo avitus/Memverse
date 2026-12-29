@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_10_17_174227) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_11_000000) do
   create_table "active_storage_attachments", charset: "utf8mb3", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -355,6 +355,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_10_17_174227) do
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
     t.integer "leader_id"
+  end
+
+  create_table "heritage_preferences", charset: "utf8mb3", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.index ["user_id"], name: "index_heritage_preferences_on_user_id", unique: true
   end
 
   create_table "memverses", id: :integer, charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
@@ -1066,6 +1071,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_10_17_174227) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "heritage_preferences", "users", on_delete: :cascade
   add_foreign_key "thredded_messageboard_users", "thredded_messageboards", on_delete: :cascade
   add_foreign_key "thredded_messageboard_users", "thredded_user_details", on_delete: :cascade
   add_foreign_key "thredded_user_post_notifications", "thredded_posts", column: "post_id", on_delete: :cascade

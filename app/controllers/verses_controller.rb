@@ -65,7 +65,7 @@ class VersesController < ApplicationController
     @verse = Verse.find(params[:id])
 
     add_breadcrumb I18n.t("home_menu.My Verses"), :manage_verses_path
-    add_breadcrumb "Edit #{@verse.book} #{@verse.chapter}:#{@verse.versenum}", {:action => 'edit_verse', :id => params[:id] }
+    add_breadcrumb "Edit #{@verse.book} #{@verse.chapter}:#{@verse.versenum}", edit_verse_path(@verse)
 
   end
 
@@ -268,18 +268,21 @@ class VersesController < ApplicationController
     return head :forbidden unless current_user.has_role?('admin')
 
     @verse = Verse.find(params[:id])
-    detail = @verse.memverses.find(params[:memory_verse_id]) if params[:memory_verse_id]
+    unless params[:memory_verse_id]
+      @verse.tag_list << params[:value]
+      @verse.save
+      return render plain: params[:value]
+    end
+
+    detail = @verse.memverses.find(params[:memory_verse_id])
     new_tag = params[:value].to_s.strip
     if new_tag.present?
       @verse.tag_list.add(new_tag)
       @verse.save!
-    end
-    if detail
-      flash[:alert] = "Enter a tag name." if new_tag.blank?
-      redirect_to memory_verse_path(detail, anchor: 'verse-tags'), status: :see_other
     else
-      render plain: new_tag
+      flash[:alert] = "Enter a tag name."
     end
+    redirect_to memory_verse_path(detail, anchor: 'verse-tags'), status: :see_other
   end
 
   # ----------------------------------------------------------------------------------------------------------
