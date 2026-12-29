@@ -20,7 +20,7 @@
 	<%= flash[:error] %>
 	<%= flash[:message] %>
 
-	<% cache(["Blog-canvas-v3", 'heritage', blog_logged_in? && current_user.can_blog?(@blog_id), params[:tag_name], params[:category_id], params[:page] ], :expires_in => 5.minutes) do %>
+	<% cache(["Blog-canvas-v4", 'heritage', @blog.id, blog_logged_in? && current_user.can_blog?(@blog_id), params[:tag_name], params[:category_id], params[:page] ], :expires_in => 5.minutes) do %>
 
 		<!-- Create new post -->
 		<% if blog_logged_in? && current_user.can_blog?(@blog_id) %>
@@ -51,7 +51,7 @@
 		<!-- Pagination -->
 		<% if @blog_posts %>
 			<br>
-			<div class="paginate_container"><%= paginate @blog_posts %></div>
+			<div class="paginate_container"><%= paginate @blog_posts, template: BlogPagination.new(self, @blog) %></div>
 		<% end %>
 
 	<% end %>

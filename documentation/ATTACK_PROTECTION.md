@@ -90,6 +90,18 @@ are deliberately not listed. Crawlers that are not on the list are slowed by `ra
 `/blog`, 30 per 10 minutes for blog listing permutations (`?page=`, `?tag_name=`, `?search=`,
 `?category_id=`), answered with 429 and a `Retry-After` header. See `ANALYTICS.md` ("Bot mitigation").
 
+### Blog pagination and malformed IDs
+
+The Memverse nginx vhost checks the decoded path under `/blog/blogs/` before Passenger.
+It returns 404 for malformed blog IDs, including tag fragments attached to the ID. Keep the
+new-blog form, numeric IDs, feeds and post routes accessible. Install the vhost change separately
+from Capistrano, run `nginx -t` and reload nginx. Verify that malformed paths return 404 without
+a Rails request ID and that `/blog/blogs/9/blog_posts?page=2` still loads.
+
+Bloggity pagination uses the resolved blog and only carries the tag, category and page into links.
+The listing cache includes the blog ID. When changing link generation, version the fragment key so
+previously cached links cannot reappear.
+
 ## IP Spoofing Protection
 
 ### The Problem

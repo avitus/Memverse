@@ -6,7 +6,7 @@
 # The gem's blog_params also omits feedburner_url, which its edit form submits,
 # so that field was silently dropped on update.
 Rails.application.config.to_prepare do
-  # Classic uses the engine's original templates, including its partials and cache keys.
+  # The two blog designs share canonical pagination but cache their listings separately.
   Bloggity::BlogPostsController.class_eval do
     before_action :select_blog_design
 
