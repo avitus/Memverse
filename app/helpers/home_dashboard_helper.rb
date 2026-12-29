@@ -3,7 +3,6 @@ module HomeDashboardHelper
     {
       title: dashboard_translation('title'),
       heading: dashboard_translation('heading'),
-      completeLabel: dashboard_translation('complete'),
       cards: [
         dashboard_review_card('verse', @due_today, passage_review_path, @due_today.positive?),
         dashboard_review_card('reference', @due_refs, test_ref_path, @due_today.zero? && @due_refs.positive?)

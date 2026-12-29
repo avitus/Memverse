@@ -1,9 +1,6 @@
 <section class="dashboard-section chapters" aria-labelledby="chapters-title">
   <div class="dashboard-section-title">
-    <div>
-      <h2 id="chapters-title">Complete chapters</h2>
-      <p><%= chapters.empty? ? 'Complete chapters will appear here.' : 'Full chapters in the collection, with their current learning status.' %></p>
-    </div>
+    <h2 id="chapters-title">Complete chapters</h2>
     <span class="quiet-count"><%= chapters.size %></span>
   </div>
   <div class="chapter-tools">
@@ -21,7 +18,7 @@
     </div>
   <% end %>
   <% if chapters.empty? %>
-    <div class="dashboard-empty"><h3>Every chapter starts with a verse.</h3>
+    <div class="dashboard-empty"><h3>No complete chapters yet.</h3>
       <% if owner %><p>Add verses from a chapter you want to learn.</p><%= link_to 'Add verses →', add_verse_path %><% end %>
     </div>
   <% else %>

@@ -34,6 +34,7 @@ function VersePicker({ config, translation, owned, markOwned, back }) {
   const [popular, setPopular] = useState(null);
   const [popularRetry, setPopularRetry] = useState(0);
   const [query, setQuery] = useState('');
+  const [leftField, setLeftField] = useState(false);
   const [composing, setComposing] = useState(false);
   const [result, setResult] = useState(null);
   const [lookupRetry, setLookupRetry] = useState(0);
@@ -46,6 +47,7 @@ function VersePicker({ config, translation, owned, markOwned, back }) {
   const mounted = useRef(false);
   const term = query.trim();
   const ref = !composing && window.parseVerseRef(term);
+  const invalid = leftField && !composing && !!term && !ref;
   const searchKey = JSON.stringify([term, translation, lookupRetry]);
   const current = !composing && result?.key === searchKey ? result : null;
 
@@ -105,10 +107,10 @@ function VersePicker({ config, translation, owned, markOwned, back }) {
     <div className="onboarding-toolbar">
       <button type="button" disabled={busy} onClick={back}>{labels.back}</button>
       <span className="onboarding-version">{translation}</span>
-      <p className="onboarding-progress" role="status">{labels.saved}: <strong>{owned.size}</strong> · {labels.target}</p>
+      <p className="onboarding-progress" role="status">{labels.saved}: <strong>{owned.size}</strong>{owned.size < 5 && <> · {labels.target}</>}</p>
       {owned.size >= 5 && <a className="onboarding-start" href={config.practiceUrl}>{labels.start} →</a>}
     </div>
-    <p role="status">{busy ? labels.saving : message}</p>
+    <p role="status" className={busy ? undefined : 'onboarding-announcement'}>{busy ? labels.saving : message}</p>
     {error && <p role="alert">{error}</p>}
     <div className="onboarding-verses">
       <section aria-labelledby="onboarding-search-title">
@@ -116,13 +118,14 @@ function VersePicker({ config, translation, owned, markOwned, back }) {
         <form onSubmit={event => event.preventDefault()}>
           <label htmlFor="onboarding-reference">{labels.reference}</label>
           <input id="onboarding-reference" value={query} disabled={busy} autoComplete="off" list="onboarding-books"
-            aria-describedby="onboarding-reference-help" onChange={event => {
+            aria-describedby="onboarding-reference-help" aria-invalid={invalid}
+            onBlur={() => setLeftField(true)} onChange={event => {
+              setLeftField(false); setMessage('');
               setQuery(event.target.value); setCreated(null); setText(''); setError('');
-            }} onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)} />
+            }} onCompositionStart={() => { setComposing(true); setLeftField(false); }} onCompositionEnd={() => setComposing(false)} />
           <datalist id="onboarding-books">{config.books.map(book => <option key={book} value={book} />)}</datalist>
-          <p id="onboarding-reference-help">{labels.referenceHelp}</p>
+          <p id="onboarding-reference-help" aria-live="polite">{invalid ? labels.invalidReference : labels.referenceHelp}</p>
         </form>
-        {term && !composing && !ref && <p role="status">{labels.invalidReference}</p>}
         {ref && !current && <p role="status">{labels.searching}</p>}
         {current?.error && <p role="alert">{labels.lookupError} <button type="button" onClick={() => setLookupRetry(value => value + 1)}>{labels.retry}</button></p>}
         {shownVerse && !composing && <VerseCard verse={shownVerse} owned={owned} busy={busy} labels={labels} onAdd={save} />}
@@ -157,6 +160,7 @@ export function QuickStart({ config }) {
   const mounted = useRef(false);
   const heading = useRef(null);
   const translationName = Object.values(config.translations).flat().find(([, code]) => code === translation)?.[0];
+  const steps = [labels.translationNav, labels.timeNav, labels.versesNav];
   const titles = [labels.translationStep, labels.timeStep, labels.versesStep];
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => { heading.current?.focus(); }, [step]);
@@ -183,7 +187,7 @@ export function QuickStart({ config }) {
     <div className={step === 3 ? 'onboarding-panel onboarding-picker' : 'onboarding-panel'}>
       <div className="onboarding-rail">
         <ol className="onboarding-steps" aria-label={labels.steps}>
-          {titles.map((title, index) => <li key={title} aria-current={step === index + 1 ? 'step' : undefined}
+          {steps.map((title, index) => <li key={title} aria-current={step === index + 1 ? 'step' : undefined}
             className={index + 1 < step ? 'is-complete' : undefined}>
             <span className="onboarding-number">{index + 1}</span>
             <span>{title}</span>

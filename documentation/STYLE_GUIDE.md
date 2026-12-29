@@ -81,8 +81,8 @@ and existing server actions.
 | Canvas design | Rails destination | Component / pinned revision |
 | --- | --- | --- |
 | Navy & copper · Landing | Signed-out `/` | 462396588447387648 / 488725888293277696 |
-| Signed-in home · Review cards | Signed-in `/` | 476447666843291648 / 477483305172873216 |
-| Dashboard · Heritage | `/users/:id` | 469887795507384320 / 477483713681297408 |
+| Signed-in home · Review cards | Signed-in `/` | 476447666843291648 / 488740382432182272 |
+| Dashboard · Heritage | `/users/:id` | 469887795507384320 / 488740387150766080 |
 | Profile · Heritage settings | `/update_profile` | 469886147158487040 / 477483656512937984 |
 | Manage verses | `/manage_verses` | 469890787795161088 / 477483121269420032 |
 | Memory verse detail · Heritage | `/memory_verse/:id` | 477309810883305472 / 477483647008653312 |
@@ -94,7 +94,7 @@ and existing server actions.
 | Forgot password | `/users/password/new` | 469907849682780160 / 488732398612258816 |
 | Reset password | `/users/password/edit` with reset token | 469907915847913472 / 488732403431510016 |
 | Confirm email | `/users/confirmation/new` and confirmation feedback | 469907923246661632 / 488732408540176384 |
-| Quick Start · Heritage | `/quick_start` | 488732433030725632 / 488734511975247872 |
+| Quick Start · Heritage | `/quick_start` | 488732433030725632 / 488740378028158976 |
 | Account settings | `/users/edit` | 469907928204333056 / 488734059267239936 |
 | Blog · Index | `/blog/` | 469881757005647872 / 477483788960669696 |
 | Blog · Article and comments | `/blog/:blog/:article` | 469881751557263360 / 477483856124063744 |
@@ -120,7 +120,9 @@ Popular verses and individual verse pages show NIV for guests in every layout. S
 readers retain their translation choices.
 
 The signed-in Today page shows two review cards, with the copper action on the first
-card that has work due. A finished card displays “Review complete.” The cards stack on phones.
+card that has work due. A finished card shows only its zero count. “Practice references”
+appears under Other review modes only when no reference review is due. The cards
+stack on phones.
 Below them, the current streak counts consecutive completed review days through today or
 yesterday. Collection progress is the number of memorized verses out of all verses in the
 account, including pending verses.
@@ -189,6 +191,20 @@ do not request chart history. The legacy Progress page remains available outside
 
 Run `npm run build:progress` and commit `vendor/assets/javascripts/heritage_progress_react.js`
 with source changes. React replaces the previous `heritage_progress.js` behavior.
+
+### Account dashboard
+
+The owner sees My dashboard, one Edit profile link and one My verses link. The
+primary action offers the first verse, the first review or passage review according
+to the collection and review history. Other members see the member’s name and
+membership year without the owner’s actions or goals. The Account menu retains
+church, group and referral links.
+
+Days with review activity counts daily progress reports, including partial days.
+The Consistency and Referrer panels read their thresholds from the matching badge
+quests. Consistency uses the past year of review activity. Referrer uses weighted
+points. Changing the medal preview leaves the earned status unchanged. Completed
+goals expand only when there are entries. Quest and level notices can appear together.
 
 ### Home Dashboard
 
@@ -281,6 +297,12 @@ The Heritage `/quick_start` page mounts `app/javascript/quick_start/`. React own
 translation selection, the 5/10/20-minute daily time choice, and starter verse
 selection. Each preference is saved through its existing endpoint before advancing.
 The translation catalog is shared with Add Verse, including other languages.
+
+The short step labels are Translation, Daily practice time and Starter verses.
+The active heading gives the full instruction. The five-verse prompt disappears
+when the fifth verse is saved. An incomplete reference shows one hint on blur.
+A saved verse keeps its card label and its screen reader announcement clears
+when the reference changes.
 
 The three numbered steps replace the setup summary. They sit beside the first two
 forms and above the verse picker. On phones, the steps stack above each form and

@@ -8,6 +8,28 @@ describe UsersController do
 
   describe "GET 'show'" do
 
+    context 'with Heritage notices' do
+      before do
+        allow(controller.helpers).to receive(:heritage_enabled?).and_return(true)
+        allow(User).to receive(:find).and_call_original
+        allow(User).to receive(:find).with(@user.id.to_s).and_return(@user)
+        allow(@user).to receive(:check_for_level_up).and_return(false)
+      end
+
+      it 'counts a single completed quest' do
+        allow(@user).to receive(:check_for_completed_quests).and_return([Quest.new])
+        get :show, params: { id: @user.id }
+        expect(flash[:notice]).to eq('You completed 1 quest.')
+      end
+
+      it 'keeps both notices when multiple quests complete the level' do
+        allow(@user).to receive(:check_for_completed_quests).and_return([Quest.new, Quest.new])
+        allow(@user).to receive(:check_for_level_up).and_return(true)
+        get :show, params: { id: @user.id }
+        expect(flash[:notice]).to eq("You completed 2 quests. You reached level #{@user.level}!")
+      end
+    end
+
     it "should be successful" do
       get :show, params: {id: @user.id}
       expect(response).to be_successful

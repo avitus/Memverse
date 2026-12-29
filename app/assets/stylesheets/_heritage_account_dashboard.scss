@@ -13,19 +13,15 @@
   }
   .dashboard-topline { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; color: var(--mv-muted); margin-bottom: 32px; }
   .dashboard-topline a { text-decoration: none; }
-  .dashboard-heading { display: flex; justify-content: space-between; align-items: center; gap: 32px; margin-bottom: 36px; }
+  .dashboard-heading { display: flex; justify-content: space-between; align-items: center; gap: 32px; margin-bottom: 24px; }
   .dashboard-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .13em; color: var(--mv-action); }
-  .dashboard-heading h1 { font: 48px/1.17 var(--mv-serif); letter-spacing: -1.4px; margin: 12px 0 14px; }
-  .dashboard-heading p { color: var(--mv-muted); font-size: 15px; margin: 0; }
+  .dashboard-heading h1 { font: 48px/1.17 var(--mv-serif); letter-spacing: -1.4px; margin: 0; overflow-wrap: anywhere; }
   .dashboard-person { display: flex; gap: 12px; align-items: center; flex-shrink: 0; }
   .person-initials { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--mv-soft); color: var(--mv-brand); font: 18px var(--mv-serif); }
   .dashboard-person strong { font-size: 13px; font-weight: 500; display: block; }
   .dashboard-person small { font-size: 11px; color: var(--mv-muted); }
-  .review-entry { border: 1px solid var(--mv-border); border-left: 3px solid var(--mv-brand); background: var(--mv-surface); border-radius: 4px; padding: 28px 32px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
-  .review-entry h2 { font: 29px/1.3 var(--mv-serif); margin: 10px 0; }
-  .review-entry p { font-size: 14px; color: var(--mv-muted); margin: 0; }
-  .review-entry-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; flex-shrink: 0; }
-  .review-entry-actions > a:last-child { font-size: 12px; color: var(--mv-muted); text-decoration: none; min-height: 24px; }
+  .review-entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+  .review-entry-actions > a:last-child { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; color: var(--mv-action); text-decoration: underline; text-underline-offset: 4px; }
   .dashboard-stats { display: grid; grid-template-columns: repeat(4,1fr); border-bottom: 1px solid var(--mv-border); margin: 32px 0 40px; padding-bottom: 32px; }
   .dashboard-stats > div { border-left: 1px solid var(--mv-border); padding-left: 28px; }
   .dashboard-stats > div:first-child { border-left: 0; padding-left: 0; }
@@ -37,8 +33,8 @@
   .dashboard-columns { display: grid; grid-template-columns: minmax(0,1fr) 280px; gap: 64px; }
   .dashboard-section { margin-bottom: 44px; }
   .dashboard-section-title { display: flex; justify-content: space-between; gap: 20px; align-items: center; margin-bottom: 24px; }
-  .dashboard-section-title h2,.dashboard-rail-section h2 { font: 26px/1.3 var(--mv-serif); margin: 0 0 8px; letter-spacing: -.3px; }
-  .dashboard-section-title p,.dashboard-rail-section > p { font-size: 13px; color: var(--mv-muted); margin: 0; }
+  .dashboard-section-title h2 { font: 26px/1.3 var(--mv-serif); margin: 0 0 8px; letter-spacing: -.3px; }
+  .dashboard-section-title p { font-size: 13px; color: var(--mv-muted); margin: 0; }
   .dashboard-text-link { font-size: 12px; color: var(--mv-action); text-decoration: none; white-space: nowrap; }
   .collection-bar { height: 10px; border-radius: 3px; overflow: hidden; display: flex; gap: 2px; }
   .memorized { background: var(--mv-brand); }
@@ -75,15 +71,11 @@
   .current-goal span { color: var(--mv-action); }
   .completed-goals { border-top: 1px solid var(--mv-border); margin-top: 24px; padding-top: 16px; font-size: 12px; }
   .completed-goals summary { cursor: pointer; color: var(--mv-muted); }
-  .completed-goals summary > span { float: right; }
   .completed-goals p { font-size: 11px; color: var(--mv-muted); line-height: 1.7; }
   .completed-goals ul { list-style: none; padding: 0; margin: 16px 0 0; }
   .completed-goals li { display: flex; gap: 9px; margin: 12px 0; font-size: 12px; }
   .completed-goals li > span { color: var(--mv-success); }
-  .dashboard-rail-section { padding-top: 28px; margin-top: 28px; border-top: 1px solid var(--mv-border); }
-  .dashboard-rail-section h2 { font-size: 23px; }
-  .account-links > a { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-size: 13px; text-decoration: none; border-bottom: 1px solid var(--mv-border); }
-  .account-details { font-size: 12px; margin-top: 24px; color: var(--mv-muted); }
+  .account-details { border-top: 1px solid var(--mv-border); padding-top: 16px; font-size: 12px; margin-top: 24px; color: var(--mv-muted); }
   .account-details summary { cursor: pointer; min-height: 32px; }
   .account-details dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 20px; font-size: 11px; }
   .account-details dd { margin: 0; color: var(--mv-ink); }
@@ -94,14 +86,10 @@
     .chapter-tools { display: block; }
     .chapter-tools input { margin-top: 16px; width: 100%; }
     .dashboard-stats > div { padding-left: 18px; }
-    .review-entry { padding: 24px; }
   }
   @media (max-width:700px) {
     .dashboard-heading h1 { font-size: 36px; }
     .dashboard-topline { font-size: 11px; }
-    .review-entry { display: block; }
-    .review-entry h2 { font-size: 26px; }
-    .review-entry-actions { align-items: flex-start; margin-top: 24px; }
     .dashboard-stats { grid-template-columns: 1fr 1fr; gap: 24px; }
     .dashboard-stats > div:nth-child(3) { border-left: 0; padding-left: 0; }
     .dashboard-stats strong { font-size: 32px; }
@@ -112,12 +100,10 @@
     .dashboard-stats small { max-width: 135px; }
     .collection-legend { gap: 16px; }
     .dashboard-rail { display: grid; gap: 24px; }
-    .dashboard-rail-section { margin-top: 0; }
   }
   .awards-showcase { margin: 0 0 48px; padding: 0 0 40px; border-bottom: 1px solid var(--mv-border); }
   .awards-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
   .awards-heading h2 { font: 30px/1.2 var(--mv-serif); margin: 8px 0 0; }
-  .awards-heading p { font-size: 13px; color: var(--mv-muted); margin: 0 0 3px; }
   .awards-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
   .teal { --award-deep: #164f51; --award-face: #237477; --award-wash: #e9f3ee; }
   .blue { --award-deep: #263e70; --award-face: #385c91; --award-wash: #eaf0fa; }
@@ -129,7 +115,9 @@
   .heritage-medal { width: 156px; height: 156px; filter: drop-shadow(0 4px 3px #162a351a); }
   .award-title { font: 19px/1.3 var(--mv-serif); min-height: 25px; }
   .award-tier { font-size: 10px; text-transform: uppercase; letter-spacing: .14em; color: var(--mv-action); font-weight: 600; margin-top: 8px; }
-  .award-line { font-size: 11px; color: var(--mv-muted); margin: 10px 0 16px; }
+  .award-special, .award-levels { margin-top: 16px; }
+  .award-requirements { list-style: none; margin: 0 0 16px; padding: 0; display: flex; gap: 12px 24px; flex-wrap: wrap; font: 14px/1.5 var(--mv-sans); }
+  .award-requirements strong { margin-right: 4px; }
   .award-levels { display: flex; gap: 9px; align-items: center; justify-content: center; }
   .award-levels > span { display: flex; gap: 4px; align-items: center; font-size: 10px; color: var(--mv-muted); }
   .award-levels i { width: 8px; height: 8px; border-radius: 50%; background: #bf8657; }
@@ -159,7 +147,6 @@
     .heritage-medal { width: 124px; height: 124px; }
     .award-title { font-size: 17px; min-height: 44px; display: flex; align-items: center; }
     .award-card { padding: 12px 6px; }
-    .award-line { display: none; }
     .award-levels { gap: 6px; margin-top: 16px; }
     .award-levels > span { font-size: 9px; gap: 3px; }
     .award-special { margin-top: 16px; }
@@ -178,9 +165,7 @@
   .mv-tabs button[aria-pressed=true] { border-color: var(--mv-action); color: var(--mv-action); }
 
   &,
-  .dashboard-heading p,
   .dashboard-empty p,
-  .dashboard-rail-section > p,
   .dashboard-section-title p {
     font: var(--mv-type-body);
   }
@@ -189,9 +174,7 @@
     font: var(--mv-type-display);
   }
 
-  .review-entry h2,
   .dashboard-section-title h2,
-  .dashboard-rail-section h2,
   .level-panel h2,
   .awards-heading h2 {
     font: var(--mv-type-section);
@@ -202,7 +185,6 @@
     letter-spacing: .13em;
   }
 
-  .account-links > a,
   .dashboard-empty a {
     font: var(--mv-type-control);
   }

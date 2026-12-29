@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var open = selected === card;
       var detail = document.getElementById(card.getAttribute('aria-controls'));
       card.setAttribute('aria-expanded', open);
-      card.querySelector('.award-more').textContent = open ? 'Close details −' : 'Explore award +';
+      card.querySelector('.award-more span').textContent = open ? '−' : '+';
       detail.hidden = !open;
       detail.dataset.finish = card.dataset.finish;
       detail.querySelectorAll('[data-preview]').forEach(function (button) {

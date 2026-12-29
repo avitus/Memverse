@@ -5,7 +5,7 @@ import { Dashboard } from '../../app/javascript/home_dashboard/Dashboard';
 
 function config(verses = 1, references = 1, total = 3) {
   return {
-    heading: 'Today’s review', completeLabel: 'Review complete',
+    heading: 'Today’s review',
     cards: [
       { kind: 'verse', count: verses, value: String(verses), path: '/review', primary: verses > 0,
         dueLabel: verses === 1 ? 'verse due' : 'verses due', actionLabel: verses === 1 ? 'Review verse' : 'Review verses', accessibleLabel: 'Review verses due today' },
@@ -50,7 +50,7 @@ describe('React Home Dashboard', () => {
     expect(document.querySelector('.first-due').getAttribute('href')).toBe('/test_ref');
     expect(document.querySelectorAll('.review-card')).toHaveLength(2);
     await render(config(0, 0));
-    expect(document.querySelectorAll('.review-complete')).toHaveLength(2);
+    expect([...document.querySelectorAll('section.review-card')].map(card => card.textContent)).toEqual(['0 verses due', '0 references due']);
     expect(document.querySelector('main a, .first-due')).toBeNull();
     expect(document.querySelector('progress')).not.toBeNull();
   });
@@ -60,7 +60,7 @@ describe('React Home Dashboard', () => {
     empty.streak.value = '0';
     await render(empty);
     expect(document.querySelector('progress')).toBeNull();
-    expect(document.querySelectorAll('.review-complete')).toHaveLength(2);
+    expect([...document.querySelectorAll('section.review-card')].map(card => card.textContent)).toEqual(['0 verses due', '0 references due']);
     expect([...document.querySelectorAll('dd')].map(element => element.textContent.trim())).toEqual(['0 days', '0 of 0']);
   });
 

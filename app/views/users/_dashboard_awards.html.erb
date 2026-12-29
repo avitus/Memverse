@@ -1,8 +1,6 @@
 <section class="awards-showcase" aria-labelledby="awards-heading">
   <div class="awards-heading">
-    <div><span class="dashboard-eyebrow">Dedication deserves a little celebration</span>
-      <h2 id="awards-heading"><%= owner ? 'Your awards' : 'Awards' %></h2></div>
-    <p><%= awards.any? { |award| award[:tier] } ? 'Small emblems. Meaningful achievements.' : 'A collection to grow into.' %></p>
+    <h2 id="awards-heading"><%= owner ? 'Your awards' : 'Awards' %></h2>
   </div>
   <div class="awards-grid">
     <% awards.each do |award| %>
@@ -11,7 +9,6 @@
         <span class="award-art"><%= render 'quests/heritage_medal', kind: award[:kind] %></span>
         <span class="award-title"><%= award[:name] %></span>
         <span class="award-tier"><%= award[:label] %></span>
-        <span class="award-line"><%= award[:line] %></span>
         <% if award[:special] %>
           <span class="award-special"><%= award[:special] %></span>
         <% else %>
@@ -21,7 +18,7 @@
             <% end %>
           </span>
         <% end %>
-        <span class="award-more">Explore award +</span>
+        <span class="award-more">Details <span aria-hidden="true">+</span></span>
       </button>
     <% end %>
   </div>
@@ -29,7 +26,15 @@
     <div id="award-detail-<%= award[:kind] %>" class="award-detail <%= award[:color] %>" data-finish="<%= award[:tier] %>" hidden>
       <div class="award-detail-art"><%= render 'quests/heritage_medal', kind: award[:kind], medal_id: "detail-#{award[:kind]}" %></div>
       <div>
-        <span class="dashboard-eyebrow">About this award</span><h3><%= award[:name] %></h3><p><%= award[:detail] %></p>
+        <h3><%= award[:name] %></h3>
+        <p><%= award[:detail] %></p>
+        <% if award[:thresholds].any? %>
+          <ul class="award-requirements">
+            <% award[:thresholds].each do |finish, quantity| %>
+              <li><strong><%= finish %></strong> <%= quantity %> <%= award[:unit] %></li>
+            <% end %>
+          </ul>
+        <% end %>
         <% unless award[:special] %>
           <div class="award-tier-controls" role="group" aria-label="Preview medal finishes">
             <% %w[Bronze Silver Gold].each do |finish| %>

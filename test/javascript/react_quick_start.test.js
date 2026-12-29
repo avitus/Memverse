@@ -6,6 +6,7 @@ import { lookupVerse, popularVerses, savePreference } from '../../app/javascript
 import { memverseLib } from './helpers';
 
 const labels = { title: 'Quick start', introduction: 'Set up practice', steps: 'Setup steps', translationStep: 'Choose translation',
+  translationNav: 'Translation', timeNav: 'Daily practice time', versesNav: 'Starter verses',
   timeStep: 'Choose time', versesStep: 'Choose verses', translation: 'Bible translation', minutes: 'Minutes per day',
   continue: 'Continue', back: 'Back', collection: 'My verses', saving: 'Saving', preferenceError: 'Preference failed',
   saved: 'Saved', target: 'Choose five', start: 'Start memorizing', find: 'Find a verse', reference: 'Reference',
@@ -52,6 +53,7 @@ describe('React Quick Start', () => {
     await mount();
     const steps = [...document.querySelectorAll('.onboarding-steps li')];
     expect(steps.map(step => step.firstElementChild.textContent)).toEqual(['1', '2', '3']);
+    expect(steps.map(step => step.lastElementChild.textContent)).toEqual(['Translation', 'Daily practice time', 'Starter verses']);
     expect(steps[0].getAttribute('aria-current')).toBe('step');
     expect(document.querySelector('.onboarding').textContent).not.toContain(labels.introduction);
     expect(document.querySelector('.onboarding-choice span').textContent).toBe('New International Version');
@@ -74,7 +76,8 @@ describe('React Quick Start', () => {
     fetch.mockResolvedValueOnce(response()).mockResolvedValueOnce(response([]));
     await click('Continue');
     expect(fetch.mock.calls.map(([path]) => path)).toEqual(['/set_translation/ESV', '/set_time_alloc/20', '/get_popverses.json?tl=ESV']);
-    expect(document.querySelector('[aria-current="step"]').textContent).toContain('Choose verses');
+    expect(document.querySelector('[aria-current="step"]').textContent).toContain('Starter verses');
+    expect(document.querySelector('h2').textContent).toBe('Choose verses');
   });
 
   it('keeps failed preferences on the same step and supports retry and back navigation', async () => {
@@ -92,6 +95,7 @@ describe('React Quick Start', () => {
   it('counts only confirmed distinct references across popular suggestions, lookups, and existing translations', async () => {
     await start([verse(), verse(2)], { owned: ['19:23:1', '19:23:3', '19:23:4', '19:23:5'] });
     expect(count()).toBe('4');
+    expect(document.querySelector('.onboarding-progress').textContent).toContain(labels.target);
     expect(document.querySelector('a[href="/review"]')).toBeNull();
     let finish;
     fetch.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
@@ -99,9 +103,12 @@ describe('React Quick Start', () => {
     expect(count()).toBe('4'); expect(posts()).toHaveLength(1);
     await act(async () => finish(response({ msg: 'Added in another translation' })));
     expect(count()).toBe('5');
+    expect(document.querySelector('.onboarding-progress').textContent).not.toContain(labels.target);
+    expect(document.querySelector('.onboarding-announcement[role=status]').textContent).toContain('Ps 23:2');
     expect(document.querySelector('a[href="/review"]')).not.toBeNull();
     fetch.mockResolvedValueOnce(response(verse(2)));
     await search('Psalm 23:2');
+    expect(document.querySelector('.onboarding-announcement').textContent).toBe('');
     expect(document.querySelector('.onboarding-verses section:first-child article').textContent).toContain('In your verses');
     expect(document.querySelectorAll('.onboarding-verse button')).toHaveLength(0);
     expect(posts()[0][1].headers['X-CSRF-Token']).toBe('test-token');
@@ -176,7 +183,18 @@ describe('React Quick Start', () => {
   it('cancels reads when leaving verse selection and rejects invalid references without requests', async () => {
     await start(); const calls = fetch.mock.calls.length;
     await search('not a reference'); expect(fetch).toHaveBeenCalledTimes(calls);
-    expect(document.body.textContent).toContain('Invalid reference');
+    const field = document.querySelector('#onboarding-reference');
+    const help = document.querySelector('#onboarding-reference-help');
+    expect(help.textContent).toBe(labels.referenceHelp);
+    await act(async () => field.dispatchEvent(new Event('focusout', { bubbles: true })));
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(help.textContent).toBe(labels.invalidReference);
+    await search('Psalm');
+    expect(help.textContent).toBe(labels.referenceHelp);
+    expect(field.getAttribute('aria-invalid')).toBe('false');
+    await search('  ');
+    await act(async () => field.dispatchEvent(new Event('focusout', { bubbles: true })));
+    expect(help.textContent).toBe(labels.referenceHelp);
     fetch.mockImplementationOnce(() => new Promise(() => {})); await search('Psalm 23:1');
     const signal = fetch.mock.calls.at(-1)[1].signal;
     await click('Back'); expect(signal.aborted).toBe(true);
