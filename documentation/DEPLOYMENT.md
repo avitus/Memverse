@@ -114,6 +114,22 @@ then `cap production deploy:check:credentials`.
 - Sentry for new issue types; `shared/log/production.log` and `/var/log/nginx/memverse_error.log` on the host.
 - Search: `systemctl is-active memverse-searchd` and a verse search in the UI.
 
+## Heritage preferences on staging
+
+Migration `20261211000000` creates an empty `heritage_preferences` table in the shared
+database. Apply it through the normal production deploy. Never run migrations from staging.
+This release leaves the production interface and existing user records unchanged.
+
+After deployment, restart the staging app by touching
+`/home/avitus/staging.memverse.com/current/tmp/restart.txt` on martial-eagle. In the default
+`MEMVERSE_HERITAGE=members` mode, existing members start in Classic and can select
+**Try the new design** on [Update Profile](https://staging.memverse.com/update_profile).
+Members using Heritage can select **Switch to Classic** there. Either choice affects the
+shared database.
+
+Leave the table in place on a code rollback. Dropping it erases saved choices and returns
+staging to the forced Heritage preview after restart.
+
 ## Rollback
 
 `cap production deploy:rollback` stops Sidekiq before restoring the asset manifest or switching releases.
