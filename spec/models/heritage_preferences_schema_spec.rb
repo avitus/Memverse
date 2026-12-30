@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe 'Heritage preference storage', type: :model do
   # The staging app uses this table before the production app has a preference model.
   let(:preferences) do
-    Class.new(ActiveRecord::Base) do
+    Class.new(ApplicationRecord) do
       self.table_name = 'heritage_preferences'
     end
   end
