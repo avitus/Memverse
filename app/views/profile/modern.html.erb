@@ -1,0 +1,6 @@
+<% page_title 'Profile & preferences' %>
+<% content_for :head do %>
+  <%= javascript_include_tag 'heritage_profile', defer: true %>
+<% end %>
+<%= tag.div id: 'heritage-profile', data: { config: profile_settings_config.to_json } %>
+<noscript>Enable JavaScript to edit your profile and preferences.</noscript>

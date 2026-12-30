@@ -66,6 +66,7 @@ class ProfileController < ApplicationController
   # Update Profile - this allows users to see the update profile form. Requests handled through "update" action
   # ----------------------------------------------------------------------------------------------------------
   def update_profile
+    return render :modern if helpers.heritage_enabled?
 
     # -- Tabs and Title --
     @tab = "profile"
@@ -90,6 +91,8 @@ class ProfileController < ApplicationController
   # Output: JSON object
   # ----------------------------------------------------------------------------------------------------------
   def update
+    return update_settings if params.key?(:settings)
+
     @user = current_user
 
     if @user.update_profile( params[:user] ) # successful update
@@ -101,13 +104,7 @@ class ProfileController < ApplicationController
         flash[:notice] = I18n.t("profile.update_profile.Profile Saved Flash")
       end
 
-      # Complete quest. This should really be refactored at some point.
-      q = Quest.find_by_url(url_for(:action => 'update_profile', :controller => 'profile', :only_path => false))
-      if q && current_user.quests.where(:id => q.id).empty?
-        q.check_quest_off(current_user)
-        flash.keep[:notice] = "You have completed the task: #{q.task}"
-      end
-
+      complete_profile_quest
       redirect_to root_path
 
     else # errors
@@ -336,4 +333,37 @@ class ProfileController < ApplicationController
     @user_list = []
   end
 
+  private
+
+  def update_settings
+    return head :forbidden unless params[:id] == current_user.id.to_s
+    return redirect_to(update_profile_path) unless helpers.heritage_enabled?
+
+    return head :unprocessable_entity unless params[:settings].is_a?(ActionController::Parameters)
+
+    @edits = params[:settings].permit(*ProfileSettings::PERMITTED).to_h.symbolize_keys
+    return head :unprocessable_entity if @edits.empty?
+    return head :unprocessable_entity unless @edits.values.all? { |value| value.is_a?(String) }
+
+    ProfileSettings.new(current_user).save!(@edits)
+    if @edits.except(:design).any?
+      message = current_user.unconfirmed_email ? 'Confirm Email Flash' : 'Profile Saved Flash'
+      flash[:notice] = I18n.t("profile.update_profile.#{message}")
+      complete_profile_quest
+    end
+    redirect_to update_profile_path, status: :see_other
+  rescue ActiveRecord::RecordInvalid => error
+    @settings_error = error.record.errors.full_messages.to_sentence
+    @edits.delete(:design) unless User.design_mode == 'members' && @edits[:design] == 'classic'
+    current_user.reload
+    render :modern, status: :unprocessable_entity
+  end
+
+  def complete_profile_quest
+    quest = Quest.find_by_url(update_profile_url)
+    return unless quest && !current_user.quests.exists?(quest.id)
+
+    quest.check_quest_off(current_user)
+    flash[:notice] = "You have completed the task: #{quest.task}"
+  end
 end

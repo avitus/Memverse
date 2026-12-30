@@ -78,10 +78,6 @@
   .mv-manage table th a { display:inline-flex; align-items:center; gap:6px; } .mv-manage table th a:after { content:'↕'; display:inline-block; width:14px; color:var(--mv-muted); }
   .mv-status a { display:inline-flex; align-items:center; gap:10px; min-height:44px; white-space:nowrap; }
   .mv-status a:before { content:'Ⅱ'; width:20px; text-align:center; } .mv-status a[data-status=Pending]:before { content:'▶'; }
-  #edit-profile-form { width:auto; } #edit-profile-form form>ul { padding:0; }
-  #edit-profile-form .profile-section { padding:24px 0; border-top:1px solid var(--mv-border); }
-  #edit-profile-form li { display:flex; align-items:center; gap:24px; min-height:60px; padding:10px 0; }
-  #edit-profile-form li>label { width:260px; flex-shrink:0; } #edit-profile-form input[type=text],#edit-profile-form select { width:400px; }
   #add-verse-enter-ref { float:none; width:100%; padding:0; } #verse-search-results { float:none; width:100%; padding-top:24px; }
   #add-verse-enter-ref .verse-field { width:100%; max-width:720px; } #js_flex-verse-search { width:100%; font-size:18px; }
   .add-chapter-button,.add-verse-button a,.quick-start-add-button a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid var(--mv-border); border-radius:4px; color:var(--mv-action); background:var(--mv-surface); font:14px Arial,sans-serif; text-decoration:none; }
@@ -115,7 +111,6 @@
     .heritage-auth-panel h1 { font-size:29px; } .heritage-field input { font-size:16px; }
     .heritage-stats { gap:12px; } .heritage-stat strong { font-size:28px; } .heritage-page-heading { flex-wrap:wrap; }
     &.users.show .main-content { display:block; } &.users.show .main-right { margin-bottom:24px; } .badges-container { grid-template-columns:repeat(2,1fr); }
-    #edit-profile-form li { display:block; } #edit-profile-form li>label { width:auto; display:block; margin-bottom:8px; }
     &.passages.review .passage-entry { padding:16px 0; } &.passages.review .passage-text { font-size:22px; }
     #footer { margin:24px; }
   }
@@ -210,21 +205,6 @@
 .mv-heritage #bloggity_container .heritage-page-heading h1 { font-size:42px; }
 .mv-heritage #bloggity_container #side_nav_container input { box-sizing:border-box; height:44px; padding:10px; }
 .mv-heritage .heritage-account-panel { max-width:520px; margin:24px auto; }
-.mv-heritage {
-  .heritage-settings-layout { display:grid; grid-template-columns:200px minmax(0,1fr); gap:40px; margin-top:32px; }
-  .heritage-profile-nav { align-self:start; position:sticky; top:24px; } .heritage-profile-nav a { display:block; padding:12px 0; min-height:44px; font-size:13px; text-decoration:none; }
-  #edit-profile-form div.profile-section { background:none; width:100%; padding:24px 0; margin:0; }
-  #edit-profile-form .profile-section h2 { font-size:25px; padding:0; margin:0 0 20px; }
-  #edit-profile-form li { width:100%; overflow:visible; }
-  #edit-profile-form li>label,#edit-profile-form .ui-widget>label { width:200px; flex-shrink:0; float:none; text-align:left; font-size:13px; padding:0; }
-  #edit-profile-form .ui-widget { display:flex; align-items:center; gap:24px; width:100%; }
-  #edit-profile-form input[type=text],#edit-profile-form select { width:100%; max-width:380px; min-height:44px; height:auto; }
-  #edit-profile-form .buttons { margin:0; position:sticky; bottom:0; background:var(--mv-surface); padding:16px 0; border-top:1px solid var(--mv-border); }
-  #edit-profile-form input.update-profile { background:var(--mv-action); color:#fff; padding:10px 20px; }
-  #edit-profile-form .delete-button li,#edit-profile-form .delete-button a { background:none; padding:0; color:#9c3932; }
-  @media(max-width:900px) { .heritage-settings-layout { grid-template-columns:1fr; } .heritage-profile-nav { position:static; display:flex; flex-wrap:wrap; gap:16px; } }
-  @media(max-width:700px) { #edit-profile-form .ui-widget { display:block; } #edit-profile-form .ui-widget>label { width:auto; margin-bottom:8px; } }
-}
 #inner1-body.mv-heritage.passages.review .passage-text input.blank-word {
   font:inherit; font-weight:normal; height:1.5em; line-height:1.5; min-height:0; padding:0;
   border:0; border-bottom:1px solid var(--mv-border); border-radius:0; background:none; box-shadow:none; vertical-align:baseline;

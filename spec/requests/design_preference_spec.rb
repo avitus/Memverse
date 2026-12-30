@@ -28,7 +28,7 @@ RSpec.describe 'Member design preference', type: :request do
     member.confirm
     sign_in member
     get update_profile_path
-    expect(response.body).to include('Switch to Classic')
+    expect(response.body).to include('heritage-profile')
   end
 
   it 'lets existing members switch both ways without affecting another account' do
@@ -37,13 +37,13 @@ RSpec.describe 'Member design preference', type: :request do
     sign_in member
     original = member.reload.attributes
     get update_profile_path
-    expect(response.body).to include('Try the new design', 'Experimental - Use with Caution!')
+    expect(response.body).to include('Try Modern', 'Experimental - Use with Caution!')
     expect(response.body).not_to include('name="viewport"', 'heritage_application')
     2.times { patch profile_design_path, params: { design: 'heritage', id: other.id } }
     expect(member.reload).to be_heritage
     expect(other.reload).not_to be_heritage
     follow_redirect!
-    expect(response.body).to include('Switch to Classic', 'name="viewport"')
+    expect(response.body).to include('heritage-profile', 'name="viewport"')
     2.times { patch profile_design_path, params: { design: 'classic' } }
     expect(member.reload).not_to be_heritage
     expect(member.attributes).to eq(original)
@@ -79,7 +79,7 @@ RSpec.describe 'Member design preference', type: :request do
     get "/blog/#{blog.id}"
     expect(response.body).to include('The Memverse journal', 'heritage-article-taxonomy')
     get '/update_profile'
-    expect(response.body).to include('Switch to Classic')
+    expect(response.body).to include('heritage-profile')
     patch profile_design_path, params: { design: 'classic' }
     expect(response).to redirect_to(update_profile_path)
     get "/blog/#{blog.id}"
@@ -109,7 +109,7 @@ RSpec.describe 'Member design preference', type: :request do
     expect(response.parsed_body).to eq(before)
     sign_in member
     get update_profile_path
-    expect(response.body).not_to include('Try the new design', 'Switch to Classic', 'name="viewport"')
+    expect(response.body).not_to include('Try Modern', 'heritage-profile', 'name="viewport"')
     patch profile_design_path, params: { design: 'classic' }
     expect(response).to have_http_status(:not_found)
     expect(member.reload).to be_heritage
