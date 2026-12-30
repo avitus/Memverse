@@ -45,25 +45,16 @@ export function Learn({ config, toolsHost, search = searchMemoryVerses }) {
     aria-label={labels.practiceList + ' (' + list.length + ')'} onClick={open}>
     <Icon i="list" /><span>{labels.practiceList}</span><b>{list.length}</b>
   </Button>;
+  const practiceList = toolsHost ? createPortal(tools, toolsHost) : tools;
   const picker = <VersePicker {...{ config, search, list, add, choose, remove }} />;
   return <main className="learn-page">
-    {toolsHost ? createPortal(tools, toolsHost) : tools}
     {!current ? <>
+      {practiceList}
       <header className="heading"><h1>{labels.title}</h1><p>{labels.empty}</p></header>
       {picker}
     </> : <>
       <Lesson key={current.id} verse={current} translation={config.translations?.[current.tl] || current.tl}
-        labels={labels} count={list.length - 1} advance={advance} open={open} />
-      <section className="nextline" aria-label={labels.upNext}>
-        <div className="row"><span className="eyebrow">{labels.upNext}</span>
-          <Button variant="quiet" onClick={open}><Icon i="add" size={16} />{labels.addVerse}</Button>
-        </div>
-        {list.length === 1 ? <p className="sub">{labels.queueEmpty}</p> :
-          <div className="queue">{list.slice(1, 3).map(verse =>
-            <button key={verse.id} className="ref" type="button" onClick={() => choose(verse)}>
-              {verse.ref} <small>{verse.tl}</small>{verse.retry && <small>{labels.again}</small>}<Icon i="right" size={16} />
-            </button>)}</div>}
-      </section>
+        labels={labels} list={list} practiceList={practiceList} choose={choose} advance={advance} open={open} />
       {picking && <dialog ref={dialog} aria-labelledby="learn-list" onClose={() => setPicking(false)}
         onClick={event => { if (event.target === dialog.current) dialog.current.close(); }}>
         <div className="picker">
@@ -77,7 +68,9 @@ export function Learn({ config, toolsHost, search = searchMemoryVerses }) {
   </main>;
 }
 
-function Lesson({ verse, translation, labels, count, advance, open }) {
+function Lesson({ verse, translation, labels, list, practiceList, choose, advance, open }) {
+  const count = list.length - 1;
+  const [finished, setFinished] = useState(false);
   const stages = [labels.read, labels.gaps, labels.letters, labels.recall];
   const [stage, setStage] = useState(verse.retry ? 3 : 0);
   const [passed, setPassed] = useState([]);
@@ -90,6 +83,7 @@ function Lesson({ verse, translation, labels, count, advance, open }) {
   }, []);
 
   function go(index, words = []) {
+    setFinished(false);
     setRetry(words);
     setStage(index);
     setRound(n => n + 1);
@@ -101,6 +95,7 @@ function Lesson({ verse, translation, labels, count, advance, open }) {
   }
 
   return <>
+    {!finished && practiceList}
     <header className="heading">
       <div className="eyebrow">{verse.retry && stage === 3 ? labels.again : labels.title}</div>
       <h1 ref={heading} tabIndex={-1}>{verse.ref}</h1>
@@ -127,7 +122,17 @@ function Lesson({ verse, translation, labels, count, advance, open }) {
       </>}
       {(stage === 1 || stage === 2) && <LearningRound text={verse.text} firstLetters={stage === 2}
         labels={labels} retry={retry} next={next} repeat={words => go(stage, words)} />}
-      {stage === 3 && <Recall {...{ verse, labels, count, advance, open }} reset={() => go(3)} study={() => go(0)} />}
+      {stage === 3 && <Recall {...{ verse, labels, count, advance, open, finished, setFinished }} reset={() => go(3)} study={() => go(0)} />}
     </section>
+    {!finished && <section className="nextline" aria-label={count ? labels.upNext : labels.practiceList}>
+      <div className="row">{count > 0 && <span className="eyebrow">{labels.upNext}</span>}
+        <Button variant="quiet" onClick={open}><Icon i="add" size={16} />{labels.addVerse}</Button>
+      </div>
+      {count > 0 &&
+        <div className="queue">{list.slice(1, 3).map(verse =>
+          <button key={verse.id} className="ref" type="button" onClick={() => choose(verse)}>
+            {verse.ref} <small>{verse.tl}</small>{verse.retry && <small>{labels.again}</small>}<Icon i="right" size={16} />
+          </button>)}</div>}
+    </section>}
   </>;
 }

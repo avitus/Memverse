@@ -1,10 +1,17 @@
 <header class="heritage-resource heritage-rankings">
-  <h1>Leaderboards</h1>
+  <h1><%= heading %></h1>
   <nav aria-label="Leaderboard filters">
     <% [['Individual', leaderboard_path], ['Church', churchboard_path], ['Group', groupboard_path],
         ['State', stateboard_path], ['Country', countryboard_path], ['Referrals', referralboard_path]].each do |label, path| %>
       <%= link_to label, path, 'aria-current': ('page' if current_page?(path)) %>
     <% end %>
   </nav>
-  <%= link_to 'One Church', memverse_clock_path %>
+  <%= link_to 'Memverse statistics →', memverse_clock_path %>
+  <% if action_name == 'referralboard' %>
+    <p>Top <%= places %> by referral points.</p>
+    <p>Direct referrals earn 1 point if active and ½ point if inactive. Each person they refer earns you ¼ point.</p>
+  <% else %>
+    <p>Top <%= places %> by verses memorized.<% unless action_name == 'leaderboard' %> At least three members are required.<% end %></p>
+    <p>Only members active in the past month count. Reviewing, saving or removing a verse counts as activity.</p>
+  <% end %>
 </header>

@@ -24,8 +24,9 @@ forms and sample data are not deployed.
 `heritage_application.scss` is the redesign entry point. It places existing component mechanics
 in a lower-priority `legacy` CSS cascade layer, then loads the Heritage foundations and page
 patterns. Do not load `application.css` alongside it: that restores unlayered legacy styles.
-The public homepage, signed-in Today page, navigation and footer use the same shell. The primary
-Review action opens passage review; single-verse review remains available under Explore.
+The public homepage, signed-in Today page, navigation and footer use the same shell. Review passages
+opens the passage reader. Review verses opens daily review. Practice opens the drill,
+where Learn a verse opens the four-step exercise.
 
 `heritage.scss` scopes foundation tokens and page components under `.mv-heritage`. Use warm
 paper (#f7f4ee), white surfaces (#fffefd), navy text (#253b54), copper actions (#98512f),
@@ -63,14 +64,15 @@ with an eight-pixel buffer, and the original scrolling and rating controls. Keep
 viewport tag and Heritage assets specific to the responsive design so Classic continues to
 fit its fixed-width layout on phones.
 Passage review centers the heading over the continuous Scripture column. When the last blank in a verse is filled, its 1–5 scale appears in the right margin at the end of the verse. A saved score becomes a numbered circle. Reopening it edits the same review attempt for that day. Navigating to the next due verse centers its focused control. Reduce Motion makes that navigation immediate.
-The passage review shell preserves the pinned QuietReview canvas: a compact brand header,
-top-right passage picker and reading help, centered heading, 25px Georgia Scripture with
+The passage reader and Learn retain the main menu above their exercise controls.
+Passage review uses a centered heading and 25px Georgia Scripture with
 1.78 line spacing (20px on mobile), and copper verse numbers and focus states. Upcoming
 passages use keyboard-accessible buttons in a scrollable dropdown, above the reading area.
-Successful rating saves unlock an explicit Next passage action. Awards retain original eligibility
+The picker lists and counts only other passages. After the final rating, Next passage
+becomes Finish and save on the last passage. Awards retain original eligibility
 and bronze/silver/gold finishes, using SVG medallions adapted from the approved canvas.
 
-### Canvas coverage (December 29, 2026)
+### Canvas coverage (December 30, 2026)
 
 The Memverse canvas (project `462325534328770560`) includes the following implemented pages,
 route states and design-system reference. The separate inline-scale
@@ -80,36 +82,54 @@ and existing server actions.
 
 | Canvas design | Rails destination | Component / pinned revision |
 | --- | --- | --- |
-| Navy & copper · Landing | Signed-out `/` | 462396588447387648 / 488725888293277696 |
-| Signed-in home · Review cards | Signed-in `/` | 476447666843291648 / 488740382432182272 |
-| Dashboard · Heritage | `/users/:id` | 469887795507384320 / 488740387150766080 |
-| Profile · Heritage settings | `/update_profile` | 469886147158487040 / 477483656512937984 |
-| Manage verses | `/manage_verses` | 469890787795161088 / 488752977771900928 |
-| Memory verse detail · Heritage | `/memory_verse/:id` | 477309810883305472 / 488752984956743680 |
-| Progress | `/progress` | 469897030748221440 / 488753253211840512 |
-| Add verses | `/add_verse` | 469904081952063488 / 488752527714684928 |
-| Learn · Fading cues | `/learn` | 488760960325136384 / 488762313613131776 |
-| Passage review | `/review` | 462399451038912512 / 477483054957481984 |
-| Sign in | `/users/sign_in` | 469907834654568448 / 488730640871727104 |
-| Create account | `/users/sign_up` | 469907844456681472 / 488730648102707200 |
-| Forgot password | `/users/password/new` | 469907849682780160 / 488732398612258816 |
-| Reset password | `/users/password/edit` with reset token | 469907915847913472 / 488732403431510016 |
-| Confirm email | `/users/confirmation/new` and confirmation feedback | 469907923246661632 / 488732408540176384 |
-| Quick Start · Heritage | `/quick_start` | 488732433030725632 / 488752541748830208 |
-| Account settings | `/users/edit` | 469907928204333056 / 488734059267239936 |
-| Blog · Index | `/blog/` | 469881757005647872 / 477483788960669696 |
-| Blog · Article and comments | `/blog/:blog/:article` | 469881751557263360 / 477483856124063744 |
-| Blog · Browse and search | `/blog/blog_search` | 469881764224053248 / 477483719947603968 |
-| Blog · Category | Blog index with `category_id` | 469881937390104576 / 477483783847825408 |
-| Blog · Tag | Blog index with `tag_name` | 469881942926577664 / 477483793654099968 |
-| Blog · Older posts | Blog index with `page` | 469881948446273536 / 477483724527779840 |
-| Memverse · Design system | Shared tokens, controls, forms, and charts | 469884063197564928 / 477483184406269952 |
+| Navy & copper · Landing | Signed-out `/` | 462396588447387648 / 488859400203800576 |
+| Signed-in home · Review cards | Signed-in `/` | 476447666843291648 / 488858658982207488 |
+| Dashboard · Heritage | `/users/:id` | 469887795507384320 / 488857060633620480 |
+| Profile · Heritage settings | `/update_profile` | 469886147158487040 / 488856778654752768 |
+| Manage verses | `/manage_verses` | 469890787795161088 / 488857826744217600 |
+| Memory verse detail · Heritage | `/memory_verse/:id` | 477309810883305472 / 488857844981051392 |
+| Progress | `/progress` | 469897030748221440 / 488857851134095360 |
+| Add verses | `/add_verse` | 469904081952063488 / 488857833685786624 |
+| Learn · Fading cues | `/learn` | 488760960325136384 / 488861849668952064 |
+| Passage review | `/review` | 462399451038912512 / 488858676896083968 |
+| Sign in | `/users/sign_in` | 469907834654568448 / 488857588033785856 |
+| Create account | `/users/sign_up` | 469907844456681472 / 488857596019744768 |
+| Forgot password | `/users/password/new` | 469907849682780160 / 488857610695618560 |
+| Reset password | `/users/password/edit` with reset token | 469907915847913472 / 488857617574277120 |
+| Confirm email | `/users/confirmation/new` and confirmation feedback | 469907923246661632 / 488857601312956416 |
+| Quick Start · Heritage | `/quick_start` | 488732433030725632 / 488857820737970176 |
+| Account access and password | `/users/edit` | 469907928204333056 / 488856791661293568 |
+| Blog · Index | `/blog/` | 469881757005647872 / 488858924511010816 |
+| Blog · Article and comments | `/blog/:blog/:article` | 469881751557263360 / 488862690006151168 |
+| Blog · Browse and search | `/blog/blog_search` | 469881764224053248 / 488862684561936384 |
+| Blog · Category | Blog index with `category_id` | 469881937390104576 / 488862865126735872 |
+| Blog · Tag | Blog index with `tag_name` | 469881942926577664 / 488862870885507072 |
+| Blog · Older posts | Blog index with `page` | 469881948446273536 / 488862695794282496 |
+| Reference test · Heritage (/test_ref) | /test_ref | 480248070030897152 / 488856673247698944 |
+| Heritage · Help | /faq | 482262942486769664 / 488859406226829312 |
+| Daily verse review · Heritage | /test_verse_quick | 488857569549492224 / 488857569549492225 |
+| Chapter review · Heritage | /pre_chapter, /test_chapter | 488857649136410624 / 488857649136410625 |
+| Community menu preview | Community menu | 480275779050151936 / 488858669811900416 |
+| Live quiz · 3 · Scoreboard rail | /live_quiz | 480241551688216576 / 488859083164753920 |
+| Live quiz · Schedule | /live_quiz schedule | 480238911268982784 / 488858938645815296 |
+| Live quiz · Welcome and instructions | /live_quiz welcome | 480238914993528832 / 488859090248937472 |
+| Live quiz · Question room | /live_quiz question | 480238917925343232 / 488858947915231232 |
+| Live quiz · Final standings | /live_quiz final | 480239322558246912 / 488859103217725440 |
+| Heritage · Leaderboards | /leaderboard | 482262937013202944 / 488857865336004608 |
+| Heritage · Try a review | /demo | 482262929031446528 / 488859413852069888 |
+| Mission · Heritage | /mission | 488859471901233152 / 488859471901233153 |
+| Memverse statistics · Heritage | /memverse_clock | 488859748742082560 / 488861863883452416 |
+| Forum · Board directory | /forum | 480251564683051008 / 488862663519117312 |
+| Forum · Topic and replies | Forum topic | 480252807396601856 / 488862670401966080 |
+| Forum · Private topics | Private topics | 480253002507239424 / 488862675984584704 |
+| Forum · Moderation queue | Forum moderation | 480253325518979072 / 488863079380160512 |
+| Memverse · Design system | Shared tokens, controls, forms, and charts | 469884063197564928 / 488857857123553280 |
 
 Sign-in and registration open with “Sign in.” and “Create a free account” respectively.
 Both forms keep the title above the fields at every width. The wide sidebar shows
 Memverse and Psalm 119:11. Password recovery and email confirmation
 keep the email instructions. The reset form keeps the password requirements and the
-assurance about saved progress. Account settings shows pending email changes and
+assurance about saved progress. Account access and password shows pending email changes and
 explains how to keep the current password.
 
 The public landing page and signed-out account forms quote Psalm 119:11 in NIV.
@@ -258,11 +278,12 @@ Run `npm run build:daily-review` and commit
 
 The Heritage `/learn` page mounts `app/javascript/learn/` and opens at Read with
 the member’s three most recently added verses in Learning status. A `verse` query
-or an empty list opens the search view. Practice list and Add verse open a dialog
+or an empty list opens the search view. Practice list and Add to practice list open a dialog
 for finding saved verses by reference, passage or tag. Search uses the existing
 authenticated endpoints, supports composition input, cancels stale requests and
 shows seven results per page. Selecting a reference switches verses. Add queues
-a verse without disturbing the current exercise.
+a verse without disturbing the current exercise. Current and Queued identify verses
+already in the list. Add to collection opens the collection editor.
 
 Learners can move between Read, Fill gaps, First letters and Recall. Fill gaps
 hides roughly one word in five, favoring longer words spaced apart. Correct
@@ -336,12 +357,20 @@ error messages, and escaped scripture text. The legacy wizard remains available
 outside Heritage. Run `npm run build:quick-start` and commit
 `vendor/assets/javascripts/heritage_quick_start.js` with source changes.
 
+### Review and reference feedback
+
+Daily and chapter reviews show a comparison once typing begins. Daily review
+keeps the disabled-feedback notice and the keyboard guide. The chapter summary
+shows one final count. The running reference score weights the prior grade at
+90% and the latest answer at 10%. Show an alternate reference only when it
+increased the score over the primary reference.
+
 ### Passage Review
 
 The Heritage `/review` page mounts `app/javascript/passage_review/reader.jsx` and
-renders its queue and reading controls into the header through a React portal.
+renders Other passages and Settings and help below the main menu through a React portal.
 React owns passage selection, incomplete-passage requeueing, rating controls,
-reading size, theme, and completion. The existing `VerseWords` and `PassageWord`
+reading size and completion. The main menu owns the theme. The existing `VerseWords` and `PassageWord`
 components preserve stable word widths, flexible matching, hints, composition
 input, and focus without scrolling after a completed word. Margin ratings retain
 the existing placement algorithm and recalculate when the reader resizes.

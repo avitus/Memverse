@@ -1,14 +1,16 @@
 <% page_title I18n.t :group_leaderboard, :scope => 'page_titles' %>
-<%= render 'info/ranking_filters' if heritage_enabled? %>
+<%= render 'info/ranking_filters', heading: 'Group leaderboard', places: '70 groups' if heritage_enabled? %>
 <div class="white-box-with-margins">
-	<h2>Group Leaderboard</h2>
+	<% unless heritage_enabled? %>
+		<h2>Group Leaderboard</h2>
 
-	<p>
-		The following table shows the 70 groups with the most verses memorized.
-		For your group to be included on the leaderboard, you must have at
-		least three members. Only members who have completed a memorization
-		session in the past month count towards your group's score.
-	</p>
+		<p>
+			The following table shows the 70 groups with the most verses memorized.
+			For your group to be included on the leaderboard, you must have at
+			least three members. Only members who have completed a memorization
+			session in the past month count towards your group's score.
+		</p>
+	<% end %>
 
 	<div class="user-list">
 		<table class="memverse-standard">
@@ -17,7 +19,7 @@
 					<th>Rank</th>
 					<th>Group</th>
 					<th>Members</th>
-					<th>MemScore</th>
+					<th><%= heritage_enabled? ? 'Verses memorized' : 'MemScore' %></th>
 				</tr>
 			</thead>
 

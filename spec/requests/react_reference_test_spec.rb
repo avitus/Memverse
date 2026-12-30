@@ -17,6 +17,7 @@ RSpec.describe 'React Reference Test', type: :request do
     sign_in FactoryBot.create(:user)
     get test_ref_path
     expect(response).to redirect_to(add_verse_path)
+    expect(flash[:notice]).to include('No verses are ready for this test. Pending verses are excluded.')
   end
 
   it 'supplies the signed-in grade, CSRF token and fallback labels without legacy initialization' do
@@ -50,6 +51,8 @@ RSpec.describe 'React Reference Test', type: :request do
     passage = FactoryBot.create(:passage, user: user, chapter: 117)
     first, second = passage.memverses.joins(:verse).order('verses.versenum').to_a
     sign_in user
+    get test_ref_path
+    expect(flash[:notice]).to eq('One reference is available. This test uses the first verse of each passage.')
     get test_next_ref_path(format: :json)
     expect(response.parsed_body).to include('due_refs' => 1)
     expect(response.parsed_body['mv']['id']).to eq(first.id)

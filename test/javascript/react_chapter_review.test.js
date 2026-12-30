@@ -50,7 +50,7 @@ describe('React chapter session', () => {
     await render(config());
     expect(document.activeElement).toBe(document.querySelector('textarea'));
     expect(document.querySelector('#chapter-review-text').textContent).toBe('');
-    expect(document.querySelector('.chapter-review-comparison').textContent).toBe('Waiting');
+    expect(document.querySelector('.chapter-review-comparison')).toBeNull();
     await type('Praise');
     expect(document.querySelector('.chapter-review-comparison').textContent).not.toContain('nations');
     await type('Praise the Lord all you nations');
@@ -130,7 +130,7 @@ describe('React chapter session', () => {
 
   it('defers feedback and rating while an IME composition is active', async () => {
     await render(config()); await compose('compositionstart'); await type(verse(1).text);
-    expect(document.querySelector('.chapter-review-comparison').textContent).toBe('Waiting');
+    expect(document.querySelector('.chapter-review-comparison')).toBeNull();
     await click('4'); expect(fetch).not.toHaveBeenCalled();
     await compose('compositionend');
     expect(document.querySelector('.daily-review-correct').textContent).toBe('Correct');

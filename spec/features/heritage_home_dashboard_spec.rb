@@ -18,7 +18,7 @@ RSpec.describe 'Heritage React Home Dashboard', type: :feature, js: true do
     login_as(user, scope: :user)
     visit root_path
     expect(page).to have_css('.heritage-review-home h1', exact_text: 'Today’s review')
-    expect(page).to have_css('a.review-card[aria-label="Review 1 verse due today"][href="/review"]')
+    expect(page).to have_css('a.review-card[aria-label="Review passages, 1 verse due today"][href="/review"]')
     expect(page).to have_css('a.review-card[aria-label="Review 1 reference due today"][href="/test_ref"]')
     expect(find('.first-due')['href']).to end_with(passage_review_path)
     expect(page).to have_no_css('.heritage-related a[href="/test_ref"]', visible: :all)

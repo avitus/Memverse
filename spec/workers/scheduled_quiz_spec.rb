@@ -840,6 +840,7 @@ describe ScheduledQuiz do # skipcq: RB-R1001 (one example group covers the whole
       worker.send(:handle_recitation_question, question, 1, 'John 11:35', passages, 'quiz-2', 2)
 
       expect(message('question')).not_to have_key(:q_passages)
+      expect(message('question')[:q_translations]).to eq(['NIV'])
       expect(message('question')[:q_ref]).to eq('John 11:35')
       expect(message('answer')).to include(q_num: 1, q_type: 'recitation', q_passages: passages)
     end

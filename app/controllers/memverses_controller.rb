@@ -1080,7 +1080,16 @@ class MemversesController < ApplicationController
       total_reference_pool = current_user.memverses.active.passage_start.count
     end
 
-    if total_reference_pool == 0
+    if helpers.heritage_enabled? && total_reference_pool <= 1
+      key = total_reference_pool.zero? ? 'empty' : 'single'
+      notice = I18n.t("reference_test.#{key}", default: I18n.t("reference_test.#{key}", locale: :en))
+      unless current_user.all_refs
+        rule = I18n.t('reference_test.firstOnly', default: I18n.t('reference_test.firstOnly', locale: :en))
+        notice = "#{notice} #{rule}"
+      end
+      flash[:notice] = notice
+      redirect_to action: 'add_verse' if total_reference_pool.zero?
+    elsif total_reference_pool == 0
       flash[:notice] = "You have not yet added any verses."
       redirect_to :action => 'add_verse'
 

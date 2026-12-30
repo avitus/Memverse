@@ -181,7 +181,7 @@ export function DailyReview({ config, compare, navigate = url => window.location
         <h2 id="daily-review-feedback-heading">{labels.feedback}</h2>
         {prior && <p className="daily-review-prior"><sup>{prior.versenum}</sup> {prior.text}</p>}
         <p id="daily-review-answer" hidden={!revealed}>{prior && <sup>{current.versenum} </sup>}{current.text}</p>
-        {!revealed && <p className="daily-review-comparison">{current.feedback ? (guess.trim() ? feedback.feedtext : labels.waiting) : labels.feedbackDisabled}</p>}
+        {!revealed && (!current.feedback || guess.trim()) && <p className="daily-review-comparison">{current.feedback ? feedback.feedtext : labels.feedbackDisabled}</p>}
         <p role="status" className="daily-review-correct">{feedback.correct ? labels.correct : ''}</p>
       </section>
     </div>

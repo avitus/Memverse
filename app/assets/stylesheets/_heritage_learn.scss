@@ -3,9 +3,8 @@
   --learn-rule: 1px solid var(--mv-border);
   --learn-on-action: #fff;
   &[data-theme=dark] { --learn-on-action:#352318; }
-  .heritage-header { background:none; border:0; gap:12px; }
-  .heritage-header-actions { margin-left:auto; }
-  .heritage-footer { display:none; }
+  #heritage-learn-tools { display:flex; justify-content:flex-end; padding:12px 4%; }
+  #heritage-learn-tools:empty, .heritage-footer { display:none; }
   #heritage-theme { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:44px; }
   #heritage-theme::before { content:'☾'; font-size:19px; }
   &[data-theme=dark] #heritage-theme::before { content:'☀'; }
@@ -92,10 +91,10 @@
   .ref svg{margin-left:auto;color:var(--mv-action)}
   @media(max-height:760px) and (min-width:761px){.heritage-header{min-height:68px;padding-block:12px}.heading{padding-top:0}.steps{margin:28px 0 24px}.nextline{margin-top:32px}}
   @media(max-width:760px){
-   .heritage-header{padding:12px 24px;min-height:68px;flex-wrap:nowrap}
+   .heritage-header{padding:12px 24px;min-height:68px;flex-wrap:wrap}
    #heritage-learn-tools{gap:12px}
    #heritage-learn-tools .learn-button{min-width:44px;gap:4px}
-   #heritage-learn-tools .learn-button>span,kbd{display:none}
+   kbd{display:none}
    .steps{margin:28px 0 24px;gap:4px}
    .steps button{flex-direction:column;font-size:12px;gap:4px;padding-bottom:10px}
    .nextline{margin-top:32px}

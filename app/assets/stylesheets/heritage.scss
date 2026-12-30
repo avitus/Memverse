@@ -247,16 +247,13 @@
   .heritage-passage-picker button:focus-visible { outline-offset:-2px; }
 }
 
-// Passage review follows the pinned QuietReview canvas instead of the dashboard shell.
 #inner1-body.mv-heritage.passages.review {
-  .heritage-review-header { height:100px; display:flex; align-items:center; justify-content:space-between; padding:0 48px; max-width:1600px; margin:auto; }
-  .heritage-review-brand { display:flex; align-items:center; gap:10px; font:600 22px Arial,sans-serif; letter-spacing:-1px; color:var(--mv-brand); text-decoration:none; }
-  .heritage-review-mark { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:#284b75; color:#fff; font-size:17px; letter-spacing:-2px; padding-right:2px; }
+  .heritage-review-header { display:flex; justify-content:flex-end; padding:12px 4%; max-width:1600px; margin:auto; }
   .heritage-review-tools { display:flex; align-items:center; gap:32px; color:var(--mv-muted); }
   .heritage-reading-settings { position:relative; }
   .heritage-review-tools summary { list-style:none; cursor:pointer; padding:10px 2px; min-height:44px; color:var(--mv-muted); }
   .heritage-review-tools summary::-webkit-details-marker { display:none; }
-  .heritage-reading-settings summary { font:20px/24px Georgia,serif; }
+  .heritage-reading-settings summary { font:14px/24px Arial,sans-serif; }
   .heritage-reading-panel { position:absolute; right:0; top:100%; z-index:11; width:330px; max-width:calc(100vw - 44px); padding:24px; border:1px solid var(--mv-border); border-radius:6px; background:var(--mv-surface); font:13px/1.7 Arial,sans-serif; }
   .heritage-reading-panel h2 { font:16px Arial,sans-serif; margin:0 0 22px; }
   .heritage-reading-panel h3 { font:14px Arial,sans-serif; margin-top:24px; }
@@ -326,9 +323,8 @@
   }
   .heritage-footer { display:none; }
   @media(max-width:700px) {
-    .heritage-review-header { height:76px; padding:0 22px; }
-    .heritage-review-brand { font-size:19px; }
-    .heritage-review-tools { gap:20px; }
+    .heritage-review-tools { gap:4px 12px; flex-wrap:wrap; justify-content:flex-end; }
+    .heritage-passage-picker .upcoming { left:0; right:auto; }
     --reading-size: 20px;
     &[data-reading-size="small"] { --reading-size:18px; }
     &[data-reading-size="large"] { --reading-size:24px; }

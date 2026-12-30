@@ -18,8 +18,12 @@ RSpec.describe 'Heritage forum conversations', type: :feature, js: true do
     login_as(user, scope: :user)
     visit '/forum'
     find('a.hf-board', text: board.name).click
+    expect(page).to have_css('.hf-nav a', text: 'Board preferences')
+    expect(page).to have_no_css('.hf-rail-block a', text: 'Unread topics')
     within('.hf-topic-row') { click_link topic.title }
     expect(page).to have_css('.hf-heading h1', text: topic.title)
+    expect(page).to have_css('.hf-rail-block a', text: 'Write a reply')
+    expect(page).to have_no_css('.hf-rail-block h2', exact_text: 'Conversation')
     expect(page).to have_css('.hf-post-message', text: 'This is a sample post content.')
     within('form[data-thredded-post-form]') do
       find('textarea').set('Reading the whole passage helped me.')

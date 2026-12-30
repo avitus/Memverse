@@ -2,10 +2,9 @@ import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { Button, Icon } from './Controls';
 import { clean, compare } from './practice';
 
-export function Recall({ verse, labels, count, advance, reset, study, open }) {
+export function Recall({ verse, labels, count, advance, reset, study, open, finished, setFinished }) {
   const [text, setText] = useState('');
   const [result, setResult] = useState(null);
-  const [finished, setFinished] = useState(false);
   const field = useRef(null);
   useEffect(() => { field.current.focus({ preventScroll: true }); }, []);
 
@@ -39,7 +38,7 @@ export function Recall({ verse, labels, count, advance, reset, study, open }) {
   const { source, draft, matched, kept, gaps, exact } = result;
   return <>
     <div className={'row guidance ' + (exact ? 'ok' : '')} role="status">
-      {exact ? <span className="inline"><Icon i="check" />{labels.perfect}</span> :
+      {exact ? <span className="inline"><Icon i="check" />{labels.correct}</span> :
         <><span>{matched.size === source.length ? labels.extra : labels.review}</span>
           <span>{labels.inOrder} · {matched.size} {labels.of} {source.length}</span></>}
     </div>

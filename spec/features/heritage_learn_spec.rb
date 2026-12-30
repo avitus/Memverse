@@ -32,7 +32,7 @@ RSpec.describe 'Heritage React Learn a Verse', type: :feature, js: true do
     expect(before.zip(after).all? { |a, b| (a - b).abs < 1 }).to be(true)
     expect(page).to have_css('input[aria-label="Blank 2"]:focus')
     find('input[aria-label="Blank 2"]').set('heavens')
-    click_button 'Retry without hints'
+    click_button 'Retry hinted words'
     expect(page).to have_css('.learn-exercise input', count: 1)
     find('input[aria-label="Blank 1"]').set('beginning')
     click_button 'Try first letters'
@@ -45,7 +45,7 @@ RSpec.describe 'Heritage React Learn a Verse', type: :feature, js: true do
     click_button 'Recall'
     fill_in 'learn-recall', with: verse.text
     click_button 'Check verse'
-    expect(page).to have_text('Every word correct from memory.')
+    expect(page).to have_text('Every word correct.')
     expect(mv.reload.attributes.slice(*saved.keys)).to eq(saved)
   ensure
     browser&.execute_cdp('Emulation.clearDeviceMetricsOverride')
@@ -63,7 +63,7 @@ RSpec.describe 'Heritage React Learn a Verse', type: :feature, js: true do
     login_as(user, scope: :user)
     visit learn_path(verse: 'Psalm 117:1')
     within('.learn-results') { click_button 'Practice' }
-    click_button 'Add verse'
+    click_button 'Add to practice list'
     fill_in 'learn-query', with: 'Hope'
     expect(page).to have_css('.learn-results li', count: 3)
     within('.learn-results') { all('button', text: 'Add', exact_text: true).each(&:click) }

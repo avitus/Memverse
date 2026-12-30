@@ -127,5 +127,5 @@ it('checks the public review demo against the displayed verse', () => {
   expect(status.textContent).toContain('2 of 6');
   answer.value = "God's good pleasing AND perfect will";
   check.click();
-  expect(status.textContent).toContain('whole verse');
+  expect(status.textContent).toBe('Your answer matches the verse.');
 });

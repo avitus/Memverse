@@ -1,16 +1,9 @@
-<% if controller_name == 'passages' && action_name == 'review' %>
-  <header class="heritage-review-header">
-    <%= link_to main_app.root_path, class: 'heritage-review-brand', 'aria-label': 'Memverse home' do %><span class="heritage-review-mark">mv</span>memverse<% end %>
-    <div id="heritage-passage-tools" class="heritage-review-tools"></div>
-  </header>
-<% else %>
-<% learning = controller_name == 'memverses' && action_name == 'learn' %>
 <header class="heritage-header">
   <%= link_to main_app.root_path, class: 'heritage-brand', 'aria-label': 'Memverse home' do %><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="currentColor"/><path d="M8 31V19c0-6 8-6 8 0v12m0-12c0-6 8-6 8 0v12m4-15 6.5 15L41 16" fill="none" stroke="var(--mv-surface)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>memverse<% end %>
-  <% unless learning || heritage_auth_page? %>
+  <% unless heritage_auth_page? %>
     <nav aria-label="Main navigation">
     <% if user_signed_in? %>
-      <% [['Today', main_app.root_path], ['Review', main_app.passage_review_path], ['Learn', main_app.drill_verse_path], ['My verses', main_app.manage_verses_path], ['Progress', main_app.progress_path]].each do |label, path| %>
+      <% [['Today', main_app.root_path], ['Review passages', main_app.passage_review_path], ['Practice', main_app.drill_verse_path], ['My verses', main_app.manage_verses_path], ['Progress', main_app.progress_path]].each do |label, path| %>
         <% current = current_page?(path) || (label == 'Today' && controller_name == 'memverses' && action_name == 'home') %>
       <% in_collection = label == 'My verses' && controller_name == 'memverses' && action_name == 'show' %>
       <%= link_to label, path, 'aria-current': (current ? 'page' : ('location' if in_collection)) %>
@@ -22,9 +15,7 @@
     </nav>
   <% end %>
   <div class="heritage-header-actions">
-  <% if learning %>
-    <div id="heritage-learn-tools"></div>
-  <% elsif user_signed_in? %><details class="heritage-menu" name="header-menu"><summary>Account</summary><div>
+  <% if user_signed_in? %><details class="heritage-menu" name="header-menu"><summary>Account</summary><div>
     <%= link_to 'Dashboard and awards', main_app.user_path(current_user) %>
     <%= link_to 'Profile settings', main_app.update_profile_path %>
     <%= link_to 'My church', main_app.church_path %>
@@ -33,10 +24,15 @@
     <%= link_to 'Admin', main_app.admin_dashboard_path if current_user.admin? %>
     <%= link_to 'Sign out', main_app.destroy_user_session_path, method: :delete %>
   </div></details>
-  <% elsif controller_name == 'sessions' %><%= link_to 'Create an account', main_app.new_user_registration_path %>
-  <% else %><%= link_to 'Sign in', main_app.new_user_session_path %><%= link_to 'Start free', main_app.new_user_registration_path, class: 'heritage-secondary' unless heritage_auth_page? %><% end %>
+  <% elsif controller_name == 'sessions' %><%= link_to 'Create a free account', main_app.new_user_registration_path %>
+  <% else %><%= link_to 'Sign in', main_app.new_user_session_path %><%= link_to 'Create a free account', main_app.new_user_registration_path, class: 'heritage-secondary' unless heritage_auth_page? %><% end %>
   <button type="button" id="heritage-theme" aria-label="Use dark appearance">Dark</button>
   </div>
 </header>
-
+<% if controller_name == 'passages' && action_name == 'review' %>
+  <div class="heritage-review-header">
+    <div id="heritage-passage-tools" class="heritage-review-tools"></div>
+  </div>
+<% elsif controller_name == 'memverses' && action_name == 'learn' %>
+  <div id="heritage-learn-tools"></div>
 <% end %>

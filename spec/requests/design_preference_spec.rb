@@ -77,14 +77,14 @@ RSpec.describe 'Member design preference', type: :request do
     sign_in member
     patch profile_design_path, params: { design: 'heritage' }
     get "/blog/#{blog.id}"
-    expect(response.body).to include('Read article')
+    expect(response.body).to include('The Memverse journal', 'heritage-article-taxonomy')
     get '/update_profile'
     expect(response.body).to include('Switch to Classic')
     patch profile_design_path, params: { design: 'classic' }
     expect(response).to redirect_to(update_profile_path)
     get "/blog/#{blog.id}"
     expect(response.body).to include('Posted on', 'No comments')
-    expect(response.body).not_to include('Read article', 'heritage-article-link')
+    expect(response.body).not_to include('The Memverse journal', 'heritage-article-taxonomy')
   end
 
   it 'keeps design preferences out of the admin navigation and user editor' do

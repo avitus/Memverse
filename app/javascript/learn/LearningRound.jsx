@@ -67,7 +67,7 @@ export function LearningRound({ text, firstLetters, retry, labels, next, repeat 
     setMessage(values[i]?.value ? labels.tryWord : labels.continueTyping);
   }
 
-  const cue = done ? (review.length ? labels.retryWords : labels.correct) :
+  const cue = done ? (review.length ? '' : labels.correct) :
     retry.length ? labels.retryHelp : letters ? labels.initials : labels.missing;
   const feedback = hint !== null ? (assisted[hint] === 'word' ?
     labels.answer + ' ' + tokens[hint].word : labels.starts + ' ' + Array.from(tokens[hint].word)[0]) :

@@ -230,7 +230,7 @@ document.addEventListener('click', function (event) {
   while (correct < expected.length && expected[correct] === attempt[correct]) correct++;
   var message = 'Start by typing the first word, or select Show verse.';
   if (correct === expected.length && correct === attempt.length) {
-    message = 'You recalled the whole verse.';
+    message = 'Your answer matches the verse.';
   } else if (attempt.length) {
     message = correct + ' of ' + expected.length + ' words correct from the start. Compare your answer with the verse and try again.';
   }

@@ -87,11 +87,11 @@ RSpec.describe 'Heritage account Dashboard', type: :feature, js: true do
     login_as(member, scope: :user)
     visit user_path(member)
     expect(page).to have_link('Add a verse', href: add_verse_path)
-    expect(page).to have_no_link('Begin review')
+    expect(page).to have_no_css('a.heritage-primary', text: 'Review passages')
     expect(page).to have_text('No complete chapters yet.')
     FactoryBot.create(:memverse, user: member).update_column(:status, 'Learning')
     visit user_path(member)
-    expect(page).to have_link('Begin review', href: passage_review_path)
+    expect(page).to have_css('a.heritage-primary', text: 'Review passages')
   end
 
   it 'keeps private email, goals and personal actions off another member’s profile' do

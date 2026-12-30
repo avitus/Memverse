@@ -1,7 +1,7 @@
 <% if heritage_enabled? %>
-<% page_title 'Account settings' %>
+<% page_title 'Account access and password' %>
 <section class="heritage-auth-panel heritage-account-panel">
-<h1>Account settings</h1>
+<h1>Account access and password</h1>
 <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: {method: :put, class: 'heritage-auth-form'}) do |f| %>
 <%= render 'devise/shared/error_messages', resource: resource %>
 <div class="heritage-field"><%= f.label :name %><%= f.text_field :name, autocomplete: 'name', required: true %></div>
@@ -13,7 +13,7 @@
 <%= f.submit 'Save changes', class: 'heritage-primary', data: {disable_with: 'Saving…'} %><% end %>
 <div class="heritage-auth-links"><%= link_to 'Back to profile', main_app.update_profile_path %></div>
 </section>
-<details class="heritage-account-panel"><summary>Cancel my account</summary><p>This permanently removes your account.</p><%= link_to 'Cancel my account', registration_path(resource_name), method: :delete, data: {confirm: 'Permanently delete your account? This cannot be undone.'} %></details>
+<details class="heritage-account-panel"><summary>Delete account</summary><p>This permanently removes your account.</p><%= link_to 'Delete account', registration_path(resource_name), method: :delete, data: {confirm: t('heritage_settings.confirm_delete')} %></details>
 <% else %>
 <h2>Edit <%= resource_name.to_s.humanize %></h2>
 

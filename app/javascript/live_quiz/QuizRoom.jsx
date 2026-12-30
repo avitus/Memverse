@@ -38,7 +38,7 @@ const Scores = memo(function Scores({ scores, userId, finished }) {
           ))}
         </ol>
       ) : (
-        <p>Scores appear after the first question closes.</p>
+        <p>{finished ? 'No scores were recorded' : 'Scores appear after the first question closes.'}</p>
       )}
       {own && (
         <button className="mq-own" onClick={findPlayer}>
@@ -103,7 +103,7 @@ const Chat = memo(function Chat({ messages, chatStatus, client, moderate }) {
             }
           }}
         >
-          Toggle chat status
+          {open ? 'Close chat' : 'Open chat'}
         </button>
       )}
       <div
@@ -157,7 +157,6 @@ function Question({ entry, number, config, canAnswer, dispatch, submit }) {
     return (
       <section className="mq-question mq-empty">
         <h2>Waiting for a question</h2>
-        <p>The question will appear here when the quiz host sends it.</p>
       </section>
     );
   const { data, reveal, result, pending, error } = entry,
@@ -169,29 +168,25 @@ function Question({ entry, number, config, canAnswer, dispatch, submit }) {
         ? data.q_passages?.[config.translation]
         : data.q_ref;
   const solution =
-    reveal &&
-    (kind === 'mcq'
-      ? data['mc_option_' + String(reveal.mc_answer).toLowerCase()]
-      : kind === 'reference'
-        ? reveal.q_ref
-        : reveal.q_passages?.[config.translation]);
+    reveal && (kind === 'reference' ? reveal.q_ref : kind === 'recitation' && reveal.q_passages?.[config.translation]);
   function draft(answer) {
     dispatch({ meta: 'draft', q_num: number, answer });
   }
   const feedback = result
-    ? window.liveQuizFeedback(result)
+    ? window.liveQuizFeedback(result, true)
     : entry.expired && !pending
       ? 'Time’s up. No points awarded.'
       : '';
-  if (
-    kind !== 'mcq' &&
-    (!['NAS', 'NKJ', 'KJV', 'ESV', 'NIV', 'NNV'].includes(config.translation) || !prompt)
-  ) {
+  // Older live workers publish a recitation reference without translation metadata.
+  const translations = data.q_translations ?? (data.q_passages
+    ? Object.keys(data.q_passages).filter((code) => data.q_passages[code]?.trim())
+    : ['NAS', 'NKJ', 'KJV', 'ESV', 'NIV', 'NNV']);
+  if (kind !== 'mcq' && (!translations.includes(config.translation) || !prompt)) {
     return (
       <section className="mq-question mq-empty">
         <h2>Choose a supported translation</h2>
         <p>
-          This question needs a translation available in this quiz.{' '}
+          {translations.length ? 'Available translations: ' + translations.join(', ') + '.' : 'No translations are available for this question.'}{' '}
           <a href="/update_profile">Update your profile</a> and rejoin.
         </p>
       </section>
@@ -318,7 +313,7 @@ export function QuizRoom({ config, connect }) {
       expire(n);
       return;
     }
-    const problem = window.liveQuizAnswerProblem(active.data.q_type, active.answer);
+    const problem = window.liveQuizAnswerProblem(active.data.q_type, active.answer, true);
     if (problem) {
       dispatch({ meta: 'error', q_num: n, message: problem });
       return;
@@ -334,31 +329,24 @@ export function QuizRoom({ config, connect }) {
     }
   }
   const status = finished
-    ? 'Finished'
+    ? 'Quiz finished'
     : room.phase === 'preparing'
-      ? 'Preparing'
+      ? 'Preparing quiz'
       : room.phase === 'ready'
         ? 'Lobby'
         : 'Live';
-  const clockLabel = finished
-    ? 'Quiz finished'
-    : !active
-      ? room.phase === 'preparing'
-        ? 'Preparing quiz'
-        : 'Until first question'
-      : active.reveal
-        ? 'Answer reveal'
-        : remaining === 0
-          ? 'Answers closed'
-          : room.number === config.total
-            ? 'Until quiz ends'
-            : 'Answer window';
+  const countdown = !finished && !active?.expired && !active?.reveal && remaining > 0;
+  const clockLabel = !active
+    ? 'Until first question'
+    : room.number === config.total
+      ? 'Until quiz ends'
+      : 'Answer window';
   return (
     <div className="mq-room">
       <div className="mq-title">
         <div>
           <h1>{config.title}</h1>
-          <small>{config.rehearsal ? 'Staging rehearsal' : status}</small>
+          <small>{config.rehearsal && 'Staging rehearsal · '}{status}</small>
         </div>
         <div className="mq-presence">
           <button aria-expanded={roster} onClick={() => showRoster(!roster)}>
@@ -377,16 +365,12 @@ export function QuizRoom({ config, connect }) {
       </div>
       {room.connection && <p role="status">{room.connection}</p>}
       <div className="mq-grid">
-        <div
-          role="timer"
-          className={
-            'mq-timer ' +
-            (active && !active.expired && !active.reveal && !finished && remaining <= 5 ? 'mq-urgent' : '')
-          }
-        >
-          <b>{finished || (!active && !room.lobbyEnd) ? '—' : clock(active?.reveal ? 0 : remaining)}</b>
-          <small>{clockLabel}</small>
-        </div>
+        {countdown && (
+          <div role="timer" className={'mq-timer' + (active && remaining <= 5 ? ' mq-urgent' : '')}>
+            <b>{clock(remaining)}</b>
+            <small>{clockLabel}</small>
+          </div>
+        )}
         <section className="mq-map">
           <header>
             <h2>Questions</h2>
@@ -410,7 +394,9 @@ export function QuizRoom({ config, connect }) {
                   ? 'unanswered'
                   : n === room.number
                     ? 'current'
-                    : 'upcoming';
+                    : n < room.number || finished
+                      ? 'past'
+                      : 'upcoming';
               const available =
                 (marked || (n === room.number && q?.expired)) &&
                 (active?.result || active?.expired || finished);

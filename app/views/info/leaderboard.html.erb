@@ -1,13 +1,15 @@
 <% page_title I18n.t :leaderboard, :scope => 'page_titles' %>
-<%= render 'info/ranking_filters' if heritage_enabled? %>
+<%= render 'info/ranking_filters', heading: 'Individual leaderboard', places: '250 members' if heritage_enabled? %>
 <div class="white-box-with-margins">
-	<h2><%= heritage_enabled? ? 'Individual rankings' : 'Leaderboard' %></h2>
+	<% unless heritage_enabled? %>
+		<h2>Leaderboard</h2>
 
-	<p>
-		The following table shows the 250 users with the most verses
-		memorized, but to appear on this leaderboard, you must have completed
-		a memorization session in the past month.
-	</p>
+		<p>
+			The following table shows the 250 users with the most verses
+			memorized, but to appear on this leaderboard, you must have completed
+			a memorization session in the past month.
+		</p>
+	<% end %>
 
 	<div class="user-list">
 		<table id="leaderboard" class="memverse-standard">
@@ -19,7 +21,7 @@
 					<th>Memorized</th>
 					<th>Learning</th>
 		      		<th><%= link_to 'Accuracy', main_app.test_accuracy_path %></th>
-		      		<th>RefRecall</th>
+					<th><%= heritage_enabled? ? 'Reference recall' : 'RefRecall' %></th>
 					<th>Affiliation</th>
 					<th>Country</th>
 					<th>Joined</th>

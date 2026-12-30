@@ -8,12 +8,12 @@ import { memverse } from './helpers';
 
 const labels = { title: 'Learn a verse', find: 'Find your verses', query: 'Reference or tag',
   placeholder: 'Romans 3:2-5', searching: 'Searching', searchError: 'Search failed', retry: 'Search again',
-  noResults: 'No matches', addVerses: 'Add verses', select: 'Practice', selected: 'In practice', resultsPages: 'Result pages',
+  noResults: 'No matches', addVerses: 'Add verses', select: 'Practice', current: 'Current', queued: 'Queued', resultsPages: 'Result pages',
   previous: 'Previous', next: 'Next', empty: 'Choose a verse', blank: 'Blank', remove: 'Remove', add: 'Add',
-  practiceList: 'Practice list', addVerse: 'Add verse', close: 'Close', gaps: 'Fill gaps', fill: 'Fill the gaps',
-  read: 'Read', letters: 'First letters', recall: 'Recall', noHints: 'Retry without hints', tryLetters: 'Try first letters',
+  practiceList: 'Practice list', addVerse: 'Add to practice list', close: 'Close', gaps: 'Fill gaps', fill: 'Fill the gaps',
+  read: 'Read', letters: 'First letters', recall: 'Recall', noHints: 'Retry hinted words', tryLetters: 'Try first letters',
   tryRecall: 'Try full recall', checkVerse: 'Check verse', tryAgain: 'Try again', nextVerse: 'Next verse',
-  later: 'Retry after', verse: 'verse', perfect: 'Every word correct from memory.', finish: 'Finish practice',
+  later: 'Retry after', verse: 'verse', correct: 'Every word correct.', finish: 'Finish practice',
   finished: 'Practice complete', skip: 'Skip to recall', showHint: 'Show hint', showWord: 'Show word' };
 const verse = (id, extra = {}) => ({ id, ref: `John 1:${id}`, tl: 'KJV', text: 'In the beginning God created the heavens and the earth', mnemonic: 'I t b G c t h a t e', ...extra });
 const config = { labels, query: '', addUrl: '/add_verse', urls: { verse: '/lookup_user_verse.json', passage: '/lookup_user_passage.json', tag: '/mv_tag_search.json' } };
@@ -105,7 +105,7 @@ describe('React Learn a Verse', () => {
 
   it('offers retry and empty results without disturbing the current learning exercise', async () => {
     await start(verse(1)); await click(button('Fill the gaps'));
-    await click(button('Add verse'));
+    await click(button('Add to practice list'));
     search.mockRejectedValueOnce(new Error('Offline'));
     await findVerses('missing');
     expect(document.querySelector('[role="alert"]').textContent).toContain('Search failed');
@@ -117,12 +117,13 @@ describe('React Learn a Verse', () => {
 
   it('keeps a deduplicated list across pages and supports removal and switching verses', async () => {
     search.mockResolvedValue(Array.from({ length: 9 }, (_, i) => verse(i + 1)));
-    await start(verse(1)); await click(button('Add verse')); await findVerses();
+    await start(verse(1)); await click(button('Add to practice list')); await findVerses();
     expect(document.querySelectorAll('.learn-results li')).toHaveLength(7);
     await select(2); await select(2);
     await click(button('Next')); await select(2);
     await click(button('Previous'));
-    expect(document.querySelector('button[aria-label="Add John 1:1 [KJV]"]').disabled).toBe(true);
+    expect(document.querySelector('button[aria-label="Current John 1:1 [KJV]"]').disabled).toBe(true);
+    expect(document.querySelector('button[aria-label="Queued John 1:2 [KJV]"]').disabled).toBe(true);
     await type(document.querySelector('#learn-query'), '');
     expect(document.querySelectorAll('.learn-queue li')).toHaveLength(3);
     await click(document.querySelector('button[aria-label="Remove John 1:2 [KJV]"]'));
@@ -147,9 +148,11 @@ describe('React Learn a Verse', () => {
     await click(button('Try full recall'));
     await type(document.querySelector('textarea'), verse(1).text.toUpperCase() + '!');
     await click(button('Check verse'));
-    expect(document.body.textContent).toContain(labels.perfect);
+    expect(document.body.textContent).toContain(labels.correct);
     await click(button('Finish practice'));
     expect(document.body.textContent).toContain(labels.finished);
+    expect(document.querySelector('.nextline')).toBeNull();
+    expect(document.querySelector('button[aria-label^="Practice list"]')).toBeNull();
   });
 
   it('reveals a letter then a word briefly and only repeats the hinted gap', async () => {
@@ -164,7 +167,7 @@ describe('React Learn a Verse', () => {
     await tick(1800);
     expect(document.querySelector('.answer')).toBeNull();
     await type(input, 'beginning'); await type(document.activeElement, 'heavens');
-    await click(button('Retry without hints'));
+    await click(button('Retry hinted words'));
     expect(document.querySelectorAll('.slot input')).toHaveLength(1);
     expect(document.activeElement.value).toBe('');
     await type(document.activeElement, 'beginning');
@@ -207,7 +210,7 @@ describe('React Learn a Verse', () => {
     expect(document.querySelector('.learn-exercise').textContent).toBe('<img src=x onerror=alert(1)>');
     expect(document.querySelector('img, script')).toBeNull();
     search.mockImplementationOnce(() => new Promise(() => {}));
-    await click(button('Add verse')); await findVerses('Another tag');
+    await click(button('Add to practice list')); await findVerses('Another tag');
     const signal = search.mock.calls.at(-1)[2];
     await act(async () => root.unmount());
     expect(signal.aborted).toBe(true);

@@ -11,10 +11,16 @@
     category.name
   elsif params[:page].to_i > 1
     'From the archives.'
-  else
-    'Words for the journey.'
   end %>
-  <div class="heritage-page-heading"><div><span class="heritage-eyebrow">The Memverse journal</span><h1><%= heading %></h1><p>Scripture, stories, and a life of remembering.</p></div><%= link_to 'Search the journal', blog_search_path, class: 'heritage-secondary' %></div>
+  <div class="heritage-page-heading">
+    <div>
+      <% if heading %><span class="heritage-eyebrow">The Memverse journal</span><% end %>
+      <h1><%= heading || 'The Memverse journal' %></h1>
+    </div>
+    <% if params[:tag_name].present? || category %>
+      <%= link_to 'Clear filter', blog_named_link(nil, :index, blog: @blog) %>
+    <% end %>
+  </div>
 <div id="main_content">
 
 	<%= flash[:error] %>
@@ -26,16 +32,6 @@
 		<% if blog_logged_in? && current_user.can_blog?(@blog_id) %>
 			<%= link_to "New blog post", { :controller => 'blog_posts', :action => :new, :blog_id => @blog_id } %>
 			or <%= link_to "see pending posts", { :controller => 'blog_posts', :action => 'pending', :blog_id => @blog_id } %>
-		<% end %>
-
-		<!-- Filter by tags -->
-		<% unless params[:tag_name].blank? %>
-			<div>Filtering all blogs tagged as "<%= params[:tag_name] -%>."  <%= link_to "Clear filter", blog_named_link(nil, :index, { :blog => @blog }) -%></div>
-		<% end %>
-
-		<!-- Filter by category -->
-		<% if !params[:category_id].blank? && (cat = Bloggity::BlogCategory.find_by(id: params[:category_id])) %>
-			<div>Filtering all blogs in category "<%= cat.name -%>."  <%= link_to "Clear filter", blog_named_link(nil, :index, { :blog => @blog }) -%></div>
 		<% end %>
 
 		<!-- Beacon Ads Zone Code -->

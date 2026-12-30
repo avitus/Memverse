@@ -19,6 +19,16 @@
     <h1><b>List of Frequently Asked Questions</b></h1>
   <% end %>
 	<%= render layout: 'info/faq_answer', locals: { question: 'My verse has an error in it.  How do I fix it?' } do %>
+		<% if heritage_enabled? %>
+			<p>Find the verse in <%= link_to 'My verses', manage_verses_path %>. Check Text verification for Verified, Error reported, Awaiting verification or Editable.</p>
+			<ul>
+				<li>For Verified, select “Report a text error” to flag a mistake.</li>
+				<li>Error reported means that someone has flagged a possible error.</li>
+				<li>Awaiting verification means the text still needs to be checked.</li>
+				<li>Select “Editable” to correct the verse yourself.</li>
+			</ul>
+			<p><%= link_to 'Help verify verses', check_verses_path %></p>
+		<% else %>
 		<p>
 			Go to the ‘My Verses’ page and scroll down until you find the verse that has the error in it.
 			The rightmost column entitled ‘Verse Status’ ought to read ‘Verified,’ ‘Error Reported,’ ‘Pending,’ or ‘Editable.’
@@ -29,8 +39,13 @@
 			<li>If it reads ‘Verified,’ click ‘Verified’ and you will be able to report an error in the verse.</li>
 		</ul>
 		We are currently working on a faster method to verify correct verses. You can help us with our project by going to <a href="/check_verses">the verse checking page</a> to help us keep the verses correct.</p>
+		<% end %>
 	<% end %>
 	<%= render layout: 'info/faq_answer', locals: { question: 'How do Pending Verses work?' } do %>
+		<% if heritage_enabled? %>
+			<p>Pending verses stay in your collection until you start reviewing them. Select “Resume reviews” in <%= link_to 'My verses', manage_verses_path %> to start a verse manually.</p>
+			<p>If you enable “<%= t('heritage_settings.pending') %>”, <%= t('heritage_settings.pending_help') %></p>
+		<% else %>
 		<p>
 			By setting verses as pending, you can add verses to your account that will eventually be part of
 			your memorization queue but that won’t be placed in the queue immediately.
@@ -40,6 +55,7 @@
 			memorization queue whenever your ‘Minutes per Day’ stat has fallen under your target minutes per day if the ‘Add Verses as needed?’
 			box is checked on your profile, or you can always toggle it manually by clicking the ‘Pending’ status on your ‘My Verses’ page.
 		</p>
+		<% end %>
 		<p>See <a href="/blog/main/Pending_Verses">this blog post</a> for more details.</p>
 	<% end %>
 	<%= render layout: 'info/faq_answer', locals: { question: 'When is a verse considered memorized?' } do %>
@@ -52,12 +68,17 @@
 	<% end %>
 	<%= render layout: 'info/faq_answer', locals: { question: 'What do those options on my profile mean?' } do %>
 		<ul>
+			<% if heritage_enabled? %>
+				<li>Reference Recall normally tests the first verse of each passage.</li>
+				<li><%= t('heritage_settings.feedback_help') %></li>
+			<% else %>
 			<li>If you check ‘Add Verses as needed?’, the software will automatically input your verses marked as pending into your memorization queue when your current ‘minutes per day’
 				stat is under your target minutes per day which you’ve already inputted into the system.  To turn off this feature, uncheck this box.</li>
 			<li>If you check ‘Test all References’, it means that all references will be tested in Reference Recall.  If left unchecked, the software will
 				only test the reference for the first verse in each passage you’re memorizing.</li>
 			<li>If you check ‘Always show Feedback,’ the software will always show you where you have mistakes in your verse no matter how large the interval is.
 				If you uncheck it, whenever the interval of a verse is above 90 days, the software won’t show you the feedback section of the ‘Review’ page, but will still tell you once you have typed the verse in perfectly.</li>
+			<% end %>
 		</ul>
 	<% end %>
 	<%= render layout: 'info/faq_answer', locals: { question: 'How do badges work?' } do %>
@@ -67,8 +88,14 @@
 		</p>
 	<% end %>
 	<%= render layout: 'info/faq_answer', locals: { question: 'How does the mnemonic way of doing Memverse work?' } do %>
+		<% if heritage_enabled? %>
+			<p>On the full-verse typing screen, when “Show prompts” is unavailable, type the first letter of each word with spaces between letters.</p>
+			<p><strong>Passage review</strong> · Type each missing word in its blank.</p>
+			<p><a href="/blog/main/enter-your-memory-verses-with-the-mnemonic">More about first-letter typing</a></p>
+		<% else %>
 		Instead of typing in your verses the normal way under ‘Review,’ you can choose to just type in the first letter of each word to get through the verse quicker if you’re already very familiar with it.
 		You enter mnemonic mode after typing two single letters with a space in between them.  You can read more about this feature in our <a href="/blog/main/enter-your-memory-verses-with-the-mnemonic">inaugural blog post here</a>.
+		<% end %>
 	<% end %>
 
 	<div class="clr"></div>

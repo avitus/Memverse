@@ -4,7 +4,7 @@ import { Button, Icon } from './Controls';
 export function VersePicker({ config, search, list, add, choose, remove }) {
   const { labels } = config;
   const action = list.length ? labels.add : labels.select;
-  const selected = new Set(list.map(verse => verse.id));
+  const selected = new Map(list.map((verse, index) => [verse.id, index === 0 ? labels.current : labels.queued]));
   const [query, setQuery] = useState(list.length ? '' : config.query || '');
   const [composing, setComposing] = useState(false);
   const [response, setResponse] = useState(null);
@@ -41,7 +41,7 @@ export function VersePicker({ config, search, list, add, choose, remove }) {
       <ul className="learn-results">{result.verses.slice(page * 7, page * 7 + 7).map(verse => <li key={verse.id}>
         <h3><button type="button" className="ref" onClick={() => choose(verse)}>{verse.ref} <small>{verse.tl}</small></button></h3><p>{verse.text.slice(0, 90)}{verse.text.length > 90 ? '…' : ''}</p>
         <button type="button" disabled={selected.has(verse.id)} onClick={() => add(verse)}
-          aria-label={`${action} ${verse.ref} [${verse.tl}]`}>{selected.has(verse.id) ? labels.selected : action}</button>
+          aria-label={`${selected.get(verse.id) || action} ${verse.ref} [${verse.tl}]`}>{selected.get(verse.id) || action}</button>
       </li>)}</ul>
       {result.verses.length === 0 && <p role="status">{labels.noResults} <a href={config.addUrl}>{labels.addVerses}</a></p>}
       {pages > 1 && <nav aria-label={labels.resultsPages} className="learn-pagination">

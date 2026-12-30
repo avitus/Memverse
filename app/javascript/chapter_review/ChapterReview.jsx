@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 export function ChapterReview({ config, compare }) {
   const labels = config.labels;
   if (!config.verses) return <main className="chapter-review">
-    <span className="heritage-eyebrow">{labels.title}</span><h1>{labels.choose}</h1>
+    <span className="heritage-eyebrow">{labels.title}</span><h1>{config.chapters.length ? labels.choose : labels.emptyTitle}</h1>
     <p>{config.chapters.length ? labels.introduction : labels.empty}</p>
     {config.chapters.length ? <ul className="chapter-review-choices">{config.chapters.map(chapter =>
       <li key={chapter.url}><a href={chapter.url}><strong>{chapter.reference}</strong><span>{chapter.status}</span></a></li>
@@ -93,13 +93,15 @@ function ChapterSession({ config, compare }) {
       </section>
       <section className="daily-review-feedback" aria-labelledby="chapter-review-feedback-heading">
         <h2 id="chapter-review-feedback-heading">{labels.feedback}</h2>
-        <p className="chapter-review-comparison">{feedback ? feedback.feedtext : labels.waiting}</p>
+        {feedback && <p className="chapter-review-comparison">{feedback.feedtext}</p>}
         <p role="status" className="daily-review-correct">{feedback?.correct ? labels.correct : ''}</p>
       </section>
     </div>}
-    <section className="chapter-review-context" aria-labelledby="chapter-review-context-heading">
-      <h2 id="chapter-review-context-heading">{config.reference}</h2>
-      <p>{labels.completedCount}: {index} / {verses.length}</p>
+    <section className="chapter-review-context" aria-labelledby={finished ? undefined : 'chapter-review-context-heading'}>
+      {!finished && <>
+        <h2 id="chapter-review-context-heading">{config.reference}</h2>
+        <p>{labels.completedCount}: {index} / {verses.length}</p>
+      </>}
       <div id="chapter-review-text">{visible.map(verse => <p key={verse.id} data-verse-id={verse.id}>
         <sup>{verse.number}</sup> {verse.text}</p>)}</div>
     </section>

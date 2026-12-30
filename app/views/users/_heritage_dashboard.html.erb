@@ -20,7 +20,7 @@
       <% if counts.empty? %>
         <%= link_to 'Add a verse →', add_verse_path, class: 'heritage-primary' %>
       <% else %>
-        <%= link_to(beginning ? 'Begin review →' : 'Review passages →', passage_review_path, class: 'heritage-primary') %>
+        <%= link_to('Review passages →', passage_review_path, class: 'heritage-primary') %>
       <% end %>
       <%= link_to 'My verses', manage_verses_path %>
     </nav>
@@ -28,7 +28,7 @@
   <section class="dashboard-stats" aria-label="Progress overview">
     <div><span>Verses memorized</span><strong><%= number_with_delimiter(counts['Memorized'].to_i) %></strong><small><%= number_with_delimiter(counts['Learning'].to_i) %> currently learning</small></div>
     <div><span>Days with review activity</span><strong><%= number_with_delimiter(sessions) %></strong></div>
-    <div><span>Reference recall</span><strong><%= @user.ref_grade %><em>%</em></strong><% if owner %><%= link_to 'Practice references ↗', test_ref_path %><% end %></div>
+    <div><span>Reference recall</span><strong><%= @user.ref_grade %><em>%</em></strong><% if owner %><%= link_to 'Practice references →', test_ref_path %><% end %></div>
     <div><span>Accuracy test score</span><strong><%= @user.accuracy %><em>%</em></strong></div>
   </section>
   <%= render 'users/dashboard_awards', awards: dashboard_awards(@user), owner: owner %>

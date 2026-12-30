@@ -16,7 +16,7 @@ function BoardCard({ board }) {
     <span className="hf-board-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 5h18v12H9l-5 4v-4H3z"/></svg></span>
     <span className="hf-board-copy"><strong>{board.name}</strong><span>{board.description}</span>
       <small>{[board.locked && 'Locked', board.counts, board.activity].filter(Boolean).join(' · ')}</small>
-      {board.unread && <small className="hf-unread">{board.unread} unread followed</small>}
+      {board.unread && <small className="hf-unread">Followed topics with unread posts {board.unread}</small>}
     </span><span className="hf-arrow" aria-hidden="true">→</span>
   </>;
 }

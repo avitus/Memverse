@@ -66,7 +66,7 @@ export function rehearsalClient(config, receive) {
   const prompts = [
     ...mcq,
     { q_type: 'reference', q_passages: { KJV: kjv[0] } },
-    { q_type: 'recitation', q_ref: 'Acts 20:18-24' },
+    { q_type: 'recitation', q_ref: 'Acts 20:18-24', q_translations: ['KJV'] },
   ];
   const solutions = [
     { mc_answer: 'B' },

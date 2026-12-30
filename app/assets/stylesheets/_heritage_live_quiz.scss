@@ -98,6 +98,9 @@
     grid-area: map;
     border-bottom: 1px solid var(--mv-border);
   }
+  .mq-map:first-child {
+    grid-column: 1 / -1;
+  }
   .mq-map h2 {
     font: var(--mv-type-control);
     font-weight: bold;

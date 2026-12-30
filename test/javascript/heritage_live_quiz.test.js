@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { QuizRoom } from '../../app/javascript/live_quiz/QuizRoom';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { initialRoom, updateRoom } from '../../app/javascript/live_quiz/room';
 const initial = initialRoom({ state: 'ready', chatStatus: 'Open' });
 const ask = (r, n) => updateRoom(r, { meta: 'question', q_num: n, q_type: 'mcq', time_alloc: 20, now: 1000 });
@@ -54,5 +57,45 @@ describe('staging rehearsal', () => {
     } finally {
       client.close();
     }
+  });
+});
+
+describe('Heritage quiz room', () => {
+  let root, receive;
+  beforeEach(async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    document.body.innerHTML = '<div id="root"></div>';
+    root = createRoot(document.getElementById('root'));
+    const config = { state: 'preparing', total: 4, chatStatus: 'Closed', canModerate: true, translation: 'NIV' };
+    const connect = (_, listen) => {
+      receive = event => act(async () => listen(event));
+      return { close() {}, submit: async () => ({}) };
+    };
+    await act(async () => root.render(React.createElement(QuizRoom, { config, connect })));
+  });
+  afterEach(async () => { await act(async () => root.unmount()); });
+
+  it('shows a timer only for countdowns and distinguishes empty final standings', async () => {
+    expect(document.querySelector('.mq-title').textContent).toContain('Preparing quiz');
+    expect(document.querySelector('[role="timer"]')).toBeNull();
+    expect(document.querySelector('.mq-empty').textContent).toBe('Waiting for a question');
+    expect(document.querySelector('.mq-scores').textContent).toContain('first question closes');
+    await receive({ meta: 'sync', requestedAt: Date.now(), snapshot: { state: 'ready', lobbySeconds: 20 } });
+    expect(document.querySelector('[role="timer"]').textContent).toContain('Until first question');
+    await receive({ meta: 'sync', requestedAt: Date.now(), snapshot: { state: 'finished' } });
+    expect(document.querySelector('.mq-title').textContent).toContain('Quiz finished');
+    expect(document.querySelector('[role="timer"]')).toBeNull();
+    expect(document.querySelector('.mq-scores').textContent).toContain('No scores were recorded');
+  });
+
+  it('labels moderation actions and missing earlier questions, and names only available translations', async () => {
+    expect(document.querySelector('.mq-chat').textContent).toContain('Open chat');
+    await receive({ meta: 'chat_status', status: 'Open' });
+    expect(document.querySelector('.mq-chat').textContent).toContain('Close chat');
+    await receive({ meta: 'question', q_num: 3, q_type: 'reference', time_alloc: 20, q_passages: { KJV: 'Jesus wept.', ESV: '' } });
+    expect(document.querySelector('[aria-label="Question 2, past"]')).not.toBeNull();
+    expect(document.querySelector('[aria-label="Question 4, upcoming"]')).not.toBeNull();
+    expect(document.querySelector('.mq-empty').textContent).toContain('Available translations: KJV.');
+    expect(document.querySelector('.mq-empty a').getAttribute('href')).toBe('/update_profile');
   });
 });

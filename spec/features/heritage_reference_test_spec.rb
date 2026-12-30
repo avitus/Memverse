@@ -18,7 +18,10 @@ RSpec.describe 'Heritage React Reference Test', type: :feature, js: true do
     expect(page).to have_css('#reference-question-heading', text: 'QUESTION 1')
     expect(page).to have_css('.reference-test-scripture', exact_text: verse.text)
     expect(page).to have_css('.reference-session [role=meter][aria-valuenow="10"]')
-    expect(page).to have_css('.prior-questions .history-empty', text: 'Your first answer will appear here.')
+    expect(page).to have_no_css('.prior-questions .history-empty')
+    expect(page).to have_css('.history-heading', text: '0 answered')
+    expect(page).to have_css('[role=meter][aria-label="Running reference score"]')
+    expect(page).to have_text('Your previous grade counts for 90% and your latest answer for 10%.')
     expect(page).to have_css('#reference-answer:focus')
     fill_in 'reference-answer', with: 'Psalm 117:1'
     find('#reference-answer').send_keys(:enter)

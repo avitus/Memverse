@@ -33,6 +33,32 @@ RSpec.describe 'Heritage quiz room bootstrap', type: :request do
     session.cleanup_quiz_data
   end
 
+  it 'shows the selected quiz schedule, duration and number of questions' do
+    Quiz.find_or_create_by!(id: 1) { |knowledge| knowledge.name = 'Knowledge Quiz'; knowledge.user = player }
+    quiz.update_columns(start_time: 2.hours.from_now, quiz_length: 61)
+    session.cleanup_quiz_data
+    sign_in player
+    get "/live_quiz/#{quiz.id}"
+    schedule = Nokogiri::HTML(response.body).at_css('.quiz-schedule-compact')
+    expect(schedule.at_css('#quiz-countdown')['data-target-time']).to eq(quiz.reload.start_time.iso8601)
+    expect(schedule.text).to include('1 minute 1 second', '1 question', 'The quiz starts automatically at the scheduled time.')
+    expect(schedule.css('.schedule-card, .quiz-badge, .quiz-action-compact, .quiz-footer-note a')).to be_empty
+    expect(schedule.text).not_to include('20 minutes', '25 questions', 'Get Notified', 'Upcoming')
+  end
+
+  it 'lists only available translation codes and keeps recitation answers private on reconnect' do
+    FactoryBot.create(:verse, book: 'John', book_index: 43, chapter: 11, versenum: 35, translation: 'KJV', text: 'Jesus wept.')
+    q = FactoryBot.create(:quiz_question, :recitation, quiz: quiz, passage: 'John 11:35')
+    session.cleanup_quiz_data
+    session.open_question(1, q.id, 25)
+    session.restart_answer_window(1, 25)
+    snapshot = session.player_question(player.id, 'KJV')
+    expect(snapshot[:q_translations]).to eq(['KJV'])
+    expect(snapshot).not_to have_key(:q_passages)
+  ensure
+    session.cleanup_quiz_data
+  end
+
   it 'mounts the staging rehearsal with no PubNub credentials' do
     allow(Rails.env).to receive(:staging?).and_return(true)
     sign_in player

@@ -15,8 +15,8 @@ RSpec.describe 'Heritage staging pages', type: :request do
     sign_in member
     get root_path
     header = Nokogiri::HTML(response.body).at_css('.heritage-header')
-    expect(header.at_xpath(".//a[text()='Learn']")['href']).to eq(drill_verse_path)
-    expect(header.at_xpath(".//a[text()='Review']")['href']).to eq(passage_review_path)
+    expect(header.at_xpath(".//a[text()='Practice']")['href']).to eq(drill_verse_path)
+    expect(header.at_xpath(".//a[text()='Review passages']")['href']).to eq(passage_review_path)
     expect(header.css('summary').map(&:text)).to include('Account')
     expect(header.css('a').map { |link| link['href'] }).not_to include(search_verse_path)
   end
@@ -25,21 +25,65 @@ RSpec.describe 'Heritage staging pages', type: :request do
     get root_path
     destinations = Nokogiri::HTML(response.body).css('a').map { |link| link['href'] }
     expect(destinations).to include(popular_path, leaderboard_path, demo_path)
+    expect(Nokogiri::HTML(response.body).at_css('.full-review').text).to eq('Try one verse →')
     get demo_path
-    expect(Nokogiri::HTML(response.body).at_css('[data-review-demo] textarea')).to be_present
+    demo = Nokogiri::HTML(response.body).at_css('[data-review-demo]')
+    expect(demo.at_css('textarea')).to be_present
+    expect(demo.at_css('h1').text).to eq('Try one verse')
+    expect(demo.at_css('[data-check-recall]').text).to eq('Check my recall')
     get faq_path
-    topics = Nokogiri::HTML(response.body).css('[aria-label="Help topics"] a').map { |link| link['href'] }
+    document = Nokogiri::HTML(response.body)
+    topics = document.css('[aria-label="Help topics"] a').map { |link| link['href'] }
     expect(topics).to contain_exactly(tutorial_path, supermemo_path, contact_path)
+    answers = document.css('.heritage-faq-answer')
+    expect(answers.text).to include(
+      'Check Text verification for Verified, Error reported, Awaiting verification or Editable.',
+      'Reference Recall normally tests the first verse of each passage.',
+      'Type each missing word in its blank.', 'full-verse typing screen',
+      'Feedback stops when the review interval reaches 90 days unless you choose to keep it on.',
+      'Memverse starts pending verses when your estimated daily review time falls below your target.'
+    )
+    expect(answers.text).not_to match(/rightmost column|hopefully check|uncheck this box/)
+    expect(answers.css('a').map { |link| link['href'] }).to include(check_verses_path)
+    get mission_path
+    links = Nokogiri::HTML(response.body).css('#heritage-main a')
+    expect(links.map(&:text)).to eq(['Try the demo →'])
+    expect(links.first['href']).to eq(demo_path)
   end
 
-  it 'preserves all ranking links and selects the filter for each bookmarked URL' do
-    paths = [leaderboard_path, churchboard_path, groupboard_path, stateboard_path, countryboard_path, referralboard_path]
-    paths.each do |path|
+  it 'preserves ranking links and identifies each board and its scoring rules' do
+    boards = {
+      leaderboard_path => ['Individual leaderboard', '250 members', 'Reference recall'],
+      churchboard_path => ['Church leaderboard', '70 churches', 'Verses memorized'],
+      groupboard_path => ['Group leaderboard', '70 groups', 'Verses memorized'],
+      stateboard_path => ['State leaderboard (USA)', '50 states', 'Verses memorized'],
+      countryboard_path => ['Country leaderboard', '25 countries', 'Verses memorized'],
+      referralboard_path => ['Referral leaderboard', '50 members', 'Referral points']
+    }
+    boards.each do |path, (heading, places, column)|
       get path
-      links = Nokogiri::HTML(response.body).css('[aria-label="Leaderboard filters"] a')
-      expect(links.map { |link| link['href'] }).to eq(paths)
+      document = Nokogiri::HTML(response.body)
+      links = document.css('[aria-label="Leaderboard filters"] a')
+      expect(links.map { |link| link['href'] }).to eq(boards.keys)
       expect(links.select { |link| link['aria-current'] == 'page' }.map { |link| link['href'] }).to eq([path])
+      expect(document.css('#heritage-main h1, #heritage-main h2').map(&:text)).to eq([heading])
+      expect(document.css('th').map(&:text)).to include(column)
+      expect(document.text).not_to include('The following table shows')
+      expect(document.at_css('.heritage-rankings').text).to include("Top #{places} by", 'Memverse statistics')
+      if path == referralboard_path
+        expect(document.text).to include('½ point if inactive', 'Each person they refer earns you ¼ point.')
+      else
+        expect(document.text).to include('Only members active in the past month count.')
+      end
     end
+  end
+
+  it 'labels the site-wide activity and memorization totals' do
+    DailyStats.create!(entry_date: Date.current, segment: 'Global', users_active_in_month: 1300)
+    get memverse_clock_path
+    header = Nokogiri::HTML(response.body).at_css('header.heritage-resource')
+    expect(header.at_css('h1').text).to eq('Memverse statistics')
+    expect(header.text).to include('Active members 1,300', 'Verses memorized')
   end
 
   it 'renders real authentication forms with accessible password controls' do
@@ -100,7 +144,7 @@ RSpec.describe 'Heritage staging pages', type: :request do
     sign_in user
     get edit_user_registration_path
     panel = Nokogiri::HTML(response.body).at_css('section.heritage-account-panel')
-    expect(panel.css('h1, h2, .heritage-eyebrow').map(&:text)).to eq(['Account settings'])
+    expect(panel.css('h1, h2, .heritage-eyebrow').map(&:text)).to eq(['Account access and password'])
     expect(panel.text).not_to include('Update your name, email, or password.')
     expect(panel.text).to include('Leave blank to keep your current password.', 'Waiting for confirmation of pending@example.com.')
     expect(I18n.t('devise.registrations.update_needs_confirmation', locale: :en))
@@ -200,11 +244,23 @@ RSpec.describe 'Heritage staging pages', type: :request do
       body: '<p>' + ('Scripture is a lasting treasure. ' * 20) + '</p>', fck_created: true, is_complete: true)
     get "/blog/#{blog.id}"
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include('Words for the journey.', 'Remembering Scripture', 'Read article')
+    index = Nokogiri::HTML(response.body)
+    expect(index.at_css('h1').text).to eq('The Memverse journal')
+    expect(index.at_css('.one_blog h2 a').text).to eq(post.title)
+    expect(index.at_css('.one_blog p').text).to end_with('…')
+    expect(index.at_css('#side_nav_container input[type=search]')).to be_present
+    expect(index.text).not_to include('Words for the journey.', 'Search the journal', 'Explore the journal', 'Read article')
+    expect(index.css('.one_blog a[data-method=delete]')).to be_empty
+    sign_in author
     get "/blog/#{blog.id}/#{post.id}"
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(post.body)
     expect(response.body).not_to include('addthis_widget.js')
+    actions = Nokogiri::HTML(response.body).css('.one_blog a[data-confirm]')
+    expect(actions.map { |link| [link.text, link['data-confirm']] }).to include(
+      ['Delete article', 'Delete this article?'], ['Close commenting', 'Close this article to new comments?']
+    )
+    expect(actions.find { |link| link.text == 'Delete article' }['data-method']).to eq('delete')
   end
 
   it 'uses the shared design at the public entry point and preserves the legacy fallback' do
@@ -274,7 +330,7 @@ RSpec.describe 'Heritage staging pages', type: :request do
     home = JSON.parse(document.at_css('#heritage-home-dashboard')['data-config'])
     expect(home['heading']).to eq('Today’s review')
     expect(home['cards'].map { |card| [card['accessibleLabel'], card['path']] }).to eq([
-      ['Review 1 verse due today', passage_review_path],
+      ['Review passages, 1 verse due today', passage_review_path],
       ['Review 1 reference due today', test_ref_path]
     ])
     expect(home['cards'].map { |card| card['primary'] }).to eq([true, false])
@@ -282,7 +338,7 @@ RSpec.describe 'Heritage staging pages', type: :request do
     expect(home['collection']).to include('memorized' => 1, 'total' => 1, 'value' => '1', 'remainingText' => 'of 1')
     expect(response.body).to include('heritage_home_dashboard')
     navigation = document.at_css('nav[aria-label="Main navigation"]')
-    expect(navigation.css('a').find { |link| link.text == 'Review' }['href']).to eq(passage_review_path)
+    expect(navigation.css('a').find { |link| link.text == 'Review passages' }['href']).to eq(passage_review_path)
     expect(navigation.css('a').find { |link| link.text == 'Today' }['href']).to eq(root_path)
 
     verse.update_columns(next_test: Date.tomorrow)
@@ -310,17 +366,30 @@ RSpec.describe 'Heritage staging pages', type: :request do
     allow(Bloggity::BlogPost).to receive(:search).and_return([post])
     get '/blog/blog_search', params: {search_param: 'Scripture'}
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include('Browse and search.', 'Scripture practice', 'heritage-blog-search')
     search_document = Nokogiri::HTML(response.body)
+    expect(search_document.at_css('h1').text).to eq('Search articles')
+    expect(search_document.at_css('.heritage-blog-search label').text).to eq('Title or words')
+    expect(search_document.at_css('.heritage-blog-search input[type=submit]')['value']).to eq('Search')
+    expect(search_document.at_css('.one_blog h2 a').text).to eq(post.title)
     expect(search_document.at_css('.one_blog p').text).to include("A\u00a0lasting treasure.")
+    expect(search_document.at_css('.one_blog p').text).not_to end_with('…')
     expect(search_document.css('.one_blog img')).to be_empty
     expect(search_document.at_css('.heritage-article-taxonomy').text).to include('Memorization')
+    allow(Bloggity::BlogPost).to receive(:search).and_return([])
+    get '/blog/blog_search', params: {search_param: 'nosucharticle'}
+    empty = Nokogiri::HTML(response.body)
+    expect(empty.at_css('.heritage-search-results').text).to include('Try another word.')
+    expect(empty.css('a').count { |link| link.text.downcase.include?('all articles') }).to eq(1)
     get "/blog/#{blog.id}", params: {category_id: category.id}
     expect(Nokogiri::HTML(response.body).at_css('h1').text).to eq('Memorization')
+    expect(response.body).to include('Clear filter')
+    expect(response.body).not_to include('Filtering all blogs')
     category_link = Nokogiri::HTML(response.body).css('#side_nav_container a').find { |link| link.text == category.name }
     expect(category_link['href']).to include("category_id=#{category.id}")
     get "/blog/#{blog.id}", params: {tag_name: 'Memory'}
     expect(Nokogiri::HTML(response.body).at_css('h1').text).to eq('Articles tagged “Memory”.')
+    expect(response.body).to include('Clear filter')
+    expect(response.body).not_to include('Filtering all blogs')
     get "/blog/#{blog.id}", params: {page: 2}
     expect(Nokogiri::HTML(response.body).at_css('h1').text).to eq('From the archives.')
   end

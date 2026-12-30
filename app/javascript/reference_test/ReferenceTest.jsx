@@ -16,7 +16,6 @@ function PriorQuestions({ history, labels }) {
       <h2 id="reference-history-heading">{labels.history}</h2>
       <span>{history.length} {labels.answered}</span>
     </header>
-    {history.length === 0 && <p className="history-empty">{labels.historyEmpty}</p>}
     <ol className="reference-test-history" aria-labelledby="reference-history-heading" aria-live="polite" aria-relevant="additions" tabIndex={0}>
       {history.map(item => <li key={item.number}>
         <div className="attempt-heading">
@@ -26,6 +25,7 @@ function PriorQuestions({ history, labels }) {
         </div>
         <p className="attempt-answer">{labels.yourAnswer}: {item.answer || labels.noAnswer}</p>
         <p className="attempt-result">{labels.scores[item.points]}</p>
+        {item.alternate && <p>{labels.alternate} {item.alternate}.</p>}
       </li>)}
     </ol>
   </section>;
@@ -89,7 +89,7 @@ export function ReferenceTest({ config, score, validReference }) {
     const request = new AbortController();
     activeRequest.current = request;
     try {
-      const points = score(answer, question);
+      const { points, alternate } = score(answer, question);
       const updatedGrade = nextGrade(grade, points);
       const saved = await requestJSON(`${config.scoreUrl}/${question.mv.id}/${points}.json`, request.signal, config.csrf);
       if (saved?.msg !== 'Score recorded') throw new Error('Score not confirmed');
@@ -98,7 +98,7 @@ export function ReferenceTest({ config, score, validReference }) {
       if (typeof savedGrade !== 'number' || savedGrade !== updatedGrade) throw new Error('Grade not confirmed');
       if (!mounted.current) return;
       setGrade(savedGrade);
-      setHistory(previous => [{ number, reference: question.mv.ref, answer, points }, ...previous]);
+      setHistory(previous => [{ number, reference: question.mv.ref, answer, points, alternate }, ...previous]);
       await loadQuestion();
     } catch {
       // Either write may have succeeded despite a lost response. Reload rather than repeat it.
@@ -115,7 +115,7 @@ export function ReferenceTest({ config, score, validReference }) {
         {phase === 'loadError' && <div role="alert"><p>{labels.loadError}</p>
           <button type="button" onClick={loadQuestion}>{labels.retry}</button></div>}
         {phase === 'blocked' && <div role="alert"><p>{labels.saveError}</p><a href={config.reloadUrl}>{labels.reload}</a></div>}
-        {phase === 'empty' && <p>{labels.empty} <a href={config.addUrl}>{labels.add}</a></p>}
+        {phase === 'empty' && <p>{labels.empty} {!config.allRefs && labels.firstOnly} <a href={config.addUrl}>{labels.add}</a></p>}
         {question?.mv && <>
           <blockquote className="reference-test-scripture">{question.mv.text}</blockquote>
           <form onSubmit={submit}>
@@ -138,6 +138,7 @@ export function ReferenceTest({ config, score, validReference }) {
             <div className="recall-due"><strong>{question ? question.due_refs : '—'}</strong> {question?.due_refs === 1 ? labels.dueOne : labels.dueOther}</div>
           </div>
           <RecallDial grade={grade} label={labels.recall} />
+          <p className="practice-note">{labels.weighting}</p>
           {question?.mv && question.due_refs === 0 && <p className="practice-note">{labels.extraPractice}</p>}
         </div>
         <PriorQuestions labels={labels} history={history} />

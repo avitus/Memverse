@@ -24,15 +24,13 @@ function Links({ title, links }) {
 
 function Context({ config, boardLinks, isEditor, hasSearch, isModeration, replyUrl, preferenceNav }) {
   if (config.page === 'preferences' && preferenceNav) return <EngineNodes className="hf-rail-block" nodes={[preferenceNav]} />;
-  if (isEditor) return <section className="hf-rail-block"><h2>{config.privatePage ? 'Audience' : 'Forum context'}</h2>
-    <p>{config.privatePage ? 'Only the participants can read these messages.' : config.board ? 'Visible to people who can read this board.' : 'Board groups organize related messageboards.'}</p>
-    {config.board && <a href={config.board.url}>{config.board.name}</a>}</section>;
+  if (isEditor) return config.board && <section className="hf-rail-block"><h2>Board</h2>
+    <a href={config.board.url}>{config.board.name}</a></section>;
   if (isModeration) return <Links title="Board administration" links={config.boardLinks} />;
   return <>
     {hasSearch && <section className="hf-rail-block"><Search label={config.board ? 'Search this board' : 'Search the forum'} url={config.searchUrl} query={config.query} />
       {config.page === 'topic-search-results' && config.board && <a href={config.allSearchUrl+'?'+new URLSearchParams({q:config.query})}>Search all boards</a>}</section>}
-    {replyUrl && <section className="hf-rail-block"><h2>Conversation</h2><a href={replyUrl}>Write a reply <span aria-hidden="true">↓</span></a></section>}
-    {config.privatePage && <section className="hf-rail-block"><h2>Private conversation</h2><p>Only the participants can read these messages.</p></section>}
+    {replyUrl && <div className="hf-rail-block"><a href={replyUrl}>Write a reply <span aria-hidden="true">↓</span></a></div>}
     <Links title="Recent conversations" links={config.recentTopics} />
     <Links title={config.board ? 'In this board' : 'Board administration'} links={config.boardLinks} />
     <Links title="Categories" links={config.categoryLinks} />
@@ -62,11 +60,8 @@ export function ForumPage({ config, body, bridges, crumbs, memberSearch, prefere
     <div className={'hf-grid'+(editor?' hf-editor':'')}><section className="hf-content" aria-labelledby="forum-heading">
       {isModeration && <><nav className="hf-tabs" aria-label="Moderation">{config.moderationLinks.map(link=><a key={link.url} href={link.url} aria-current={(page===link.page || page==='moderation-user'&&link.page==='moderation-users')?'page':undefined}>{link.label}</a>)}</nav>
         {memberSearch && <EngineNodes className="hf-member-search" nodes={[memberSearch]}/>}</>}
-      {['topics-index', 'private-topics-index', 'topic-search-results', 'unread-topics'].includes(page) &&
-        <h2 className="hf-list-heading">{{
-          'topics-index': 'Topics', 'private-topics-index': 'Conversations',
-          'topic-search-results': 'Matching topics', 'unread-topics': 'Unread conversations'
-        }[page]}</h2>}
+      {page === 'topics-index' && <h2 className="hf-list-heading">Topics</h2>}
+      {page === 'private-topics-index' && <h2 className="hf-list-heading">Conversations</h2>}
       {page === 'topics-index' && !body.querySelector('.thredded--topics--topic') &&
         <p className="thredded--empty">{config.primary ? 'No topics yet. Start the first conversation.' : 'No topics yet.'}</p>}
       <EngineNodes nodes={[body]} />

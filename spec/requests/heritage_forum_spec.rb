@@ -34,6 +34,11 @@ RSpec.describe 'Heritage forum pages', type: :request do
       expect(response).to have_http_status(:ok), path
       expect(config.fetch('title')).to be_present, path
       expect(config.fetch('navigation').pluck('key')).not_to include('moderation')
+      expect(config['description']).to be_nil if path == '/forum'
+      if path == base
+        expect(config.fetch('navigation').pluck('label')).to include('Unread topics', 'Board preferences')
+        expect(config.fetch('boardLinks').pluck('url') & config.fetch('navigation').pluck('url')).to be_empty
+      end
     end
   end
 
@@ -51,7 +56,7 @@ RSpec.describe 'Heritage forum pages', type: :request do
      "#{base}/#{message.posts.first.id}/edit"].each do |path|
       get path
       expect(response).to have_http_status(:ok), path
-      expect(config).to include('privatePage' => true)
+      expect(config).to include('privatePage' => true, 'description' => 'Only participants can read these messages')
     end
   end
 
@@ -71,6 +76,11 @@ RSpec.describe 'Heritage forum pages', type: :request do
       get path
       expect(response).to have_http_status(:ok), path
       expect(config.fetch('moderationLinks').size).to eq(4)
+      if path == '/forum/admin/messageboard_groups/new'
+        expect(config['description']).to eq('Board groups organize related boards.')
+      elsif ['/forum/messageboards/new', '/forum/admin/moderation'].include?(path)
+        expect(config['description']).to be_nil
+      end
     end
   end
 

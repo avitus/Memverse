@@ -12,13 +12,13 @@ module HeritageForumHelper
     signed_in = thredded_signed_in?
     navigation = [{ label: 'Boards', url: thredded.root_path, key: 'boards' }]
     if signed_in
-      navigation << { label: 'Unread', url: unread_topics_path(messageboard: board), key: 'unread',
+      navigation << { label: 'Unread topics', url: unread_topics_path(messageboard: board), key: 'unread',
                       count: error_page ? nil : unread_topics_count }
       if Thredded.private_messaging_enabled
         navigation << { label: 'Private topics', url: thredded.private_topics_path, key: 'private',
                         count: unread_private_topics_count }
       end
-      navigation << { label: 'Preferences', url: edit_preferences_path(board), key: 'preferences' }
+      navigation << { label: board ? 'Board preferences' : 'Preferences', url: edit_preferences_path(board), key: 'preferences' }
     end
     if thredded_moderator?
       navigation << { label: 'Moderation', url: thredded.pending_moderation_path, key: 'moderation' }
@@ -26,12 +26,13 @@ module HeritageForumHelper
 
     {
       page: page, privatePage: private_page, navigation: navigation,
-      title: heritage_forum_title(page, board), description: heritage_forum_description(page, board),
+      title: heritage_forum_title(page, board),
+      description: private_page && !error_page ? 'Only participants can read these messages' : heritage_forum_description(page, board),
       board: board && { name: board.name, url: thredded.messageboard_topics_path(board) },
       searchUrl: search_path(board), allSearchUrl: search_path(nil), query: @query.to_s,
       primary: heritage_forum_primary_action(page, board),
       categoryLinks: page == 'topics-index' && board ? heritage_forum_categories(board) : [],
-      boardLinks: heritage_forum_board_links(board, signed_in),
+      boardLinks: heritage_forum_board_links(board),
       moderationLinks: thredded_moderator? ? heritage_forum_moderation_links : [],
       recentTopics: page == 'messageboards-index' ? heritage_recent_forum_topics : [],
       directory: thredded.root_path
@@ -71,12 +72,9 @@ module HeritageForumHelper
 
   def heritage_forum_description(page, board)
     case page
-    when 'messageboards-index' then 'Talk Scripture memory, share a practice routine, or ask the community for help.'
     when 'topics-index' then board&.description
-    when 'private-topics-index', 'private-topic-show', 'new-private-topic'
-      'Only the participants can read these conversations.'
+    when 'messageboard-groups-new' then 'Board groups organize related boards.'
     when 'preferences' then 'Choose which topics to follow and when to receive email.'
-    when 'pending-moderation' then 'Review posts awaiting a moderation decision.'
     end
   end
 
@@ -95,11 +93,9 @@ module HeritageForumHelper
     end
   end
 
-  def heritage_forum_board_links(board, signed_in)
+  def heritage_forum_board_links(board)
     if board
       links = [{ label: 'All topics', url: thredded.messageboard_topics_path(board) }]
-      links << { label: 'Unread topics', url: unread_topics_path(messageboard: board) } if signed_in
-      links << { label: 'Board preferences', url: edit_preferences_path(board) } if signed_in
       links << { label: 'Edit board', url: thredded.edit_messageboard_path(board) } if policy(board).update?
       links
     else

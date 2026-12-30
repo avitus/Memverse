@@ -41,7 +41,8 @@ RSpec.describe 'React passage review flow', type: :feature, js: true do
     complete_words
     find('button[aria-label="Verse 1, 5 of 5, Easy"]').click
     expect(page).to have_text('Passage reviewed.')
-    click_button 'Next passage'
+    expect(page).to have_no_css('.heritage-passage-picker')
+    click_button 'Finish and save'
     expect(page).to have_current_path(progress_path)
     report = user.progress_reports.find_by!(entry_date: Date.today)
     expect(report.reviewed).to eq(2)

@@ -138,12 +138,11 @@ export function PassageReview({ config, toolsHost, navigate }) {
   });
   const translation = records?.[0]?.tl;
   const controls = <ReviewTools config={config} queue={queue} activeId={active?.id} disabled={busy || blocked || phase === 'finishing'}
-    count={queue.length - (active && records && !remaining ? 1 : 0)} select={select} onSize={setReadingSize} />;
+    select={select} onSize={setReadingSize} />;
   return <>
     {toolsHost ? createPortal(controls, toolsHost) : controls}
     <div className="white-box-bg"><div className="main-verse-review"><div className="passage-entry">
       <div className="heritage-passage-heading">
-        <p className="heritage-passage-kicker">{romans ? labels.romans : /^Psalms? /.test(active?.ref || '') ? labels.psalms : labels.bible}</p>
         <h1 className="passage-title">{active?.ref || labels.title}</h1>
         <span className="heritage-passage-version">{translation === 'NIV' ? labels.niv : translation || ''}</span>
       </div>
@@ -163,7 +162,7 @@ export function PassageReview({ config, toolsHost, navigate }) {
       </div>
       {records && <div className="heritage-review-footer">
         <span className="heritage-review-count">{remaining ? `${total - remaining} ${labels.of} ${total} ${labels.rated}` : labels.reviewed}</span>
-        <button ref={next} type="button" className="heritage-next-passage" hidden={remaining > 0} disabled={busy || blocked} onClick={() => select()}>{labels.next} →</button>
+        <button ref={next} type="button" className="heritage-next-passage" hidden={remaining > 0} disabled={busy || blocked} onClick={() => select()}>{queue.some(item => item.id !== active?.id) ? labels.next + ' →' : labels.finish}</button>
       </div>}
       {translation === 'NIV' && <p className="heritage-niv-credit">{labels.copyright}</p>}
     </div></div></div>

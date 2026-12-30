@@ -10,7 +10,7 @@
     <%= button_to "Try the new design", profile_design_path, method: :patch, params: { design: "heritage" } %>
   <% end %>
 <% end %>
-<% if heritage_enabled? %><div class="heritage-settings-layout"><nav class="heritage-profile-nav" aria-label="Profile sections"><a href="#profile-personal">Personal information</a><a href="#profile-affiliations">Affiliations</a><a href="#profile-preferences">Practice settings</a><a href="#delete-my-account">Account</a></nav><% end %>
+<% if heritage_enabled? %><div class="heritage-settings-layout"><nav class="heritage-profile-nav" aria-label="Profile sections"><a href="#profile-personal">Personal information</a><a href="#profile-affiliations">Affiliations</a><a href="#profile-preferences">Preferences</a><a href="#delete-my-account">Delete account</a></nav><% end %>
 <div class="entry-form" id="edit-profile-form">
 
 	<%= form_for @user, :url => { :action => "update", :id => @user.id } do |f| %>
@@ -96,19 +96,11 @@
 			</li>
 		</div>
 
-		<div class="profile-section"<% if heritage_enabled? %> id="profile-preferences"<% end %>><h2>Application Settings</h2>
+		<div class="profile-section"<% if heritage_enabled? %> id="profile-preferences"<% end %>><h2><%= heritage_enabled? ? "Preferences" : "Application Settings" %></h2>
 
-			<li>
-				<%= f.label 			:reminder_freq, t('.Reminder frequency') %>
-				<%= f.select			:reminder_freq,
-							[["Daily", 		'Daily'		],
-							["Weekly",		'Weekly'	],
-							["Monthly", 	'Monthly'	],
-							["Quarterly", 	'Quarterly'	],
-							["Annually", 	'Annually'	],
-							["Never", 		'Never'		]]
-							 %>
-			</li>
+			<% if heritage_enabled? %><h3>Practice</h3><% else %>
+			<%= render 'reminder_frequency', f: f %>
+			<% end %>
 
 			<li>
 				<%= f.label 			:time_allocation do %>
@@ -131,11 +123,15 @@
 			<!-- Explanation for Time Allocation setting -->
 			<div style="display:none">
 				<div id="time-alloc-explanation" class="setting-explanation">
+					<% if heritage_enabled? %>
+					<p>We recommend setting your daily target to half the time you have available.</p>
+					<% else %>
 					<h3>Time Allocation</h3>
 					<p>
 						This is the amount of time that you would like to spend memorizing each day. We recommend that you set it at about half the time you think
 						you will be able to spend. Experience has shown that setting realistic goals is vital to successfully implementing a lifetime of memorization.
 					</p>
+					<% end %>
 				</div>
 			</div>
 
@@ -156,6 +152,9 @@
 			<!-- Explanation for Max Repetition Interval setting -->
 			<div style="display:none">
 				<div id="max-rep-explanation" class="setting-explanation">
+					<% if heritage_enabled? %>
+					<p>We recommend a maximum interval of one year. Shorten the interval to review memorized verses more often.</p>
+					<% else %>
 					<h3>Maximum Repetition Interval</h3>
 					<p>
 						As you memorize verses, the interval between review will gradually increase until eventually you should only need to refresh your memory
@@ -165,6 +164,7 @@
 						We recommend that you leave this setting at 1 year. Memverse is designed to enable you to memorize hundreds of verses with a minimum of
 						repetition. If you really want to review memorized verses more frequently, you can lower this setting.
 					</p>
+					<% end %>
 				</div>
 			</div>
 
@@ -197,7 +197,7 @@
 
 			<li>
 				<%= f.label 			:auto_work_load do %>
-					<%=  t('.Add verses as needed') %>
+					<%=  heritage_enabled? ? t('heritage_settings.pending') : t('.Add verses as needed') %>
 					<span><%= link_to (image_tag("blue-icon.png", :width=>"16", :height=>"16")), "#auto-work-load-explanation", :id => "inline" %></span>
 				<% end %>
 				<%= f.check_box 		:auto_work_load %>
@@ -206,6 +206,9 @@
 			<!-- Explanation for Auto Work Load -->
 			<div style="display:none">
 				<div id="auto-work-load-explanation" class="setting-explanation">
+					<% if heritage_enabled? %>
+					<p><%= t('heritage_settings.pending_help') %></p>
+					<% else %>
 					<h3>Add Verses As Needed</h3>
 					<p>
 						If you add more verses than you are able to incorporate into your memorization schedule, Memverse will set the verse status to 'Pending'.
@@ -214,6 +217,7 @@
 					<p>
 						Select this option if you would like Memverse to automatically start reviewing the new verses as your existing ones become memorized.
 					</p>
+					<% end %>
 				</div>
 			</div>
 
@@ -267,6 +271,9 @@
 			<!-- Explanation for Feeback -->
 			<div style="display:none">
 				<div id="show-echo-explanation" class="setting-explanation">
+					<% if heritage_enabled? %>
+					<p><%= t('heritage_settings.feedback_help') %></p>
+					<% else %>
 					<h3>Review Feedback</h3>
 					<p>
 						By default, Memverse will stop showing feedback as you type once a verse is memorized. Select this option if you would like to continue getting
@@ -276,14 +283,22 @@
 						This is a good option to turn on temporarily if you ever fall behind in your memorization schedule as it facilitates recall and speeds up your
 						review session.
 					</p>
+					<% end %>
 				</div>
 			</div>
 
+			<% if heritage_enabled? %>
+			<h3>Privacy</h3>
+			<% end %>
 			<li>
-				<%= f.label 			:show_email, t('.Show email') %>
+				<%= f.label 			:show_email, heritage_enabled? ? 'Show my email address to members who view my profile' : t('.Show email') %>
 				<%= f.check_box 		:show_email %>
 			</li>
 
+			<% if heritage_enabled? %>
+			<h3>Email</h3>
+			<%= render 'reminder_frequency', f: f %>
+			<% end %>
 			<li>
 				<%= f.label 			:newsletters, t('.Receive newsletters') %>
 				<%= f.check_box 		:newsletters %>
@@ -301,7 +316,7 @@
 
 			<div class="delete-button"><!--banner-bottom start-->
 				<ul>
-					<li><%= link_to "Delete my account", registration_path(current_user), data: { confirm: "Are you sure?" }, method: :delete %></li>
+					<li><%= link_to (heritage_enabled? ? "Delete account" : "Delete my account"), registration_path(current_user), data: { confirm: heritage_enabled? ? t("heritage_settings.confirm_delete") : "Are you sure?" }, method: :delete %></li>
 				</ul>
 			</div><!--banner-bottom end-->
             <% if heritage_enabled? %></details><% end %>
@@ -338,8 +353,14 @@
 			e.preventDefault();
 			var href = $(this).attr('href');
 			if (href && href.charAt(0) === '#') {
+				<% if heritage_enabled? %>
+				var content = $(href).children('p').clone();
+				var title = $(this).closest('label').text().trim();
+				openContentModal($('<div>').append(content).html(), $('<div>').text(title).html());
+				<% else %>
 				var content = $(href).html();
 				openContentModal(content, "Setting Information");
+				<% end %>
 			}
 		});
 

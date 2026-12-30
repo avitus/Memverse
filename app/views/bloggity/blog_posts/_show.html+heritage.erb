@@ -17,8 +17,7 @@
 	<br />
 
 	<% if show_comment_count %>
-        <p><%= truncate(Nokogiri::HTML.fragment(strip_tags(blog_post.body)).text, length: 260) %></p>
-        <%= link_to "Read article →", blog_named_link(blog_post), class: "heritage-article-link" %>
+        <p><%= truncate(Nokogiri::HTML.fragment(strip_tags(blog_post.body)).text, length: 260, omission: '…') %></p>
     <% elsif blog_post.fck_created %>
 		<%= sanitize(blog_post.body) -%>
 	<% else %>
@@ -38,8 +37,8 @@
 	<% if blog_logged_in? && (current_user.can_blog?(@blog_id) || current_user.can_moderate_blog_comments?(@blog_id)) %>
 		<% actions = []
 		actions << link_to('Edit', blog_named_link(blog_post, :edit)) if current_user.can_blog?(@blog_id)
-		actions << link_to('Destroy', blog_named_link(blog_post, :destroy), :confirm => 'Are you sure?', :method => :delete) if current_user.can_blog?(@blog_id)
-		actions << link_to('Close commenting', blog_named_link(blog_post, :close), :confirm => 'Are you sure?') if current_user.can_moderate_blog_comments?(@blog_id) && !blog_post.comments_closed?
+		actions << link_to('Delete article', blog_named_link(blog_post, :destroy), data: { confirm: 'Delete this article?' }, method: :delete) if current_user.can_blog?(@blog_id)
+		actions << link_to('Close commenting', blog_named_link(blog_post, :close), data: { confirm: 'Close this article to new comments?' }) if current_user.can_moderate_blog_comments?(@blog_id) && !blog_post.comments_closed?
 		%>
 		<div class="clr"></div>
 		<br />

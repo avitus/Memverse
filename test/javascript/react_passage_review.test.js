@@ -5,7 +5,7 @@ import { PassageReview } from '../../app/javascript/passage_review/PassageReview
 import { saveRating, validatePassages, validateVerses } from '../../app/javascript/passage_review/api';
 
 const labels = { title: 'Passage review', passages: 'Passages', upcoming: 'Upcoming passages', find: 'Find a passage',
-  settingsHelp: 'Reading help', settings: 'Settings', textSize: 'Text size', small: 'Small', medium: 'Medium', large: 'Large',
+  settingsHelp: 'Settings and help', finish: 'Finish and save', settings: 'Settings', textSize: 'Text size', small: 'Small', medium: 'Medium', large: 'Large',
   light: 'Light', dark: 'Dark', lightAppearance: 'Use light appearance', darkAppearance: 'Use dark appearance',
   keyboard: 'Keyboard', instructions: 'Fill the blanks', hints: 'Arrow hints', individual: 'Individual verses', references: 'References',
   ratings: ['Forgot', 'Difficult', 'Fair', 'Good', 'Easy'], bible: 'Holy Bible', romans: 'Romans', psalms: 'The Psalms', niv: 'NIV 1984',
@@ -66,7 +66,8 @@ describe('React passage reader', () => {
     expect(document.querySelector('img')).toBeNull();
     expect(document.querySelector('.heritage-review-count').textContent).toBe('0 of 1 verses rated');
     expect(patches()).toHaveLength(0);
-    expect(document.querySelector('#tools .heritage-passage-picker')).not.toBeNull();
+    expect(document.querySelector('#tools .heritage-passage-picker')).toBeNull();
+    expect(document.querySelector('#tools .heritage-reading-settings summary').textContent).toBe(labels.settingsHelp);
   });
 
   it('unlocks ratings only after blanks are completed and keeps completed ink through saving', async () => {
@@ -136,7 +137,7 @@ describe('React passage reader', () => {
     expect(signal.aborted).toBe(true);
     await act(async () => finish(response([verse(2)])));
     expect(document.querySelector('.passage-title').textContent).toBe('Psalm 1:1');
-    expect(document.querySelector('.heritage-queue-count').textContent).toBe('2');
+    expect(document.querySelector('.heritage-queue-count').textContent).toBe('1');
     fetch.mockRejectedValueOnce(new Error('Offline')); await click('Psalm 2:1');
     expect(document.querySelector('[role="alert"]').textContent).toContain('Load failed');
     fetch.mockResolvedValueOnce(response([verse(2)])); await click('Retry');
@@ -146,7 +147,7 @@ describe('React passage reader', () => {
 
   it('saves progress only after the final passage and retries progress independently of ratings', async () => {
     await start(); fetch.mockResolvedValueOnce(response({ rating: rating(4) })); await rate(4);
-    fetch.mockRejectedValueOnce(new Error('Offline')); await click('Next passage →');
+    fetch.mockRejectedValueOnce(new Error('Offline')); await click('Finish and save');
     expect(navigate).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain('Progress failed');
     fetch.mockResolvedValueOnce(response({ saved: true })); await click('Retry');
@@ -162,16 +163,14 @@ describe('React passage reader', () => {
     expect(navigate).toHaveBeenCalledWith('/progress'); expect(patches()).toHaveLength(0);
   });
 
-  it('filters passages and retains reading size and theme while switching', async () => {
+  it('filters passages and retains reading size while switching', async () => {
     await start([verse()], [passage(1), passage(2), passage(3)]);
     await change('.heritage-queue-search', '3:1');
     expect([...document.querySelectorAll('.passage-list li')].filter(item => !item.hidden).map(item => item.textContent)).toEqual(['Psalm 3:1']);
-    await change('#passage-reading-size', 'large'); await click('Dark');
-    expect(document.body.dataset.readingSize).toBe('large'); expect(document.body.dataset.theme).toBe('dark');
-    expect(localStorage.getItem('memverse-heritage-theme')).toBe('dark');
+    await change('#passage-reading-size', 'large');
+    expect(document.body.dataset.readingSize).toBe('large');
     fetch.mockResolvedValueOnce(response([verse(3)])); await click('Psalm 3:1');
     expect(document.querySelector('#passage-reading-size').value).toBe('large');
-    expect(document.body.dataset.theme).toBe('dark');
   });
 
   it('aborts pending reads and disconnects layout observation when leaving the page', async () => {

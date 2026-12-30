@@ -260,10 +260,11 @@ class QuizSession
     public_fields = case question.question_type
                     when 'mcq'
                       question.attributes.slice('mc_question', 'mc_option_a', 'mc_option_b', 'mc_option_c', 'mc_option_d')
-                    when 'reference'
-                      { q_passages: question.passage_translations.to_h.slice(translation) }
-                    when 'recitation'
-                      { q_ref: question.passage }
+                    when 'reference', 'recitation'
+                      passages = question.passage_translations.to_h.compact_blank
+                      # Only pass the translation codes for recitation. Its text is the answer.
+                      prompt = question.question_type == 'reference' ? { q_passages: passages.slice(translation) } : { q_ref: question.passage }
+                      prompt.merge(q_translations: passages.keys)
                     end
     return unless public_fields
 

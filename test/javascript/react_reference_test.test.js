@@ -6,8 +6,8 @@ import { scoreAnswer, nextGrade } from '../../app/javascript/reference_test/scor
 import { memverseLib } from './helpers';
 
 const labels = { title: 'Reference test', progress: 'Progress', question: 'Question', reference: 'Reference',
-  formatHelp: 'Enter a reference', submit: 'Check reference', recall: 'Reference recall', dueOne: 'reference due today', dueOther: 'references due today',
-  answered: 'answered', historyEmpty: 'Your first answer will appear here.',
+  formatHelp: 'Enter a reference', submit: 'Check reference', recall: 'Running reference score', weighting: 'Previous 90%, latest 10%', dueOne: 'reference due today', dueOther: 'references due today',
+  answered: 'answered', alternate: 'This verse also appears at',
   extraPractice: 'Keep practicing', history: 'Prior questions', yourAnswer: 'Your answer', noAnswer: 'No answer',
   scores: { 0: 'Incorrect', 1: 'Correct book', 5: 'Correct chapter', 10: 'Perfect' }, loading: 'Loading', saving: 'Saving',
   loadError: 'Load failed', retry: 'Retry', saveError: 'Save uncertain; reload', reload: 'Reload', empty: 'No active references', add: 'Add verses' };
@@ -37,11 +37,12 @@ afterEach(async () => { await act(async () => root.unmount()); vi.unstubAllGloba
 
 describe('Reference scoring compatibility', () => {
   it.each([['Psalm 117:1', 10], ['Ps 117:2', 5], ['Psalm 1:1', 1], ['John 1:1', 0], ['', 0], ['not a reference', 0]])('scores %s as %i', (guess, expected) => {
-    expect(score(guess, question())).toBe(expected);
+    expect(score(guess, question())).toEqual({ points: expected, alternate: null });
   });
   it('takes the best alternate match and preserves the rounded rolling grade', () => {
-    expect(score('John 1:1', question(1, { alt_refs: ['Jn 1:1', 'bad ref'] }))).toBe(10);
-    expect(score('John 1:2', question(1, { alt_refs: ['Jn 1:1'] }))).toBe(5);
+    expect(score('John 1:1', question(1, { alt_refs: ['Jn 1:1', 'bad ref'] }))).toEqual({ points: 10, alternate: 'Jn 1:1' });
+    expect(score('John 1:2', question(1, { alt_refs: ['Jn 1:1'] }))).toEqual({ points: 5, alternate: 'Jn 1:1' });
+    expect(score('Psalm 117:2', question(1, { alt_refs: ['Ps 117:3'] })).alternate).toBeNull();
     expect([nextGrade(10, 10), nextGrade(19, 5), nextGrade(23, 1), nextGrade(22, 0)]).toEqual([19, 23, 22, 20]);
   });
 });
@@ -55,7 +56,8 @@ describe('React Reference Test', () => {
     expect(document.querySelectorAll('datalist option')).toHaveLength(3);
     expect(Number(document.querySelector('[role=meter]').getAttribute('aria-valuenow'))).toBe(10);
     expect(document.querySelector('#reference-question-heading').textContent).toBe('Question 1');
-    expect(document.querySelector('.history-empty').textContent).toBe(labels.historyEmpty);
+    expect(document.querySelector('.history-empty')).toBeNull();
+    expect(document.body.textContent).toContain(labels.weighting);
     expect(document.querySelector('.recall-due').textContent).toBe('1 reference due today');
     await answer('Psalm 117:1');
     expect(document.querySelector('input').dataset.valid).toBe('true');
