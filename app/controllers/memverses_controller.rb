@@ -1310,8 +1310,7 @@ class MemversesController < ApplicationController
       session[:memverse] = @mv.id
     else
       # Otherwise, find the verse with the shortest test_interval i.e. a new or difficult verse
-      @mv = current_user.memverses.active.where("last_tested < ?", Date.today).
-              order("test_interval ASC").first
+      @mv = practice_candidates.first
 
       if !@mv.nil? # We've found a verse
 
@@ -1332,8 +1331,7 @@ class MemversesController < ApplicationController
       else
         # There are no more verses to be tested today
         flash[:notice] = "You have been through all your memory verses for today."
-        @mv             = nil # clear out the loaded memory verse
-        redirect_to root_path
+        return redirect_to root_path
       end
 
     end
@@ -1346,7 +1344,13 @@ class MemversesController < ApplicationController
     end
 
     # --- Load upcoming verses ---
-    @upcoming_verses = current_user.upcoming_verses(limit = 15, mode = "drills" )
+    if helpers.heritage_enabled?
+      @upcoming_verses = practice_preview
+      @prompts = @mv.mnemonic_if_req.presence
+      @prompts = nil if @prompts == '-'
+    else
+      @upcoming_verses = current_user.upcoming_verses(15, 'drills')
+    end
 
   end
 
@@ -1414,6 +1418,17 @@ class MemversesController < ApplicationController
   end
 
   private
+
+  def practice_candidates
+    current_user.memverses.active.where('last_tested < ?', Date.today).order(test_interval: :asc)
+  end
+
+  # Practice continues the current passage before choosing another verse by interval.
+  def practice_preview(limit = 14)
+    ids = Array(session[:mv_queue]).first(limit)
+    queued = current_user.memverses.includes(:verse).in_order_of(:id, ids).to_a
+    queued + practice_candidates.where.not(id: [@mv.id, *ids]).includes(:verse).limit(limit - queued.size).to_a
+  end
 
   def memorization_message(mv)
     msg = "Congratulations. You have memorized #{mv.verse.ref}."

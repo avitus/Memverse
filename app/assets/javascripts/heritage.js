@@ -236,3 +236,62 @@ document.addEventListener('click', function (event) {
   }
   demo.querySelector('[role="status"]').textContent = message;
 });
+
+document.addEventListener('DOMContentLoaded', function () {
+  var form = document.querySelector('.practice #mark_drill');
+  if (!form) return;
+
+  var input = form.querySelector('textarea');
+  var answer = form.querySelector('#practice-answer span').textContent;
+  var reveal = form.querySelector('[aria-controls="practice-answer"]');
+  var prompts = form.querySelector('#practice-prompts');
+  var echo = form.dataset.echo === 'true';
+  var feedback = form.querySelector('.practice-echo');
+  var words = feedback.querySelector('p');
+  var status = feedback.querySelector('[role="status"]');
+  var waiting = status.textContent;
+  var length = splitByWords(answer).length;
+
+  function expand(button, open) {
+    button.setAttribute('aria-expanded', String(open));
+    button.querySelector('span').textContent = open ? button.dataset.hide : button.dataset.show;
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+    if (button === reveal) feedback.hidden = open;
+  }
+
+  function compare() {
+    // Hiding the prompt does not change which answers qualify for first-letter entry.
+    var result = verseFeedback(answer, input.value, echo, !prompts, true);
+    var showWords = echo && input.value.trim() !== '';
+    var message = waiting;
+    if (result.correct) {
+      message = '✓ ' + status.dataset.correct;
+      expand(reveal, false);
+    } else if (showWords) {
+      message = splitByWords(input.value).length > length ? status.dataset.extra : status.dataset.feedback;
+    }
+    if (status.textContent !== message) status.textContent = message;
+    words.hidden = !showWords;
+    words.querySelector('span').textContent = showWords ? result.feedtext : '';
+    feedback.dataset.correct = String(result.correct);
+    reveal.hidden = result.correct;
+  }
+
+  form.querySelectorAll('.practice-tools button').forEach(function (button) {
+    button.addEventListener('click', function () {
+      expand(button, button.getAttribute('aria-expanded') !== 'true');
+    });
+  });
+  form.querySelector('#practice-retry').addEventListener('click', function () {
+    input.value = '';
+    expand(reveal, false);
+    compare();
+    input.focus();
+  });
+  input.addEventListener('input', function (event) {
+    if (!event.isComposing) compare();
+  });
+  input.addEventListener('compositionend', compare);
+  compare();
+  if (window.matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
+});

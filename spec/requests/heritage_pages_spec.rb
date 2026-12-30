@@ -21,6 +21,26 @@ RSpec.describe 'Heritage staging pages', type: :request do
     expect(header.css('a').map { |link| link['href'] }).not_to include(search_verse_path)
   end
 
+  it 'previews unpracticed verses even when review is later and preserves the Classic drill' do
+    member = FactoryBot.create(:user, auto_work_load: false)
+    current = FactoryBot.create(:memverse, user: member)
+    upcoming = FactoryBot.create(:memverse, user: member)
+    FactoryBot.create(:memverse, user: member)
+    current.update_columns(last_tested: Date.today - 1)
+    upcoming.update_columns(last_tested: Date.today - 1, next_test: Date.today + 3, test_interval: 5)
+    sign_in member
+    get drill_verse_path, params: { verseguess: '</textarea><b>Draft</b>' }
+    practice = Nokogiri::HTML(response.body).at_css('.practice')
+    expect(practice.at_css('h1').text).to eq(current.verse.ref_long)
+    expect(practice.css('li').map(&:text)).to eq([upcoming.verse.ref_long])
+    expect(practice.at_css('textarea').text.strip).to eq('</textarea><b>Draft</b>')
+
+    ENV['MEMVERSE_HERITAGE'] = '0'
+    get drill_verse_path
+    expect(response.body).to include('id="mark_drill"', 'observe_field')
+    expect(response.body).not_to include('practice-sheet')
+  end
+
   it 'exposes discovery, a no-account review, and help from public pages' do
     get root_path
     destinations = Nokogiri::HTML(response.body).css('a').map { |link| link['href'] }

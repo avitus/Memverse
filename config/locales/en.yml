@@ -242,6 +242,17 @@ en:
     close: "Close"
     javascript_required: "Please enable JavaScript to learn a verse."
     queued: "Queued"
+  verse_practice:
+    title: "Verse practice"
+    show_verse: "Show verse"
+    hide_verse: "Hide verse"
+    initials: "Type the verse or enter first letters with spaces between them"
+    waiting: "Matching words will appear here as you type."
+    feedback: "Feedback"
+    extra: "Check for extra words."
+    retry: "Try again"
+    next: "Next verse"
+    upcoming: "Upcoming verses"
   daily_review:
     title: "Daily verse review"
     help: "Review help and keyboard shortcuts"

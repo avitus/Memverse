@@ -90,6 +90,7 @@ and existing server actions.
 | Memory verse detail · Heritage | `/memory_verse/:id` | 477309810883305472 / 488857844981051392 |
 | Progress | `/progress` | 469897030748221440 / 488857851134095360 |
 | Add verses | `/add_verse` | 469904081952063488 / 488857833685786624 |
+| Practice · Heritage | `/drill_verse` | 488911549013041152 / 488911549013041153 |
 | Learn · Fading cues | `/learn` | 488760960325136384 / 488861849668952064 |
 | Passage review | `/review` | 462399451038912512 / 488858676896083968 |
 | Sign in | `/users/sign_in` | 469907834654568448 / 488857588033785856 |
@@ -273,6 +274,23 @@ The legacy page and its tour remain available outside Heritage.
 
 Run `npm run build:daily-review` and commit
 `vendor/assets/javascripts/heritage_daily_review.js` with source changes.
+
+### Verse practice
+
+The Heritage `/drill_verse` page keeps the previous verse, prompts and answer
+in one reading column. Show verse temporarily replaces the live feedback.
+Try again clears the attempt and hides the answer without advancing. Learn a verse
+opens the separate four-step exercise.
+
+The Rails form uses `verseFeedback` in plain-text mode. First-letter entry is
+available when the verse has no prompts. Hiding prompts during an attempt keeps
+full-word matching in effect. With feedback disabled, the page still confirms
+a correct attempt without displaying the answer.
+
+Upcoming verses previews up to 14 references, starting with the remaining
+passage and then other practice candidates by interval. Next verse posts to
+`/mark_drill` even with an incomplete attempt. It updates the practice date
+without rating the verse or rescheduling review. Classic keeps its original form.
 
 ### Learn a Verse
 
