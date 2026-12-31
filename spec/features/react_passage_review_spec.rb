@@ -50,6 +50,32 @@ RSpec.describe 'React passage review flow', type: :feature, js: true do
     expect(verses.map { |mv| mv.reload.attempts }).to eq([1, 1])
   end
 
+  it 'keeps wrapped references in separate full-width rows in Other passages' do
+    user = FactoryBot.create(:user, auto_work_load: false)
+    [3, 4, 5].each do |chapter|
+      verse = FactoryBot.create(:verse, book: '1 Thessalonians', book_index: 52, chapter: chapter, versenum: 11)
+      FactoryBot.create(:memverse, user: user, verse: verse)
+    end
+    browser = page.driver.browser
+    browser.execute_cdp('Emulation.setDeviceMetricsOverride', width: 390, height: 800, deviceScaleFactor: 1, mobile: false)
+    login_as(user, scope: :user)
+    visit passage_review_path
+    find('.heritage-passage-picker summary').click
+    panel = find('.heritage-passage-picker .upcoming')
+    expect(panel.evaluate_script('this.getBoundingClientRect().right')).to be <= 390
+
+    list = panel.find('.passage-list')
+    # Force the reference onto two lines even with compact system fonts.
+    list.execute_script("this.style.width = '140px'")
+    first, second = list.all('button', count: 2)
+    expect(first.evaluate_script('this.offsetHeight')).to be > 44
+    expect(first.evaluate_script('this.offsetWidth')).to eq(list.evaluate_script('this.clientWidth'))
+    first_bottom = first.evaluate_script('this.getBoundingClientRect().bottom')
+    expect(first_bottom).to be <= second.evaluate_script('this.getBoundingClientRect().top')
+  ensure
+    browser&.execute_cdp('Emulation.clearDeviceMetricsOverride')
+  end
+
   it 'keeps the passage and rating controls steady while a rating is saving' do
     user = FactoryBot.create(:user)
     FactoryBot.create(:memverse, user: user, verse: FactoryBot.create(:verse, chapter: 117, text: 'Wilderness by a river.'))

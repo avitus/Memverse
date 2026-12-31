@@ -221,7 +221,7 @@
   .heritage-passage-picker[open] summary { background:var(--mv-surface); color:var(--mv-action); }
   .heritage-passage-picker .upcoming { position:absolute; right:0; top:100%; z-index:10; width:280px; max-width:calc(100vw - 88px); margin:4px 0 0; padding:8px; border:1px solid var(--mv-border); border-radius:6px; background:var(--mv-surface); box-shadow:0 8px 24px rgba(37,59,84,.12); }
   .heritage-passage-picker .passage-list { list-style:none; margin:0; padding:0; max-height:320px; overflow-y:auto; }
-  .heritage-passage-picker .upcoming-verse-ref { width:100%; height:auto; margin:0; padding:0; background:none; }
+  .heritage-passage-picker .passage-list > li { width:100%; height:auto; padding:0; }
   .heritage-passage-picker button { display:block; width:100%; min-height:44px; padding:10px 12px; border:0; text-align:left; color:var(--mv-ink); background:transparent; font:14px/24px Arial,sans-serif; }
   .heritage-passage-picker button:hover,.heritage-passage-picker button:focus-visible { background:var(--mv-bg); color:var(--mv-action); }
   .heritage-passage-picker button:focus-visible { outline-offset:-2px; }
@@ -309,8 +309,8 @@
   }
   .heritage-footer { display:none; }
   @media(max-width:700px) {
-    .heritage-review-tools { gap:4px 12px; flex-wrap:wrap; justify-content:flex-end; }
-    .heritage-passage-picker .upcoming { left:0; right:auto; }
+    .heritage-review-tools { position:relative; gap:4px 12px; flex-wrap:wrap; justify-content:flex-end; }
+    .heritage-passage-picker { position:static; }
     --reading-size: 20px;
     &[data-reading-size="small"] { --reading-size:18px; }
     &[data-reading-size="large"] { --reading-size:24px; }

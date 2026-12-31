@@ -105,7 +105,7 @@ and existing server actions.
 | Add verses | `/add_verse` | 469904081952063488 / 488857833685786624 |
 | Practice · Heritage | `/drill_verse` | 488911549013041152 / 488911549013041153 |
 | Learn · Fading cues | `/learn` | 488760960325136384 / 488861849668952064 |
-| Passage review | `/review` | 462399451038912512 / 489264979120365568 |
+| Passage review | `/review` | 462399451038912512 / 489278285008744448 |
 | Sign in | `/users/sign_in` | 469907834654568448 / 488857588033785856 |
 | Create account | `/users/sign_up` | 469907844456681472 / 488857596019744768 |
 | Forgot password | `/users/password/new` | 469907849682780160 / 488857610695618560 |
@@ -410,6 +410,8 @@ increased the score over the primary reference.
 
 The Heritage `/review` page mounts `app/javascript/passage_review/reader.jsx` and
 renders Other passages and Settings and help below the main menu through a React portal.
+In Other passages, each button fills the list width and its row grows with wrapped
+references. On phones the dropdown aligns with the right edge of the review toolbar.
 React owns passage selection, incomplete-passage requeueing, rating controls,
 reading size and completion. The main menu owns the theme. The existing `VerseWords` and `PassageWord`
 components preserve stable word widths, flexible matching, hints, composition
