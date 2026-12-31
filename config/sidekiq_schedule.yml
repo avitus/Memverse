@@ -64,3 +64,8 @@ schedule_subsection_passages:
   queue: low           # Low priority - infrequent maintenance
   active_job: false    # Explicitly mark as Sidekiq::Worker
 
+schedule_registration_conversions:
+  cron: "* * * * * UTC"
+  class: "DeliverRegistrationConversions"
+  queue: default
+  active_job: false

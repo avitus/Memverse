@@ -6,8 +6,9 @@ Analytics snippet and the only usage data was in server logs.
 
 ## What is tracked
 
-Analytics are first-party, server-side, via the `ahoy_matey` gem. Nothing is sent to a
-third party. Visitors are identified by two first-party cookies (`ahoy_visitor`,
+First-party analytics use the server-side `ahoy_matey` gem. Ahoy data stays in MySQL.
+OpenAI registration measurement is separate and off by default.
+Visitors are identified by two first-party cookies (`ahoy_visitor`,
 `ahoy_visit`; the cookieless mode was rejected because it merges people behind one
 network and can attach one user's events to another user's visit). IPs are stored masked.
 Logged-in activity is attributed by `user_id`, set on the visit at sign-in and on the
@@ -37,6 +38,46 @@ JSON/XHR calls to tracked controllers.
 
 Configuration lives in `config/initializers/ahoy.rb`. Models are `Ahoy::Visit` and
 `Ahoy::Event` (`app/models/ahoy/`).
+
+### OpenAI registration measurement
+
+Devise records one `registration_completed` when it saves a new web account, before
+email confirmation. Visits, failed submissions, confirmation links, subsequent logins
+and API-created accounts do not generate conversions. The signup form is unchanged.
+
+1. In Memverse's Ads Manager account, use the Web source matching
+   `RegistrationConversion.pixel_id`. Turn off automatic advanced matching to prevent
+   the SDK from collecting hashed contact information. Choose the standard
+   **Registration Completed** event for that source.
+   Use a dedicated Conversions API key. Never reuse another advertiser's source or key.
+2. Before enabling, check applicable notices, permission to measure, and the
+   [Conversion Terms](https://openai.com/policies/conversion-terms/). Do not enable
+   where the registration itself would disclose prohibited information or where required
+   consent is missing. The integration honors Global Privacy Control and Do Not Track
+   request headers. Those signals do not collect consent.
+3. Run the database migration. Set `OPENAI_AD_CONVERSION` in the private
+   production environment for Rails and Sidekiq. Restart the web, worker and scheduler
+   processes. The public Pixel ID is in the model. Development, test and staging
+   cannot emit events even when a key is present.
+4. Check a genuine signup in the source's Event Stream. Match the event ID across
+   the [Pixel](https://developers.openai.com/ads/measurement-pixel) and
+   [Conversions API](https://developers.openai.com/ads/conversions-api). Receipt alone
+   does not establish attribution. Attach the event to the campaign before launch.
+
+The homepage and signup page retain the original `oppref` click reference for up to
+30 days in an encrypted, HTTP-only cookie. Signup consumes it and passes it through
+the redirect so the Pixel can attribute the same click. A five-minute, single-use
+session marker limits the SDK to the first eligible return to the homepage. Both
+channels opt out of future personalization. The SDK may set first-party attribution
+cookies. The application sends no user ID, email, name, verse data or Ahoy properties.
+
+The MySQL `registration_conversions` outbox holds a random event ID, source ID,
+optional click reference and delivery times. Each minute Sidekiq attempts up to 25
+due events. Successful delivery deletes the row. Failures retain the event ID and
+original time with a delay of one minute to one hour. The enabled worker discards
+events after seven days and never forwards queued events to a different pixel.
+Check the worker log for `[ads]` warnings. Removing the key disables both channels
+after restart, including delivery of pending events.
 
 ### Swapping the provider
 

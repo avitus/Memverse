@@ -66,6 +66,7 @@ RailsAdmin.config do |config|
   
   # Keep member design choices in Profile and avoid Thredded routing conflicts.
   config.excluded_models = [
+    'RegistrationConversion',
     'HeritagePreference',
     'Thredded::UserDetail',
     'Thredded::UserPreference',

@@ -14,4 +14,5 @@
 //= require best_in_place
 //= stub heritage
 //= stub heritage_collection
+//= stub registration_pixel
 //= require_tree .

@@ -1,4 +1,5 @@
 class HomeController < ApplicationController
+  include RegistrationTracking
 
   before_action :authenticate_user!, :except => :index
 
@@ -25,6 +26,7 @@ class HomeController < ApplicationController
     # MissingTemplate 500 (Sentry MEMVERSE-9E)
     respond_to do |format|
       format.html do
+        prepare_registration_pixel
         if helpers.heritage_enabled?
           render :heritage, layout: 'application'
         else

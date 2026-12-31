@@ -46,7 +46,7 @@ process by hand with `bundle exec sidekiq -C config/sidekiq.yml`.
 |---|---|
 | `critical` | `KnowledgeQuiz`, `ScheduledQuiz` (live quiz, time-sensitive) |
 | `high` | `SendReminders`, `ForumReviewNotifier` |
-| `default` | `UpdateMetrics`, `VerseWebCheck`, anything enqueued without a queue, Active Job |
+| `default` | `UpdateMetrics`, `DeliverRegistrationConversions`, `VerseWebCheck`, anything enqueued without a queue, Active Job |
 | `low` | `RefreshTagCloud`, `UpdateSubsections`, `SubsectionPassages` |
 | `scheduler` | reserved for the scheduler process; nothing is enqueued to it today |
 
@@ -87,6 +87,7 @@ All workers are plain `Sidekiq::Worker` classes, not Active Job classes.
 | `SendReminders` | high | no | cron hourly | Deletes 2-day-old unconfirmed users, then emails up to 8 progression reminders. See [EMAIL.md](./EMAIL.md). |
 | `ForumReviewNotifier` | high | no | cron daily 08:00 UTC | Tells admins about forum posts awaiting moderation. Retry is off because failures flooded the log. |
 | `UpdateMetrics` | default | yes | cron daily 12:00 UTC | `DailyStats.update` for the admin metrics. |
+| `DeliverRegistrationConversions` | default | MySQL outbox | cron every minute | Sends due [registration events](./ANALYTICS.md#openai-registration-measurement) when enabled. |
 | `RefreshTagCloud` | low | no | cron 1 Mar / 1 Sep 01:05 UTC | Rebuilds the verse tag cloud. |
 | `UpdateSubsections` | low | no | cron 1 Mar / 1 Sep 01:05 UTC | Recomputes `subsection_end` probabilities for passage verses. |
 | `SubsectionPassages` | low | no | cron 2 Mar / 2 Sep 01:05 UTC | Auto-subsections active users' passages, using the day-old probabilities. |
@@ -96,7 +97,7 @@ Run any worker once from a console with `WorkerName.perform_async(args)` (or `pe
 
 ## Production schedule (`config/sidekiq_schedule.yml`)
 
-Eight entries, all in UTC, all `active_job: false`:
+Nine entries, all in UTC, all `active_job: false`:
 
 | Entry | Cron | Class | Queue |
 |---|---|---|---|
@@ -106,6 +107,7 @@ Eight entries, all in UTC, all `active_job: false`:
 | `schedule_refresh_tag_cloud` | `5 1 1 3,9 * UTC` | `RefreshTagCloud` | low |
 | `schedule_send_reminders` | `0 * * * * UTC` | `SendReminders` | high |
 | `schedule_update_metrics` | `0 12 * * * UTC` | `UpdateMetrics` | default |
+| `schedule_registration_conversions` | `* * * * * UTC` | `DeliverRegistrationConversions` | default |
 | `schedule_update_subsections` | `5 1 1 3,9 * UTC` | `UpdateSubsections` | low |
 | `schedule_subsection_passages` | `5 1 2 3,9 * UTC` | `SubsectionPassages` | low |
 
@@ -130,7 +132,7 @@ These rules each come from a production incident; `spec/config/sidekiq_schedule_
    iOS user and awards a badge.
 5. **Pin every cron line to UTC** (`... UTC`), as above.
 
-The scheduler logs `[SIDEKIQ SCHEDULER] Loaded 8 scheduled jobs:` followed by one line per entry at
+The scheduler logs `[SIDEKIQ SCHEDULER] Loaded 9 scheduled jobs:` followed by one line per entry at
 boot; a worker logs `[SIDEKIQ WORKER] This process will NOT handle cron jobs`.
 
 ## Production (martial-eagle)
@@ -176,7 +178,7 @@ tail -f /home/avitus/memverse.com/shared/log/sidekiq_worker_1.log
 cd /home/avitus/memverse.com/current && /home/avitus/.rvm/bin/rvm 3.2.6 do bundle exec rails runner -e production 'puts Sidekiq::Cron::Job.all.map(&:name)'
 ```
 
-The last command must print each of the eight names once.
+The last command must print each of the nine names once.
 
 ## Monitoring
 
@@ -195,7 +197,7 @@ The last command must print each of the eight names once.
 
 | Symptom | Check |
 |---|---|
-| Cron jobs not firing | Is `sidekiq-scheduler` active? Does its log show `Loaded 8 scheduled jobs`? Does `Sidekiq::Cron::Job.all` list them with `status: enabled`? |
+| Cron jobs not firing | Is `sidekiq-scheduler` active? Does its log show `Loaded 9 scheduled jobs`? Does `Sidekiq::Cron::Job.all` list them with `status: enabled`? |
 | A job fires more often than scheduled | More than one scheduler process, or a stale `source: "dynamic"` job in Redis (destroy it by hand). |
 | Jobs queued but not processed | Workers down, or the job's queue is not in `sidekiq_workers.yml`. |
 | `deliver_later` mail runs in the web process | `config.active_job.queue_adapter` is not `:sidekiq`. |

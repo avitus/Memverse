@@ -107,13 +107,20 @@ postmark:
 variable on the server; `secrets.yml` is gone. `POSTMARK_API_TOKEN` in the environment overrides the
 credential if set (`config/environments/production.rb`), but nothing sets it in production.
 
+For [registration tracking](./ANALYTICS.md#openai-registration-measurement), inject the
+Doppler secret `OPENAI_AD_CONVERSION` into both the production Passenger app and the
+Sidekiq worker services. The checked-in Capistrano tasks do not sync Doppler. An export
+in the deploy shell alone does not reach the running services. Use the host's private
+environment configuration and restart the processes after changes. Verify presence
+without printing the value. The scheduler only enqueues jobs and needs no key.
+
 To install a new master key: `scp config/master.key avitus@64.23.176.115:memverse.com/shared/config/`,
 then `cap production deploy:check:credentials`.
 
 ## After a deploy
 
 - `https://www.memverse.com`: sign in, review a verse, open `/forum` and `/blog`.
-- `cap production sidekiq:multi:status`; the scheduler log should show `Loaded 8 scheduled jobs`.
+- `cap production sidekiq:multi:status`; the scheduler log should show `Loaded 9 scheduled jobs`.
 - Sentry for new issue types; `shared/log/production.log` and `/var/log/nginx/memverse_error.log` on the host.
 - Search: `systemctl is-active memverse-searchd` and a verse search in the UI.
 

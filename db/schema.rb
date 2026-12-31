@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_11_000000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_31_180000) do
   create_table "active_storage_attachments", charset: "utf8mb3", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -580,6 +580,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_11_000000) do
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
     t.index ["item", "table", "month", "year"], name: "index_rails_admin_histories"
+  end
+
+  create_table "registration_conversions", charset: "utf8mb3", force: :cascade do |t|
+    t.string "event_id", limit: 36, null: false
+    t.string "pixel_id", null: false
+    t.string "oppref", limit: 2048
+    t.datetime "created_at", null: false
+    t.datetime "next_attempt_at", null: false
+    t.index ["event_id"], name: "index_registration_conversions_on_event_id", unique: true
+    t.index ["next_attempt_at"], name: "index_registration_conversions_on_next_attempt_at"
   end
 
   create_table "roles", id: :integer, charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|

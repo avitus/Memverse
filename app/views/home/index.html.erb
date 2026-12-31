@@ -33,6 +33,7 @@
 
 <!-- Main Javascript Manifest -->
 <%= javascript_include_tag "application" %>
+<%= render 'home/registration_pixel' if @registration_pixel %>
 
 <!--[if IE 6]>
 <style type="text/css">
