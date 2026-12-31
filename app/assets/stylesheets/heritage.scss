@@ -566,13 +566,13 @@
 
 .mv-heritage .community-menu {
   font: 14px/24px var(--mv-sans, Arial, sans-serif);
-  summary { white-space: nowrap; }
   .community-signal {
     padding: 3px 6px;
     border-radius: 4px;
     background: var(--mv-copper-soft);
     color: var(--mv-action);
     font-size: 12px;
+    line-height: normal;
   }
   .community-links {
     width: 160px;

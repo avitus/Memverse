@@ -1,7 +1,3 @@
-.mv-heritage .heritage-header nav a[aria-current=location] {
-  color: var(--mv-action); border-bottom: 2px solid var(--mv-action);
-}
-
 // Single memory verse, pinned Heritage canvas. The shared shell owns appearance and navigation.
 .mv-heritage .verse-detail {
   color: var(--mv-ink);

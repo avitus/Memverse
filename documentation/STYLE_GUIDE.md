@@ -35,6 +35,11 @@ controls. Native selects reserve 40px on the right and inset their chevron 14px.
 controls have at least 44px targets and visible focus. The appearance control persists only
 in the browser.
 
+The signed-in header centers links, menu labels and the appearance button on the same line.
+The Community and Account summaries use 12px of padding above and below a 20px line.
+An inset underline marks the current page or section without moving its label.
+On narrow screens, wrap whole controls so each menu label stays with its arrow.
+
 Flash feedback uses `layouts/_heritage_flashes.html.erb` and `_heritage_flashes.scss`.
 Notice/success messages use sage, error/alert messages use the design-system error tokens,
 information uses blue, and warnings use copper. Use sentence case, 14px Arial, 16px padding,

@@ -112,8 +112,9 @@
   .mv-status a[data-status=Learning] { color:var(--mv-action); }
   .mv-status a[data-status=Pending] { color:var(--mv-purple); }
   .heritage-header-actions .heritage-secondary { background:var(--mv-soft); color:var(--mv-brand); }
-  @media(max-width:1000px) { .heritage-header { flex-wrap:wrap; } .heritage-header nav { order:3; width:100%; justify-content:space-between; margin-left:0; gap:12px; } }
-  @media(max-width:600px) { .heritage-header { padding:16px 24px; } .heritage-header nav { flex-wrap:wrap; justify-content:flex-start; gap:8px 18px; } .heritage-header-actions { margin-left:auto; } .heritage-header-actions .heritage-secondary { display:none; } }
+  @media(max-width:1100px) { .heritage-header nav { gap:12px; } }
+  @media(max-width:1000px) { .heritage-header { flex-wrap:wrap; } .heritage-header nav { order:3; width:100%; flex-wrap:wrap; justify-content:space-between; margin-left:0; } }
+  @media(max-width:600px) { .heritage-header { padding:16px 24px; } .heritage-header nav { justify-content:flex-start; gap:8px 18px; } .heritage-header-actions { margin-left:auto; } .heritage-header-actions .heritage-secondary { display:none; } }
 }
 .mv-heritage {
   .add-verse-button a,.quick-start-add-section a.quick-start-add-button,.add-chapter-button { background:var(--mv-action); color:#fff; border-color:var(--mv-action); }
