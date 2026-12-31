@@ -50,6 +50,37 @@ RSpec.describe 'React passage review flow', type: :feature, js: true do
     expect(verses.map { |mv| mv.reload.attempts }).to eq([1, 1])
   end
 
+  it 'keeps the passage and rating controls steady while a rating is saving' do
+    user = FactoryBot.create(:user)
+    FactoryBot.create(:memverse, user: user, verse: FactoryBot.create(:verse, chapter: 117, text: 'Wilderness by a river.'))
+    login_as(user, scope: :user)
+    visit passage_review_path
+    complete_words
+
+    # Hold the request so the intermediate layout is observable even on localhost.
+    page.execute_script(<<~JS)
+      const original = window.fetch.bind(window);
+      const pending = new Promise(resolve => { window.releaseRating = resolve; });
+      window.fetch = async (url, options) => {
+        if (options?.method === 'PATCH') await pending;
+        return original(url, options);
+      };
+    JS
+    paragraph = find('.reading-paragraph')
+    position = 'this.getBoundingClientRect().top'
+    initial_top = paragraph.evaluate_script(position)
+    button = find('button[aria-label="Verse 1, 4 of 5, Good"]')
+    button.click
+    expect(page).to have_css('.heritage-review-status', text: 'Saving your rating')
+    expect(button).to be_disabled
+    expect(button.evaluate_script('getComputedStyle(this).opacity')).to eq('1')
+    expect(paragraph.evaluate_script(position)).to eq(initial_top)
+
+    page.execute_script('window.releaseRating()')
+    expect(page).to have_css('.saved-grade', text: '4')
+    expect(paragraph.evaluate_script(position)).to eq(initial_top)
+  end
+
   it 'recovers a lost save response without counting another attempt and keeps reading settings usable' do
     user = FactoryBot.create(:user)
     mv = FactoryBot.create(:memverse, user: user, verse: FactoryBot.create(:verse, chapter: 117, text: 'Wilderness by a river.'))

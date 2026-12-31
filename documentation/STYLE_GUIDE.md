@@ -63,7 +63,9 @@ to the rating scale. Classic uses the original inline inputs, the shared `word_w
 with an eight-pixel buffer, and the original scrolling and rating controls. Keep the mobile
 viewport tag and Heritage assets specific to the responsive design so Classic continues to
 fit its fixed-width layout on phones.
-Passage review centers the heading over the continuous Scripture column. When the last blank in a verse is filled, its 1–5 scale appears in the right margin at the end of the verse. A saved score becomes a numbered circle. Reopening it edits the same review attempt for that day. Navigating to the next due verse centers its focused control. Reduce Motion makes that navigation immediate.
+Passage review centers the heading over the continuous Scripture column. When the last blank in a verse is filled, its 1–5 scale appears in the right margin at the end of the verse.
+The gap under the heading reserves space for the saving message, which appears after 300 ms. Rating buttons stay at full opacity while locked so the margin remains steady.
+A saved score becomes a numbered circle. Reopening it edits the same review attempt for that day. Navigating to the next due verse centers its focused control. Reduce Motion makes that navigation immediate.
 The passage reader and Learn retain the main menu above their exercise controls.
 Passage review uses a centered heading and 25px Georgia Scripture with
 1.78 line spacing (20px on mobile), and copper verse numbers and focus states. Upcoming
