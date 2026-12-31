@@ -64,7 +64,7 @@ This document tracks the technical modernization progress of the Memverse applic
   - Vitest 3.2.6 with UI and coverage support; specs in `test/javascript/*.test.js`
 - [x] Upgrade RSpec to v3.13 (latest stable)
 - [x] Upgrade Cucumber to v9.2.1 (latest stable)
-- [x] CI/CD: CircleCI with Smarter Testing (`.circleci/test-suites.yml` defines the `rspec`, `cucumber` and `vitest` suites; PR runs select impacted tests, `main` runs everything)
+- [x] CI/CD: CircleCI with Smarter Testing (`.circleci/test-suites.yml` defines the `rspec`, `cucumber` and `vitest` suites; PR runs select impacted tests, `main` runs everything); every job runs on a Gen2 Docker resource class (`medium.gen2`, Dec 2026)
 - [ ] Add code coverage reporting (SimpleCov)
 - [ ] Remove deprecated testing gems (guard-*)
 - [ ] Remove `spec/support/capybara_chrome_reset.rb` and its require in `features/support/capybara.rb` once a Capybara newer than 3.40.0 is released. Chrome 158+ rejects the command Capybara 3.40.0 resets a browser session with, which failed every browser test; the file backports the unreleased upstream fix ([capybara#2865](https://github.com/teamcapybara/capybara/issues/2865)), and `spec/features/browser_session_reset_spec.rb` checks that cookies and storage do not carry over between tests
