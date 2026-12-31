@@ -54,6 +54,19 @@ RSpec.describe 'Heritage React Reference Test', type: :feature, js: true do
     browser&.execute_cdp('Emulation.clearDeviceMetricsOverride')
   end
 
+  it 'awards full credit for a lowercase reference with spaces instead of a colon' do
+    user = FactoryBot.create(:user, all_refs: true, ref_grade: 10)
+    verse = FactoryBot.create(:verse, book: 'John', book_index: 43, chapter: 3, versenum: 16)
+    FactoryBot.create(:memverse, user: user, verse: verse)
+    login_as(user, scope: :user)
+    visit test_ref_path
+    fill_in 'reference-answer', with: 'john 3 16'
+    expect(page).to have_css('#reference-answer[data-valid="true"]')
+    find('#reference-answer').send_keys(:enter)
+    expect(page).to have_css('.reference-test-history .attempt-score', text: '10/10')
+    expect(user.reload.ref_grade).to eq(19)
+  end
+
   it 'accepts an alternate saved reference for identical text and records the question’s schedule' do
     user = FactoryBot.create(:user, all_refs: true, ref_grade: 10)
     first = FactoryBot.create(:memverse, user: user, verse: FactoryBot.create(:verse, chapter: 117))

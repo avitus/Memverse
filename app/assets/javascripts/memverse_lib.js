@@ -124,13 +124,17 @@ String.prototype.capitalize = function() {
  * Returns English book name
  ******************************************************************************/
 function unabbreviate(book_name) {
+	var book_index, possibilities, i;
 
 	if(!(book_name.split(" ")[0].match('[^Ii]'))) { // Check if first "word" contains only I's; then Roman numerals to Arabic numbers
 		book_name = book_name.replace(/III /i, "3 ").replace(/II /i, "2 ").replace(/I /i, "1 "); // replace first occurences
 	}
 
+	var abbreviation = book_name.toLowerCase();
 	$.each( BIBLEBOOKS, function( lang, books ) {
-		book_index = $.inArray ( book_name, Object.keys(books) );
+		book_index = Object.keys(books).findIndex(function (key) {
+			return key.toLowerCase() === abbreviation;
+		});
 
 		// break if match found
 		if (book_index !== -1) return false;
@@ -165,14 +169,10 @@ function unabbreviate(book_name) {
 }
 
 /******************************************************************************
- * Returns true if input is a valid _single_ verse reference
- * Accepts: Romans 8:1
- * Accepts: Romans 8: 1
- * Rejects: Romans 8
- * Rejects: Romans 8:1-3
+ * Use the same single-verse rules for input feedback and scoring.
  ******************************************************************************/
 function validVerseRef(verseref) {
-    return /([0-3]?\s+)?[a-záéíóúüñäõÄÕö\uAC00-\uD7A3]+\s+[0-9]+(:(\s)?|(\s?vs\s?))[0-9]+$/i.test(verseref);
+    return !!parseVerseRef(verseref);
 }
 
 /******************************************************************************
@@ -345,43 +345,28 @@ function blankifyVerse(versetext, reduction_percentage) {
  * Always uses English book name
  ******************************************************************************/
 function parseVerseRef(verseref) {
+    if (typeof verseref !== 'string') return false;
 
-	var split_text;
-	var ch, bk, bi, vs;
+    // Keep the book intact and require a separator between chapter and verse.
+    var text = verseref.trim().replace(/\s+/g, ' ');
+    var parts = text.match(/^(.*[^\d ]) ?(\d+)(?: | ?(?:[:.,]|vs?\.?) ?)(\d+)$/i);
+    if (!parts) return false;
 
-	if (validVerseRef(verseref)) {
+    var book = parts[1].replace(/\.$/, '').replace(/^psalm$/i, 'Psalms');
+    var bk = unabbreviate(book);
+    // Preserve compact localized abbreviations before trying "1John" as "1 John".
+    if (/^[1-3][a-z]/i.test(book) && bk === book) {
+        bk = unabbreviate(book[0] + ' ' + book.slice(1));
+    }
 
-		// Handle corner cases
-		verseref = verseref.replace(/(song of songs)/i, "Song Of Songs")
-						   .replace(/(psalm )/i,        "Psalms ");
+    var bi;
+    $.each(BIBLEBOOKS, function (lang, books) {
+        bi = $.inArray(bk, Object.values(books));
+        if (bi !== -1) return false;
+    });
+    if (bi === -1) return false;
 
-		split_text = verseref.split(/:\s|:|\s/);
-
-		vs = parseInt(split_text.pop());
-		ch = parseInt(split_text.pop());
-		bk = unabbreviate( split_text.join(' ') );
-
-        $.each( BIBLEBOOKS, function( lang, books ) {
-            bi = $.inArray ( bk, Object.values(books) );
-            lang_ = lang;
-
-            // break if match found
-            if (bi !== -1) return false;
-        });
-
-		if (bi === -1) {
-			return false;
-		}
-
-        if (lang_ != "en")
-        {
-            bk = Object.values(BIBLEBOOKS.en)[bi];
-        }
-
-		return { bk: bk, ch: ch, vs: vs, bi: bi+1};
-	} else {
-		return false;
-	};
+    return { bk: Object.values(BIBLEBOOKS.en)[bi], ch: Number(parts[2]), vs: Number(parts[3]), bi: bi + 1 };
 }
 
 

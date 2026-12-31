@@ -138,7 +138,7 @@ en:
     title: "Reference test"
     question: "Question"
     reference: "Reference"
-    formatHelp: "Enter a reference such as John 3:16. Press Enter to submit."
+    formatHelp: "Try John 3:16, john 3 16, or Jn 3:16. Press Enter to submit."
     submit: "Check reference"
     recall: "Running reference score"
     dueOne: "reference due today"

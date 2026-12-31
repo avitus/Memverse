@@ -336,6 +336,11 @@ chapter, 1 for the book, and 0 otherwise. The best score across the primary and
 alternate references is used for identical verse text. Recall remains
 `ceil(previous grade * 0.90 + question score)`.
 
+Classic and Modern use the same single-verse parser for input feedback and scoring.
+It accepts extra spaces, case-insensitive book abbreviations and compact references
+such as `Jn3:16` and `1John 1:9`. Separate chapter and verse with a space (`john 3 16`),
+colon, period, comma, `v` or `vs`. Chapters and ranges are not single-verse answers.
+
 Submission locks the form and saves the reference schedule before saving the recall
 grade, using the existing authenticated endpoints and Rails CSRF token. Only after
 both saves succeed are the grade and history updated and the next question loaded.
