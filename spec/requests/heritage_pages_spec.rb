@@ -98,12 +98,26 @@ RSpec.describe 'Heritage staging pages', type: :request do
     end
   end
 
-  it 'labels the site-wide activity and memorization totals' do
-    DailyStats.create!(entry_date: Date.current, segment: 'Global', users_active_in_month: 1300)
+  it 'shows visitors the latest global snapshot without exposing member history' do
+    DailyStats.create!(entry_date: Date.yesterday, users_active_in_month: 999)
+    DailyStats.create!(entry_date: Date.current, users_active_in_month: 1300, memverses_memorized: 8765)
+    DailyStats.create!(entry_date: Date.current, segment: 'United States', users_active_in_month: 10)
     get memverse_clock_path
-    header = Nokogiri::HTML(response.body).at_css('header.heritage-resource')
-    expect(header.at_css('h1').text).to eq('Memverse statistics')
-    expect(header.text).to include('Active members 1,300', 'Verses memorized')
+    document = Nokogiri::HTML(response.body)
+    expect(document.at_css('.clock-page h1').text).to eq('Memverse statistics')
+    expect(document.at_css('.clock-totals').text).to include('Active members 1,300', 'Verses memorized 8,765', 'Verses in progress —')
+    expect(document.at_css('#heritage-statistics[data-rows]')).to be_nil
+    expect(document.at_css('.clock-back')['href']).to eq(leaderboard_path)
+  end
+
+  it 'handles missing snapshots and keeps Classic on the original chart' do
+    get memverse_clock_path
+    expect(response.body).to include('No community statistics are available yet.')
+    ENV['MEMVERSE_HERITAGE'] = '0'
+    DailyStats.create!(entry_date: Date.current, users_active_in_month: 1300)
+    get memverse_clock_path
+    expect(response.body).to include('Global Statistics', '/global_data.json', '1,300 active users')
+    expect(response.body).not_to include('heritage-statistics')
   end
 
   it 'renders real authentication forms with accessible password controls' do

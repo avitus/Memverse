@@ -61,6 +61,11 @@ responses, composition, translation changes, failed lookup and confirmed additio
 
 Progress charts use existing JSON endpoints, a 1 year/All time selector and accessible data tables.
 Review minutes are estimated daily requirements; consistency counts sessions in the preceding year.
+Modern Memverse statistics uses the latest global daily snapshot for all three totals.
+Signed-in members can select a trend, switch between the year ending on that date and
+all recorded dates, inspect points with the arrow keys, or open the data table. Signed-out
+visitors see the snapshot only. Rebuild the shared bundle with `npm run build:progress`.
+
 The Heritage React reader reserves the exact width of each answer in the current reading
 font, including punctuation. It draws the draft and accepted word on the same baseline.
 Completing a word keeps the paragraph and viewport stationary, including when focus advances
@@ -124,7 +129,7 @@ and existing server actions.
 | Heritage · Leaderboards | /leaderboard | 482262937013202944 / 488857865336004608 |
 | Heritage · Try a review | /demo | 482262929031446528 / 488859413852069888 |
 | Mission · Heritage | /mission | 488859471901233152 / 488859471901233153 |
-| Memverse statistics · Heritage | /memverse_clock | 488859748742082560 / 488861863883452416 |
+| Memverse statistics · Heritage | /memverse_clock | 488859748742082560 / 489274106290774016 |
 | Forum · Board directory | /forum | 480251564683051008 / 488862663519117312 |
 | Forum · Topic and replies | Forum topic | 480252807396601856 / 488862670401966080 |
 | Forum · Private topics | Private topics | 480253002507239424 / 488862675984584704 |
