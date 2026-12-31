@@ -42,13 +42,13 @@
 			<li>
 				<%= f.label 			:language, t('.Language') %>
 				<%= f.select			:language,
-							   [["English", 	      	'English'			],
-								["Spanish",           	'Spanish' 			],
-								["French",           	'French' 			],
-								["Bahasa Indonesia",  	'Bahasa Indonesia'	],
-								["Dutch",		      	'Dutch'				],
+							   [["English", 		'English'			],
+								["Spanish",     	'Spanish' 			],
+								["French",     	'French' 			],
+								["Bahasa Indonesia",	'Bahasa Indonesia'	],
+								["Dutch",			'Dutch'				],
 								["Swedish",				'Swedish'			],
-								["Afrikaans", 	       	'Afrikaans'			],
+								["Afrikaans", 	 	'Afrikaans'			],
 								["Chinese",				'Chinese'			],
 								["Korean",				'Korean'			]].sort
 							 %>
@@ -89,17 +89,7 @@
 
 		<div class="profile-section"><h2>Application Settings</h2>
 
-			<li>
-				<%= f.label 			:reminder_freq, t('.Reminder frequency') %>
-				<%= f.select			:reminder_freq,
-							[["Daily", 		'Daily'		],
-							["Weekly",		'Weekly'	],
-							["Monthly", 	'Monthly'	],
-							["Quarterly", 	'Quarterly'	],
-							["Annually", 	'Annually'	],
-							["Never", 		'Never'		]]
-							 %>
-			</li>
+			<%= render 'reminder_frequency', f: f %>
 
 			<li>
 				<%= f.label 			:time_allocation do %>
@@ -287,7 +277,7 @@
 		<div class="clr"></div>
 
 		<div class="profile-section" id="delete-my-account"><h2>Delete Account</h2>
-			
+
 			<p>Click the button below to permanently delete your account.</p>
 
 			<div class="delete-button"><!--banner-bottom start-->
@@ -349,17 +339,15 @@
 			togglestate();
 		});
 
-		a = $('#user_country').focus().autocomplete({ source:'/profile/country_autocomplete', change: function(event, ui) { togglestate(); }
-		});
+		function setupAutocomplete(field, options) {
+			field.focus();
+			field.autocomplete(options);
+		}
 
-		c = $('#user_american_state').focus().autocomplete({ source:'/profile/state_autocomplete'
-		});
-
-		b = $('#user_church').focus().autocomplete({ source:'/profile/church_autocomplete'
-		});
-
-		d = $('#user_group').focus().autocomplete({ source:'/profile/group_autocomplete'
-		});
+		setupAutocomplete($country, { source: '/profile/country_autocomplete', change: togglestate });
+		setupAutocomplete($('#user_american_state'), { source: '/profile/state_autocomplete' });
+		setupAutocomplete($('#user_church'), { source: '/profile/church_autocomplete' });
+		setupAutocomplete($('#user_group'), { source: '/profile/group_autocomplete' });
 	});
 </script>
 

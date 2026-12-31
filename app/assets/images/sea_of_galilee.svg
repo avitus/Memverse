@@ -1,0 +1,192 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 310" preserveAspectRatio="xMidYMid meet" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="horizon">
+      <stop offset=".15" stop-color="#253b54"/>
+      <stop offset=".32" stop-color="#253b54" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="ridges" width="4" height="6" patternTransform="rotate(36)" patternUnits="userSpaceOnUse">
+      <path d="M1 0v6" stroke="#dce7f3" opacity=".5" stroke-width=".7"/>
+    </pattern>
+    <path id="crest" d="M-30 0q16-5 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0"/>
+  </defs>
+  <g stroke="#d1ab79" stroke-width=".75">
+    <circle cx="392" cy="164" r="137" opacity=".6"/>
+    <path d="M392 65v-32" transform="rotate(0 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(4.286 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(8.571 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(12.857 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(17.143 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(21.429 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(25.714 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(30 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(34.286 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(38.571 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(42.857 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(47.143 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(51.429 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(55.714 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(60 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(64.286 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(68.571 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(72.857 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(77.143 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(81.429 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(85.714 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(90 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(94.286 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(98.571 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(102.857 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(107.143 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(111.429 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(115.714 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(120 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(124.286 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(128.571 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(132.857 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(137.143 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(141.429 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(145.714 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(150 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(154.286 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(158.571 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(162.857 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(167.143 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(171.429 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(175.714 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(180 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(184.286 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(188.571 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(192.857 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(197.143 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(201.429 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(205.714 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(210 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(214.286 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(218.571 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(222.857 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(227.143 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(231.429 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(235.714 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(240 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(244.286 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(248.571 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(252.857 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(257.143 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(261.429 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(265.714 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(270 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(274.286 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(278.571 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(282.857 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(287.143 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(291.429 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(295.714 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(300 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(304.286 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(308.571 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(312.857 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(317.143 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(321.429 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(325.714 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(330 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(334.286 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(338.571 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(342.857 392 164)" opacity=".62"/>
+    <path d="M392 65v-32" transform="rotate(347.143 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(351.429 392 164)" opacity=".62"/>
+    <path d="M392 65v-19" transform="rotate(355.714 392 164)" opacity=".62"/>
+    <circle cx="392" cy="164" r="89" stroke-width="1.3"/>
+    <circle cx="392" cy="164" r="84" fill="#d5ae7e" fill-opacity=".13"/>
+    <path d="M367.02 88H416.98" opacity=".48"/>
+    <path d="M355.135 93H428.865" opacity=".48"/>
+    <path d="M346.789 98H437.211" opacity=".48"/>
+    <path d="M340.241 103H443.759" opacity=".48"/>
+    <path d="M334.869 108H449.131" opacity=".48"/>
+    <path d="M330.364 113H453.636" opacity=".48"/>
+    <path d="M326.548 118H457.452" opacity=".48"/>
+    <path d="M323.305 123H460.695" opacity=".48"/>
+    <path d="M320.558 128H463.442" opacity=".48"/>
+    <path d="M318.25 133H465.75" opacity=".48"/>
+    <path d="M316.343 138H467.657" opacity=".48"/>
+    <path d="M314.805 143H469.195" opacity=".48"/>
+    <path d="M313.616 148H470.384" opacity=".48"/>
+    <path d="M312.76 153H471.24" opacity=".48"/>
+    <path d="M312.225 158H471.775" opacity=".48"/>
+    <path d="M312.006 163H471.994" opacity=".48"/>
+    <path d="M312.1 168H471.9" opacity=".48"/>
+    <path d="M312.508 173H471.492" opacity=".48"/>
+    <path d="M313.235 178H470.765" opacity=".48"/>
+    <path d="M314.289 183H469.711" opacity=".48"/>
+    <path d="M315.685 188H468.315" opacity=".48"/>
+    <path d="M317.441 193H466.559" opacity=".48"/>
+    <path d="M319.585 198H464.415" opacity=".48"/>
+    <path d="M322.15 203H461.85" opacity=".48"/>
+  </g>
+  <g stroke="#bfcfdf" stroke-width="1.3">
+    <path d="M12 196L87 168l39 5 61-20 33 12 53-9 51 17 41-8 32 11 77-24 48-25 27 9 28-11 29 3 72-26V231H0Z" fill="#253b54"/>
+    <path d="M0 199L97 180l61-6 48 2 57-17 40 18 31 13 138-11 20-11 26 2 78-31 39 4 40-19v90H0Z" fill="url(#ridges)" stroke-width=".8"/>
+    <path d="M0 178l103-15 75 25 115 15 51-6 95 4 48-19 65 2 34-13 49-7 30-11v89H0Z" fill="#253b54"/>
+    <path d="M513 181l111-11 32-10m-106 25 104-12m-74 14 74-8M112 174l32 9 77 14m-87-4 56 8"/>
+  </g>
+  <path d="M0 210H660V310H0Z" fill="#253b54"/>
+  <g stroke="#dce7f3" opacity=".7">
+    <use href="#crest" transform="translate(-22 211) scale(1 0.22)" stroke-width="2" opacity="1"/>
+    <use href="#crest" transform="translate(-33 216.8) scale(1 0.29)" stroke-width="2" opacity="1"/>
+    <use href="#crest" transform="translate(-13 222.6) scale(1 0.36)" stroke-width="2" opacity="1"/>
+    <use href="#crest" transform="translate(-15 228.4) scale(1 0.43)" stroke-width="2" opacity="1"/>
+    <use href="#crest" transform="translate(-39 234.2) scale(1 0.5)" stroke-width="2" opacity="1"/>
+    <use href="#crest" transform="translate(-32 240) scale(1 0.57)" stroke-width="0.9" opacity="1"/>
+    <use href="#crest" transform="translate(-47 245.8) scale(1 0.64)" stroke-width="0.9" opacity="1"/>
+    <use href="#crest" transform="translate(-31 251.6) scale(1 0.71)" stroke-width="0.9" opacity="1"/>
+    <use href="#crest" transform="translate(-37 257.4) scale(1 0.78)" stroke-width="0.9" opacity="1"/>
+    <use href="#crest" transform="translate(-12 263.2) scale(1 0.85)" stroke-width="0.9" opacity="1"/>
+    <use href="#crest" transform="translate(-9 269) scale(1 0.92)" stroke-width="0.9" opacity="1"/>
+    <use href="#crest" transform="translate(-28 274.8) scale(1 0.99)" stroke-width="0.9" opacity="0.55"/>
+    <use href="#crest" transform="translate(-16 280.6) scale(1 1.06)" stroke-width="0.9" opacity="0.55"/>
+    <use href="#crest" transform="translate(-26 286.4) scale(1 1.13)" stroke-width="0.9" opacity="0.55"/>
+  </g>
+  <g stroke="#f7f4ee" stroke-width="1.5">
+    <path d="M312 207L414 50 535 210M289 216 414 87l68 133M415 63l-9 150M426 65 518 216" stroke-width=".9"/>
+    <path d="M414 49l-7 173" stroke-width="3"/>
+    <path d="M298 93 491 52" stroke-width="3.5"/>
+    <path d="M316 92Q348 142 301 181Q378 159 473 187Q508 119 477 58Z" fill="#f7f4ee"/>
+    <g stroke="#253b54" stroke-width=".85">
+      <path d="M317 94Q350 133 307 178" opacity="0.68"/>
+      <path d="M324.17 92.5Q358 133 314.47 174.966" opacity="0.68"/>
+      <path d="M331.34 91Q366 133 321.94 172.244" opacity="0.68"/>
+      <path d="M338.51 89.5Q374 133 329.41 169.834" opacity="0.68"/>
+      <path d="M345.68 88Q382 133 336.88 167.736" opacity="0.35"/>
+      <path d="M352.85 86.5Q390 133 344.35 165.95" opacity="0.35"/>
+      <path d="M360.02 85Q398 133 351.82 164.476" opacity="0.35"/>
+      <path d="M367.19 83.5Q406 133 359.29 163.314" opacity="0.35"/>
+      <path d="M374.36 82Q414 133 366.76 162.464" opacity="0.35"/>
+      <path d="M381.53 80.5Q422 133 374.23 161.926" opacity="0.35"/>
+      <path d="M388.7 79Q430 133 381.7 161.7" opacity="0.35"/>
+      <path d="M395.87 77.5Q438 133 389.17 161.786" opacity="0.35"/>
+      <path d="M403.04 76Q446 133 396.64 162.184" opacity="0.35"/>
+      <path d="M410.21 74.5Q454 133 404.11 162.894" opacity="0.35"/>
+      <path d="M417.38 73Q462 133 411.58 163.916" opacity="0.35"/>
+      <path d="M424.55 71.5Q470 133 419.05 165.25" opacity="0.35"/>
+      <path d="M431.72 70Q478 133 426.52 166.896" opacity="0.35"/>
+      <path d="M438.89 68.5Q486 133 433.99 168.854" opacity="0.35"/>
+      <path d="M446.06 67Q494 133 441.46 171.124" opacity="0.35"/>
+      <path d="M453.23 65.5Q502 133 448.93 173.706" opacity="0.68"/>
+      <path d="M460.4 64Q510 133 456.4 176.6" opacity="0.68"/>
+      <path d="M467.57 62.5Q518 133 463.87 179.806" opacity="0.68"/>
+      <path d="M474.74 61Q526 133 471.34 183.324" opacity="0.68"/>
+      <path d="M313 174Q380 156 473 181M319 100l158-35" stroke-width="1.4"/>
+    </g>
+    <path d="M413 48q21-12 45-1l-11 3 6 7q-18-8-40-4Z" fill="#d7ac77" stroke="#d7ac77"/>
+    <path d="M277 195q108 42 266-5l-14 29-30 19H327q-32-9-50-43Z" fill="#253b54" stroke-width="2.5"/>
+    <path d="M287 205q97 37 252-7M292 213q100 34 242-7M298 220q89 32 230-6M310 228q96 25 209-6" stroke="#d3ad7e"/>
+    <path d="M356 209l-36 44" stroke-width="2"/>
+    <path d="M384 208.2l-36 44" stroke-width="2"/>
+    <path d="M412 205.8l-36 44" stroke-width="2"/>
+    <path d="M440 201.8l-36 44" stroke-width="2"/>
+    <path d="M468 196.2l-36 44" stroke-width="2"/>
+    <path d="M490 226q31 6 64-1t65 1M266 237q16-4 30 0t30 0 30 0M299 252h41m-31 5h90m55-13h58M480 250h42"/>
+    <path d="M192 102q10-1 17 9 2-10 12-15m-59-13q8 0 13 6 2-8 10-10m31-15q9 1 12 7 4-8 12-8m304 26q8-1 13 6 2-8 10-10"/>
+  </g>
+  <rect x="-110" width="770" height="310" fill="url(#horizon)"/>
+</svg>

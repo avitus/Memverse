@@ -1,0 +1,80 @@
+<% duration = quiz_duration(@minutes, @seconds) %>
+<div class="mq-schedule quiz-schedule-compact">
+  <header>
+    <div>
+      <div class="mq-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M10 12a2 2 0 1 1 4 0a2 2 0 1 1-4 0"/></svg> Live quiz</div>
+      <h1><%= @quiz.name %></h1>
+    </div>
+    <button type="button" class="mq-help" aria-haspopup="dialog" aria-controls="mq-instructions">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 1 20 0a10 10 0 1 1-20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17h.01"/></svg> How to play
+    </button>
+  </header>
+
+  <section class="mq-event" aria-labelledby="mq-next">
+    <div>
+      <div class="mq-label">Next quiz</div>
+      <% if @next_quiz_time %>
+        <h2 id="mq-next" class="quiz-day" data-utc-datetime="<%= @next_quiz_time.iso8601 %>"><%= @next_quiz_time.getutc.strftime('%A, %B %-d') %></h2>
+        <time class="quiz-local-time" datetime="<%= @next_quiz_time.iso8601 %>" data-utc-datetime="<%= @next_quiz_time.iso8601 %>"><%= @next_quiz_time.getutc.strftime('%H:%M UTC') %></time>
+        <div class="mq-actions">
+          <%= link_to quiz_calendar_uri(@quiz, @next_quiz_time, @minutes * 60 + @seconds), download: 'memverse-quiz.ics' do %>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21H3V5h18v7M7 3v4M17 3v4M3 10h18M17 14v8M13 18h8"/></svg> Add to calendar
+          <% end %>
+          <div id="quiz-countdown" data-target-time="<%= @next_quiz_time.iso8601 %>" role="timer" aria-label="Time until the quiz" hidden>
+            <% %w[Days Hrs Min Sec].each do |unit| %>
+              <span><b>00</b><%= unit %></span>
+            <% end %>
+          </div>
+        </div>
+      <% else %>
+        <h2 id="mq-next">No quiz scheduled yet</h2>
+      <% end %>
+    </div>
+    <%= image_tag 'sea_of_galilee.svg', alt: '', width: 660, height: 310 %>
+  </section>
+
+  <div class="mq-details">
+    <% if @quiz_schedule.present? %>
+      <section>
+        <h2>Weekly schedule</h2>
+        <div>
+          <% @quiz_schedule.each do |slot| %>
+            <div class="schedule-time-item">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4M17 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>
+              <span class="schedule-day-name"><%= slot[:day] %></span>
+              <strong class="schedule-local" data-utc-time="<%= slot[:utc_time] %>" data-utc-day="<%= slot[:day] %>"><%= slot[:utc_time] %> UTC</strong>
+            </div>
+          <% end %>
+        </div>
+        <small hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 1 20 0a10 10 0 1 1-20 0M2 12h20M12 2q-9 10 0 20q9-10 0-20"/></svg> All times are local to you.</small>
+      </section>
+    <% end %>
+    <section>
+      <h2>Quiz details</h2>
+      <div class="mq-facts">
+        <% if @num_questions.positive? %>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6l2 2 4-5M11 6h11M2 16l2 2 4-5M11 16h11"/></svg> <%= pluralize(@num_questions, 'question') %></span>
+        <% end %>
+        <% if duration.present? %>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 1 20 0a10 10 0 1 1-20 0M12 6v6l4 2"/></svg> <%= duration %></span>
+        <% end %>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v6a6 6 0 1 1-12 0zM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 15v5M7 21h10"/></svg> Live scoring</span>
+      </div>
+      <% if @next_quiz_time %>
+        <p>Come back at quiz time. The quiz starts automatically at the scheduled time.</p>
+      <% end %>
+      <% if Rails.env.staging? %>
+        <%= link_to 'Preview the quiz room →', url_for(only_path: true, quiz: @quiz.id, preview: 1) %>
+      <% end %>
+    </section>
+  </div>
+
+  <dialog id="mq-instructions" aria-labelledby="mq-how">
+    <h2 id="mq-how">How to play</h2>
+    <p>Everyone gets the same questions. Choose an answer or type the requested reference or verse. Select Submit answer before the timer runs out.</p>
+    <h3>Follow your score</h3>
+    <p>Each question is worth up to 10 points. References and recitations can earn partial credit. Unanswered questions earn no points.</p>
+    <p>After submitting your answer, select a completed question to review it.</p>
+    <form method="dialog"><button class="heritage-primary">Got it</button></form>
+  </dialog>
+</div>

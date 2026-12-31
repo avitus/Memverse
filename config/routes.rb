@@ -101,7 +101,7 @@ MemverseApp::Application.routes.draw do
       get 'check_verse'
     end
     collection do
-      get 'add_verse_tag'
+      match 'add_verse_tag', via: [:get, :post]
       get 'tag_cloud'
       get 'check_verses'
       get 'lookup'
@@ -200,6 +200,7 @@ MemverseApp::Application.routes.draw do
   # Current single verse test
   get '/test_verse_quick'         => 'memverses#test_verse_quick',      :as => 'test_verse_quick'
   get '/test_next_verse'          => 'memverses#test_next_verse',       :as => 'test_next_verse'
+  patch '/review/verses/:id/rating' => 'memverses#rate_passage', as: :passage_verse_rating
   get '/mark_test_quick'          => 'memverses#mark_test_quick',       :as => 'mark_test_quick'
   get '/upcoming_verses'          => 'memverses#upcoming_verses',       :as => 'upcoming_verses'
 
@@ -241,7 +242,7 @@ MemverseApp::Application.routes.draw do
   get '/home'                     => 'memverses#index',                 :as => 'index'
   get '/memory_verse/:id'         => 'memverses#show',                  :as => 'memory_verse'
   get '/toggle_error_flag/:id'    => 'verses#toggle_flag',              :as => 'toggle_error_flag'
-  get '/toggle_mv_status/:id'     => 'memverses#toggle_mv_status',      :as => 'toggle_mv_status'
+  match '/toggle_mv_status/:id', to: 'memverses#toggle_mv_status', via: [:get, :post], as: :toggle_mv_status
 
   # Tagging verses
   post '/add_tag'                 => 'memverses#add_mv_tag'
@@ -316,6 +317,7 @@ MemverseApp::Application.routes.draw do
   get '/mygroup'                  => 'groups#show',                     :as => 'mygroup'
 
   get '/update_profile'           => 'profile#update_profile',          :as => 'update_profile'
+  patch '/profile/design' => 'profile#update_design', as: :profile_design
   patch '/profile/update/:id'     => 'profile#update'
   get '/church'                   => 'profile#show_church',             :as => 'church'
   get '/referrals/:id'            => 'profile#referrals',               :as => 'referrals'

@@ -1,17 +1,20 @@
 <div class="thredded-voting" data-topic-id="<%= topic.id %>">
+  <% score_aria = heritage_enabled? ? { live: 'polite', atomic: 'true' } : {} %>
   <% if user_signed_in? %>
     <% vote_direction = topic.vote_direction_by(current_user) %>
     
     <%= link_to main_app.upvote_thredded_vote_path(topic), 
         class: "vote-button upvote #{vote_direction == 'up' ? 'voted' : ''}",
+        aria: (heritage_enabled? ? { label: 'Upvote this topic' } : {}),
         data: { action: 'upvote' } do %>
       <span class="vote-arrow">▲</span>
     <% end %>
     
-    <span class="vote-score"><%= topic.vote_score %></span>
+    <%= tag.span topic.vote_score, class: 'vote-score', aria: score_aria %>
     
     <%= link_to main_app.downvote_thredded_vote_path(topic), 
         class: "vote-button downvote #{vote_direction == 'down' ? 'voted' : ''}",
+        aria: (heritage_enabled? ? { label: 'Downvote this topic' } : {}),
         data: { action: 'downvote' } do %>
       <span class="vote-arrow">▼</span>
     <% end %>
@@ -23,7 +26,7 @@
           style: "font-size: 0.8em; margin-left: 10px;" %>
     <% end %>
   <% else %>
-    <span class="vote-score"><%= topic.vote_score %></span>
+    <%= tag.span topic.vote_score, class: 'vote-score', aria: score_aria %>
     <span class="login-to-vote" style="font-size: 0.8em; color: #666; margin-left: 10px;">
       <%= link_to "Login to vote", main_app.new_user_session_path %>
     </span>

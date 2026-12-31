@@ -31,8 +31,8 @@ The old host **fish-eagle** (`192.241.205.154`, Ubuntu 16.04) served production 
 a reverse proxy for stale DNS until it is decommissioned; do not deploy to it except for an emergency
 during the overlap.
 
-`config/deploy/staging.rb` and `config/deploy/production_rails7.rb` are leftovers from the Rails 7
-upgrade and are not used.
+`config/deploy/production_rails7.rb` is a leftover from the Rails 7 upgrade and is not used.
+The temporary redesign staging environment is described below.
 
 ## Everyday commands
 
@@ -53,6 +53,11 @@ Before deploying: run the suites locally (`bundle exec rspec`, `npm run test:run
 (Capistrano clones from GitHub, `git@github.com:avitus/Memverse.git`), and confirm CircleCI ran a real
 pipeline for the merge (`main` is unprotected; a missing check is not a pass).
 
+CircleCI includes the committed React bundles in `vendor/assets` when it calculates the
+Rails asset checksum. Rebuild each changed bundle with the corresponding build script in `package.json` and
+commit it with its source. If the restored cache marker differs from the checksum,
+each Rails job rebuilds its assets before running browser tests.
+
 ## What a deploy does
 
 `config/deploy.rb`, `config/deploy/production.rb` and `lib/capistrano/tasks/*.rake`, in order:
@@ -67,7 +72,8 @@ pipeline for the merge (`main` is unprotected; a missing check is not a pass).
    (`NOKOGIRI_USE_SYSTEM_LIBRARIES=1`); `deploy:check:credentials` (`credentials_check.rake`) confirms
    `master.key` decrypts the credentials and that `database.password` is present, before migrations.
 5. Precompile assets once in the shared directory, back up the manifest in the release, and keep two older fingerprints per asset.
-6. Stop Sidekiq before migrations. A failed stop aborts the handover.
+6. Stop Sidekiq before migrations. A failed stop aborts the handover. If a migration fails,
+   check the active release and migration status before restarting the scheduler and workers.
 7. `deploy:publishing` → `deploy:restart` (`touch current/tmp/restart.txt`), then
    `deploy:published` → `clear_cache` (`Rails.cache.clear`) and **`sidekiq:multi:start`** unless
    the host has a `shared/sidekiq-fenced` marker.
@@ -114,21 +120,20 @@ then `cap production deploy:check:credentials`.
 - Sentry for new issue types; `shared/log/production.log` and `/var/log/nginx/memverse_error.log` on the host.
 - Search: `systemctl is-active memverse-searchd` and a verse search in the UI.
 
-## Heritage preferences on staging
+## Modern design rollout
 
-Migration `20261211000000` creates an empty `heritage_preferences` table in the shared
-database. Apply it through the normal production deploy. Never run migrations from staging.
-This release leaves the production interface and existing user records unchanged.
+Production defaults to Classic. Migration `20261211000000` already created the shared
+`heritage_preferences` table. A row selects Modern for one member. Switching to Classic
+removes the row. Staging choices carry over to production.
 
-After deployment, restart the staging app by touching
-`/home/avitus/staging.memverse.com/current/tmp/restart.txt` on martial-eagle. In the default
-`MEMVERSE_HERITAGE=members` mode, existing members start in Classic and can select
-**Try the new design** on [Update Profile](https://staging.memverse.com/update_profile).
-Members using Heritage can select **Switch to Classic** there. Either choice affects the
-shared database.
+To enable the profile switch, set `MEMVERSE_HERITAGE=members` in the production web
+application environment and restart Passenger for Memverse. New accounts start in Modern.
+Existing accounts without a saved preference stay on Classic and can select **Try Modern**
+on Update Profile. Signed-out visitors see Classic except during registration.
 
-Leave the table in place on a code rollback. Dropping it erases saved choices and returns
-staging to the forced Heritage preview after restart.
+To return everyone to Classic, set `MEMVERSE_HERITAGE=0` and restart the application.
+The value `1` forces Modern. Both overrides hide the switch and preserve saved choices.
+Leave the preferences table in place during a code rollback.
 
 ## Rollback
 
@@ -136,8 +141,8 @@ staging to the forced Heritage preview after restart.
 If a stop fails, check the scheduler and worker units with `cap production sidekiq:multi:status`,
 repair the failing unit or its stop permissions, and retry the rollback. The current release and
 manifest stay selected. A successful rollback restarts Passenger, starts Sidekiq on unfenced hosts, and
-reindexes Sphinx. It does not undo migrations; if a migration was destructive, `ssh` in first and run
-`bin/rails db:rollback RAILS_ENV=production` under `rvm 3.2.6 do` in `current`.
+reindexes Sphinx. Code rollback leaves the database schema unchanged. Verify that the previous
+release supports the current schema before rolling back.
 
 ## One-time host setup
 
@@ -147,3 +152,45 @@ The server-side configuration that was installed during the migration (MySQL ove
 templates are `deployment_scripts/sidekiq-scheduler.service` and `sidekiq-workers@.service`.
 Rebuilding the host from scratch follows the runbook in
 `plans/2026-10-10-fish-eagle-to-martial-eagle-migration.md` §7.
+
+## Temporary redesign staging
+
+`https://staging.memverse.com` runs the `staging` branch under Rails' `staging` environment
+on martial-eagle at `/home/avitus/staging.memverse.com`. It intentionally reads and writes
+`memverse_production`: signing in, changing account settings, reviewing verses, and deleting
+records affect live data. It starts from `main`; deploy redesign changes to the `staging` branch.
+
+Run `bundle exec cap staging deploy` after committing and pushing authorized changes to that
+branch. Staging defaults to `MEMVERSE_HERITAGE=members`. Without the preferences table,
+staging previews Modern for everyone and production falls back to Classic in this mode.
+For local testing, migrate the development database and start Rails in members mode.
+
+The staging stage disables migrations and skips production Sidekiq hooks. It does not
+index or restart Sphinx, change the production release, or upgrade the shared Ruby installation.
+Keep the branch compatible with the existing production schema and Ruby 3.2.6. Never run database
+setup, reset, seed, or migration tasks in staging. Code rollback is `bundle exec cap staging
+deploy:rollback`; it cannot undo live database edits.
+
+Staging uses the same asset compilation and two-fingerprint retention settings as production.
+It has separate releases, assets, logs, cache, session cookie, and Redis on localhost:6381.
+`memverse-staging-redis.service` has a 128 MB limit and no persistence. No staging workers or
+scheduler run; booting Sidekiq in staging is rejected. Enqueued jobs remain in staging Redis
+and will not execute (including asynchronous mail and processing). Email delivery is disabled.
+Live quizzes and background-driven features are therefore not suitable for testing here.
+Search queries use production's existing Sphinx index. Local uploads, CKEditor assets, and
+Active Storage files share production storage so database references remain valid; file edits
+and deletions are also live. Staging uses the existing encrypted credentials through a symlink
+to production's shared key; do not copy or modify secret contents.
+
+The site is publicly reachable with normal application authentication. `robots.txt` and
+`X-Robots-Tag` discourage indexing; these are not access controls. The TLS certificate is
+managed by certbot. Infrastructure templates are in `deployment_scripts/staging/`: install
+the Redis configuration at `/etc/redis/memverse-staging.conf`, the systemd unit under
+`/etc/systemd/system/`, and the nginx vhost at `/etc/nginx/sites-available/memverse-staging`.
+Enable the unit and vhost only after the staging release and certificate exist. Validate
+nginx before reloading it. The staging DNS A record points to `64.23.176.115`.
+
+To retire staging, remove its nginx enabled-site link, validate and reload nginx, stop and
+disable `memverse-staging-redis`, and remove the staging DNS record. Remove the staging release
+tree only after confirming production uploads and the key are symlinks; never follow those
+symlinks when cleaning up. Keep production services and data intact.

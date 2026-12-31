@@ -95,9 +95,9 @@ commands:
       - run:
           name: Generate asset checksum
           command: |
-            # Create a checksum of everything the compiled assets depend on, for the cache key
-            # Hashing each file with its path means a rename changes the checksum too
-            find app/assets lib/assets config/initializers/assets.rb Gemfile.lock -type f -print0 | \
+            # Sprockets serves the committed React bundles from vendor/assets.
+            # Hash file paths as well as contents so renames also invalidate the cache.
+            find app/assets lib/assets vendor/assets config/initializers/assets.rb Gemfile.lock -type f -print0 | \
               sort -z | xargs -0 md5sum | md5sum > asset_checksum.txt
             echo "Asset checksum: $(cat asset_checksum.txt)"
 
@@ -294,9 +294,7 @@ jobs:
       - run:
           name: Install Node.js dependencies
           command: |
-            # The committed node_modules and package-lock.json are stale; install fresh
-            rm -rf node_modules package-lock.json
-            npm install
+            npm ci
 
       - run:
           name: JavaScript tests (Vitest)

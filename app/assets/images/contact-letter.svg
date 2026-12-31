@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <path d="M0 0v4" stroke="#ffedcd" stroke-width="1.2"/>
+    </pattern>
+    <g id="leaf">
+      <path d="M0 0Q-7-19 37-25Q23-2 0 0Z" fill="#6f8068"/>
+      <path d="M0 0q10-12 32-22" stroke="#f5eace"/>
+    </g>
+    <g id="sprig">
+      <path d="M0 0Q54-34 68-119" stroke="#6f8068" stroke-width="2"/>
+      <use href="#leaf" transform="translate(24 -20) rotate(43) scale(1.3 1)"/>
+      <use href="#leaf" transform="translate(39 -40) rotate(-58) scale(1.1 1)"/>
+      <use href="#leaf" transform="translate(48 -53) rotate(15) scale(1.24 1)"/>
+      <use href="#leaf" transform="translate(57 -73) rotate(-66) scale(1.08 .88)"/>
+      <use href="#leaf" transform="translate(62 -88) rotate(1)"/>
+      <use href="#leaf" transform="translate(66 -105) rotate(-37) scale(1.1 1)"/>
+      <path d="M53-65l15-12M34-33l21-4" stroke="#6f8068"/>
+      <g fill="#b6633c"><circle cx="69" cy="-78" r="4"/><circle cx="57" cy="-37" r="4"/></g>
+    </g>
+    <path id="rays" d="M220 12v20m0 7v3m0 219v22M84 148h25m222 0h25" stroke="#c69457"/>
+    <path id="star" d="M0-10Q1 0 8 0Q1 0 0 10Q-1 0-8 0Q-1 0 0-10" fill="#bc7942"/>
+  </defs>
+  <circle cx="220" cy="148" r="103" fill="#f4e4ca"/>
+  <g opacity=".85">
+    <use href="#rays" transform="rotate(0 220 148)"/>
+    <use href="#rays" transform="rotate(6 220 148)"/>
+    <use href="#rays" transform="rotate(12 220 148)"/>
+    <use href="#rays" transform="rotate(18 220 148)"/>
+    <use href="#rays" transform="rotate(24 220 148)"/>
+    <use href="#rays" transform="rotate(30 220 148)"/>
+    <use href="#rays" transform="rotate(36 220 148)"/>
+    <use href="#rays" transform="rotate(42 220 148)"/>
+    <use href="#rays" transform="rotate(48 220 148)"/>
+    <use href="#rays" transform="rotate(54 220 148)"/>
+    <use href="#rays" transform="rotate(60 220 148)"/>
+    <use href="#rays" transform="rotate(66 220 148)"/>
+    <use href="#rays" transform="rotate(72 220 148)"/>
+    <use href="#rays" transform="rotate(78 220 148)"/>
+    <use href="#rays" transform="rotate(84 220 148)"/>
+  </g>
+  <use href="#star" x="92" y="74"/><use href="#star" x="358" y="104"/><use href="#star" transform="translate(335 62) scale(.6)"/>
+  <use href="#sprig" transform="translate(156 260) scale(-1 1) rotate(-8)"/>
+  <use href="#sprig" transform="translate(267 266) rotate(15) scale(1.18)"/>
+  <g transform="rotate(-7 220 160)" stroke="#253b54" stroke-width="2">
+    <path d="M120 142l94-81q6-5 12 0l94 81v116H120Z" fill="#253b54"/>
+    <path d="M120 142l94-81q6-5 12 0l94 81v116H120Z" fill="url(#hatch)"/>
+    <rect x="142" y="84" width="156" height="151" rx="2" fill="#fffaf0"/>
+    <rect x="148" y="90" width="144" height="136" stroke="#dabb8d" stroke-width="1"/>
+    <path d="M220 101v24m-8-16h16" stroke="#aa5732" stroke-width="4"/>
+    <path d="M169 140h102m-102 10h102m-102 10h102m-102 10h61" stroke="#8e99a0"/>
+    <path d="M120 142l100 69 100-69v116H120Z" fill="#446583"/>
+    <path d="M120 142l100 69 100-69v116H120Z" fill="url(#hatch)"/>
+    <path d="M120 258l94-64q6-4 12 0l94 64Z" fill="#284b75"/>
+    <path d="M130 255l85-57q5-4 10 0l85 57Z" stroke="#f1d4a5" stroke-width="1"/>
+    <circle cx="220" cy="202" r="17" fill="#a65230"/>
+    <circle cx="220" cy="202" r="13" stroke="#f1c695" stroke-width="1.2"/>
+    <path d="M212 206v-8l4 5 4-5v8m2-8 3 8 3-8" stroke="#ffe6bd" stroke-width="1.7"/>
+  </g>
+</svg>

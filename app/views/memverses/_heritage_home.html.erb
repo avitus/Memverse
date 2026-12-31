@@ -1,0 +1,7 @@
+<% config = home_dashboard_config %>
+<% page_title config[:title] %>
+<% content_for :head do %>
+  <%= javascript_include_tag 'heritage_home_dashboard', defer: true %>
+<% end %>
+<%= tag.div id: 'heritage-home-dashboard', data: { config: config.to_json } %>
+<noscript><p><%= dashboard_translation('javascript_required') %></p></noscript>

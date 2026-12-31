@@ -10,12 +10,32 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:ui": "vitest --ui",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "build:add-verse": "esbuild app/javascript/add_verse/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_add_verse.js",
+    "build:passage-words": "esbuild app/javascript/passage_review/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_passage_words.js",
+    "build:manage-verses": "esbuild app/javascript/manage_verses/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_manage_verses.js",
+    "build:progress": "esbuild app/javascript/progress/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_progress_react.js",
+    "build:home-dashboard": "esbuild app/javascript/home_dashboard/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_home_dashboard.js",
+    "build:daily-review": "esbuild app/javascript/daily_review/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_daily_review.js",
+    "build:learn": "esbuild app/javascript/learn/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_learn.js",
+    "build:reference-test": "esbuild app/javascript/reference_test/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_reference_test.js",
+    "build:quick-start": "esbuild app/javascript/quick_start/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_quick_start.js",
+    "build:profile": "esbuild app/javascript/profile/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_profile.js",
+    "build:live-quiz": "esbuild app/javascript/live_quiz/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_live_quiz.js",
+    "build:chapter-review": "esbuild app/javascript/chapter_review/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_chapter_review.js",
+    "build:passage-review": "esbuild app/javascript/passage_review/reader.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_passage_review.js",
+    "build:forum": "esbuild app/javascript/forum/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_forum.js",
+    "build:community-menu": "esbuild app/javascript/community_menu/index.jsx --bundle --minify --target=es2019 --legal-comments=inline --outfile=vendor/assets/javascripts/heritage_community_menu.js"
   },
   "devDependencies": {
     "@vitest/ui": "^5.1.1",
+    "esbuild": "0.28.1",
     "jsdom": "^26.1.0",
     "moment-timezone": "^0.6.0",
     "vitest": "^5.1.1"
+  },
+  "dependencies": {
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
   }
 }

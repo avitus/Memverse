@@ -35,6 +35,16 @@ RSpec.describe 'Blog pagination', type: :request do
     expect(pagination_links.map(&:to_s).uniq).to contain_exactly('/blog?page=2', '/blog?page=3')
   end
 
+  it 'also cleans the Heritage archive links' do
+    previous = ENV['MEMVERSE_HERITAGE']
+    ENV['MEMVERSE_HERITAGE'] = '1'
+    get '/blog/blogs/9/blog_posts', params: { utm_source: 'bot' }
+    expect(response.body).to include('heritage-page-heading')
+    expect(pagination_links.map(&:to_s).uniq).to contain_exactly('/blog?page=2', '/blog?page=3')
+  ensure
+    ENV['MEMVERSE_HERITAGE'] = previous
+  end
+
   context 'with a different blog' do
     let(:blog) { Bloggity::Blog.create!(id: 81, title: 'Other blog', url_identifier: 'other') }
 

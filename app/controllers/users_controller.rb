@@ -16,15 +16,12 @@ class UsersController < ApplicationController
 
     if @user == current_user
       add_breadcrumb I18n.t('menu.profile'), user_path(current_user)
-      # Check for completed tasks
-      if quests = @user.check_for_completed_quests
-        flash.now[:notice] = "Great. You have completed the following task: #{quests.length}"
-      end
+      quests = @user.check_for_completed_quests
+      leveled_up = @user.check_for_level_up
+      notice = dashboard_notice(quests&.size.to_i, leveled_up)
+      flash.now[:notice] = notice if notice.present?
 
-      # Has user leveled up?
-      if @user.check_for_level_up
-        flash.now[:notice] = "Congratulations!! You have reached level #{@user.level}."
-
+      if leveled_up
         case @user.level
         when 1..4 then importance = 5
         when 5..20 then importance = 3
@@ -91,6 +88,19 @@ class UsersController < ApplicationController
   end
 
   private
+
+  def dashboard_notice(quest_count, leveled_up)
+    if helpers.heritage_enabled?
+      messages = []
+      messages << "You completed #{helpers.pluralize(quest_count, 'quest')}." if quest_count.positive?
+      messages << "You reached level #{@user.level}!" if leveled_up
+      messages.join(' ')
+    elsif leveled_up
+      "Congratulations!! You have reached level #{@user.level}."
+    elsif quest_count.positive?
+      "Great. You have completed the following task: #{quest_count}"
+    end
+  end
 
   def user_params
     params.require(:user)

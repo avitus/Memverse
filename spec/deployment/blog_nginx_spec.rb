@@ -2,7 +2,10 @@ require 'spec_helper'
 require 'uri'
 
 RSpec.describe 'Blog ID validation before Passenger' do
-  %w[deployment_scripts/migration/martial-eagle/nginx-memverse.conf].each do |file|
+  %w[
+    deployment_scripts/migration/martial-eagle/nginx-memverse.conf
+    deployment_scripts/staging/nginx.conf
+  ].each do |file|
     describe file do
       # nginx matches $uri after percent decoding, without the query string.
       def rejected?(target)

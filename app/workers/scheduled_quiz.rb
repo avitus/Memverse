@@ -409,7 +409,7 @@ class ScheduledQuiz
     time_alloc = (passages.first.last.split(" ").length * 2.5 + 15.0).to_i
 
     run_question(question, num, channel, quiz_id, time_alloc,
-                 { q_type: "recitation", q_ref: ref },
+                 { q_type: "recitation", q_ref: ref, q_translations: passages.compact_blank.keys },
                  { q_type: "recitation", q_passages: passages })
   end
 

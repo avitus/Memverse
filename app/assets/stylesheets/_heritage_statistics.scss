@@ -1,0 +1,65 @@
+.mv-heritage .clock-page { max-width: 1000px; margin: 0 auto; font: var(--mv-type-control); }
+.clock-page .clock-back { display: inline-flex; align-items: center; min-height: 44px; color: var(--mv-action); text-decoration: none; }
+.clock-page .clock-back:hover { text-decoration: underline; }
+.clock-page .clock-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.clock-page header.clock-heading { margin: 4px 0 28px; align-items: baseline; color: var(--mv-muted); }
+.clock-page .clock-heading h1 { margin: 0; color: var(--mv-ink); font: var(--mv-type-display); letter-spacing: -.03em; }
+.clock-page .clock-heading h2 { margin: 0; color: var(--mv-ink); font: var(--mv-type-section); }
+.clock-page .clock-totals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; margin-bottom: 24px; }
+.clock-page .clock-totals > *, .clock-page .clock-history {
+  position: relative; border: 1px solid var(--mv-border); border-radius: 6px; background: var(--mv-surface);
+  text-align: left; padding: 22px 24px; font: var(--mv-type-control);
+}
+.clock-page .clock-totals button:hover { border-color: currentColor; }
+.clock-page .clock-totals button[aria-pressed=true] { border-color: currentColor; box-shadow: inset 0 3px currentColor; }
+.clock-page .clock-totals span { color: var(--mv-ink); }
+.clock-page .clock-totals strong { display: block; font: 400 38px/1.25 var(--mv-serif); margin: 5px 0; font-variant-numeric: lining-nums tabular-nums; }
+.clock-page .clock-totals small { font: var(--mv-type-meta); color: var(--mv-muted); }
+.clock-page .clock-totals svg { position: absolute; width: 23%; height: 38px; bottom: 22px; right: 18px; }
+.clock-page .clock-history { padding: 24px 32px 8px; }
+.clock-page .clock-heading [role=group] { display: flex; }
+.clock-page .clock-heading button { min-height: 44px; padding: 8px 18px; background: transparent; color: var(--mv-muted); border: 1px solid var(--mv-border); border-radius: 4px 0 0 4px; font: var(--mv-type-control); }
+.clock-page .clock-heading button + button { border-radius: 0 4px 4px 0; margin-left: -1px; }
+.clock-page .clock-heading button[aria-pressed=true] { background: var(--mv-ink); color: var(--mv-surface); border-color: var(--mv-ink); }
+.clock-page .clock-heading button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.clock-page .clock-reading { margin-top: 4px; font-variant-numeric: tabular-nums; }
+.clock-page .clock-plot { position: relative; height: 224px; margin: 28px 8px 58px 74px; font: var(--mv-type-meta); }
+.clock-plot svg, .clock-scrub { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.clock-scrub { cursor: crosshair; touch-action: pan-y; }
+.clock-grid { position: absolute; width: 100%; border-top: 1px solid var(--mv-border); }
+.clock-grid span { position: absolute; right: 100%; margin-right: 14px; transform: translateY(-50%); color: var(--mv-muted); }
+.clock-guide { position: absolute; height: 100%; border-left: 1px dashed currentColor; }
+.clock-guide span { position: absolute; width: 12px; height: 12px; transform: translate(-55%, -50%); border: 2px solid var(--mv-surface); background: currentColor; border-radius: 50%; }
+.clock-dates { position: absolute; top: 100%; display: flex; justify-content: space-between; width: 100%; margin-top: 12px; color: var(--mv-muted); }
+.clock-dates span:only-child { margin: auto; }
+.clock-page .clock-history details { border-top: 1px solid var(--mv-border); padding: 6px 0; }
+.clock-page .clock-history summary { width: fit-content; color: var(--mv-action); padding: 12px 0; cursor: pointer; min-height: 44px; }
+.clock-page .clock-table { max-height: 320px; overflow: auto; margin-bottom: 12px; color: var(--mv-ink); }
+.clock-table table { width: 100%; border-collapse: collapse; font: var(--mv-type-control); font-variant-numeric: tabular-nums; }
+.clock-table th, .clock-table td { padding: 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--mv-border); }
+.clock-table th:first-child { text-align: left; font-weight: normal; }
+.clock-table thead { position: sticky; top: 0; background: var(--mv-bg); }
+@media (max-width: 1040px) {
+  .clock-page .clock-totals svg { display: none; }
+  .clock-page .clock-totals strong { font-size: 30px; }
+  .clock-page .clock-totals > * { padding: 18px; }
+}
+@media (max-width: 700px) {
+  .clock-page header.clock-heading { margin-bottom: 18px; }
+  .clock-page .clock-totals { grid-template-columns: 1fr; gap: 8px; margin-bottom: 16px; }
+  .clock-page .clock-totals > * { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 12px 16px; gap: 0 8px; }
+  .clock-page .clock-totals button[aria-pressed=true] { box-shadow: inset 3px 0 currentColor; }
+  .clock-page .clock-totals strong { grid-area: 1 / 2 / 3; font-size: clamp(20px, 6vw, 28px); }
+  .clock-page .clock-history { padding: 18px 16px 4px; }
+  .clock-page .clock-plot { height: 180px; margin-left: 62px; }
+  .clock-grid span { margin-right: 8px; }
+  .clock-dates span:nth-child(even):not(:last-child) { display: none; }
+  .clock-page .clock-heading h2 { font-size: 24px; }
+  .clock-page .clock-heading button { padding: 8px 12px; }
+  .clock-page .clock-reading { margin-top: 12px; }
+}
+@media (max-width: 420px) {
+  .clock-dates span:nth-child(3):not(:last-child) { display: none; }
+  .clock-page .clock-plot { margin-right: 0; font-size: 11px; }
+}
+.clock-page .clock-heading time { padding: 0; margin: 0; }

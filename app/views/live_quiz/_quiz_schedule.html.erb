@@ -1,3 +1,4 @@
+<% heritage = local_assigns.fetch(:heritage, false) %>
 <div class="white-box-bg quiz-schedule-compact">
   <div class="top-heading">
     <h2><i class="fa fa-calendar-check-o"></i> <%= @quiz.name %></h2>
@@ -9,9 +10,11 @@
       <div class="quiz-card next-quiz-card">
         <div class="quiz-card-header">
           <h3>Next Quiz</h3>
-          <span class="quiz-badge <%= @next_quiz_time < 1.hour.from_now ? 'quiz-badge-urgent' : 'quiz-badge-upcoming' %>">
-            <%= @next_quiz_time < 1.hour.from_now ? 'Starting Soon' : 'Upcoming' %>
-          </span>
+          <% if @next_quiz_time < 1.hour.from_now %>
+            <span class="quiz-badge quiz-badge-urgent">Starting Soon</span>
+          <% elsif !heritage %>
+            <span class="quiz-badge quiz-badge-upcoming">Upcoming</span>
+          <% end %>
         </div>
         <div class="quiz-card-content">
           <div class="next-quiz-time">
@@ -31,34 +34,36 @@
       </div>
     <% end %>
 
-    <!-- Schedule Card -->
-    <div class="quiz-card schedule-card">
-      <div class="quiz-card-header">
-        <h3>Weekly Schedule</h3>
-      </div>
-      <div class="quiz-card-content">
-        <div class="schedule-times">
-          <% if @quiz_schedule %>
-            <% @quiz_schedule.each do |schedule_item| %>
+    <% if @quiz_schedule.present? || !heritage %>
+      <!-- Schedule Card -->
+      <div class="quiz-card schedule-card">
+        <div class="quiz-card-header">
+          <h3>Weekly Schedule</h3>
+        </div>
+        <div class="quiz-card-content">
+          <div class="schedule-times">
+            <% if @quiz_schedule %>
+              <% @quiz_schedule.each do |schedule_item| %>
+                <div class="schedule-time-item">
+                  <span class="schedule-day-name"><%= schedule_item[:day] %></span>
+                  <span class="schedule-local" data-utc-time="<%= schedule_item[:utc_time] %>"<% if heritage %> data-utc-day="<%= schedule_item[:day] %>"<% end %>></span>
+                </div>
+              <% end %>
+            <% else %>
               <div class="schedule-time-item">
-                <span class="schedule-day-name"><%= schedule_item[:day] %></span>
-                <span class="schedule-local" data-utc-time="<%= schedule_item[:utc_time] %>"></span>
+                <span class="schedule-day-name">Tuesday</span>
+                <span class="schedule-local" data-utc-time="17:00"></span>
+              </div>
+              <div class="schedule-time-item">
+                <span class="schedule-day-name">Saturday</span>
+                <span class="schedule-local" data-utc-time="23:00"></span>
               </div>
             <% end %>
-          <% else %>
-            <div class="schedule-time-item">
-              <span class="schedule-day-name">Tuesday</span>
-              <span class="schedule-local" data-utc-time="17:00"></span>
-            </div>
-            <div class="schedule-time-item">
-              <span class="schedule-day-name">Saturday</span>
-              <span class="schedule-local" data-utc-time="23:00"></span>
-            </div>
-          <% end %>
+          </div>
         </div>
       </div>
-    </div>
-    
+    <% end %>
+
     <!-- Quiz Details Card -->
     <div class="quiz-card details-card">
       <div class="quiz-card-header">
@@ -66,30 +71,49 @@
       </div>
       <div class="quiz-card-content">
         <div class="quiz-stats">
-          <div class="quiz-stat">
-            <i class="fa fa-clock-o"></i>
-            <span>20 minutes</span>
-          </div>
-          <div class="quiz-stat">
-            <i class="fa fa-question-circle"></i>
-            <span>25 questions</span>
-          </div>
+          <% if heritage %>
+            <% duration = [] %>
+            <% duration << pluralize(@minutes, 'minute') if @minutes.to_i.positive? %>
+            <% duration << pluralize(@seconds, 'second') if @seconds.to_i.positive? %>
+            <% if duration.any? %>
+              <div class="quiz-stat"><i class="fa fa-clock-o"></i><span><%= duration.join(' ') %></span></div>
+            <% end %>
+            <% if @num_questions.to_i.positive? %>
+              <div class="quiz-stat"><i class="fa fa-question-circle"></i><span><%= pluralize(@num_questions, 'question') %></span></div>
+            <% end %>
+          <% else %>
+            <div class="quiz-stat">
+              <i class="fa fa-clock-o"></i>
+              <span>20 minutes</span>
+            </div>
+            <div class="quiz-stat">
+              <i class="fa fa-question-circle"></i>
+              <span>25 questions</span>
+            </div>
+          <% end %>
           <div class="quiz-stat">
             <i class="fa fa-trophy"></i>
             <span>Live scoring</span>
           </div>
         </div>
-        <div class="quiz-action-compact">
-          <button class="submit" onclick="alert('Quiz notifications are sent to all active members. Make sure your email preferences are set to receive quiz reminders.');">
-            <i class="fa fa-bell"></i> Get Notified
-          </button>
-        </div>
+        <% unless heritage %>
+          <div class="quiz-action-compact">
+            <button class="submit" onclick="alert('Quiz notifications are sent to all active members. Make sure your email preferences are set to receive quiz reminders.');">
+              <i class="fa fa-bell"></i> Get Notified
+            </button>
+          </div>
+        <% end %>
       </div>
     </div>
   </div>
   
   <div class="quiz-footer-note">
-    <i class="fa fa-info-circle"></i> Quiz automatically starts at scheduled time. Join at <a href="/live_quiz">/live_quiz</a> when ready.
+    <i class="fa fa-info-circle"></i>
+    <% if heritage %>
+      The quiz starts automatically at the scheduled time.
+    <% else %>
+      Quiz automatically starts at scheduled time. Join at <a href="/live_quiz">/live_quiz</a> when ready.
+    <% end %>
   </div>
 </div>
 
@@ -97,20 +121,12 @@
   // Initialize quiz time display
   $(document).ready(function() {
     if (typeof quizSchedule !== 'undefined') {
-      // Convert next quiz time to local timezone
-      if (quizSchedule.showNextQuizLocalTime) {
+      <% if heritage && @next_quiz_time %>
+        quizSchedule.init();
+      <% else %>
         quizSchedule.showNextQuizLocalTime();
-      }
-
-      // Convert weekly schedule times to local timezone
-      if (quizSchedule.showLocalTimes) {
         quizSchedule.showLocalTimes();
-      }
-
-      // Also initialize the countdown
-      if (quizSchedule.initCountdown) {
-        quizSchedule.initCountdown();
-      }
+      <% end %>
     }
   });
 </script>

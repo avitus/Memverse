@@ -117,11 +117,24 @@ PubNub channel is `quiz-<id>`; no tweet, push or badge.
 
 ## Browser side
 
-`LiveQuizController#live_quiz` (`app/controllers/live_quiz_controller.rb`) always renders
-`live_quiz_modern.html.erb`; the legacy `live_quiz.html.erb` is kept and rendered only with
-`?legacy=true`. There is no `USE_MODERN_QUIZ_INTERFACE` flag.
+### Heritage
 
-What actually runs in the browser today (checked October 2026):
+The Heritage schedule uses the selected quiz’s start time, duration and question count.
+Only the knowledge quiz has a weekly schedule. The browser converts the date, weekday
+and time together and starts the countdown with `quizSchedule.init()` when a start time
+is available. At zero, the schedule reloads the same quiz.
+
+The React room in `app/javascript/live_quiz` shows a timer only during a countdown.
+On reconnect, the room snapshot includes `q_translations` for reference and recitation
+questions. The scheduled quiz also sends these translation codes with each recitation
+prompt. Reference prompts already include the available translation texts in
+`q_passages` on the live channel. The recitation text and reference answer remain
+private until the answer event.
+
+### Classic
+
+Classic renders `live_quiz_modern.html.erb` by default. The `?legacy=true` parameter
+selects `live_quiz.html.erb`.
 
 - The page's inline script (`live_quiz_modern.html.erb`) sets the user/quiz globals, calls
   `quizRoom.initialize`, and connects to PubNub (`app/assets/javascripts/memverse_live_quiz.js`
@@ -129,8 +142,7 @@ What actually runs in the browser today (checked October 2026):
   live part and it works.
 - `_quiz_schedule.html.erb` calls `quizSchedule.showNextQuizLocalTime()` and `showLocalTimes()`
   (`app/assets/javascripts/live_quiz.js`) to show the Tue 17:00 / Sat 23:00 UTC schedule in local
-  time. It also calls `quizSchedule.initCountdown()` behind a `typeof` guard, but no such method
-  exists, so that call is a no-op.
+  time.
 - **There is currently no countdown and no automatic refresh when the quiz starts.** The jQuery
   countdown/reload code (`quizSchedule.init()`, the `till_start` polling blocks in the view) is
   commented out "because the Stimulus controller handles it", but the Stimulus controller

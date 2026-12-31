@@ -1,0 +1,47 @@
+<%# Renders a blog post
+# -params-
+# blog_post: the blog post
+# header_style (optional): 'h1', 'h2', etc.
+# show_comment_count (optional): true or false
+-%>
+
+<% header_style ||= 'h1'
+   show_comment_count ||= false %>
+
+<div class="one_blog">
+
+	<<%= header_style %> style="margin-bottom:0px"><%= link_to(blog_post.title, blog_named_link(blog_post)) %></<%= header_style %>>
+
+<div class="info"><time datetime="<%= blog_post.created_at.iso8601 %>"><%= blog_post.created_at.strftime('%B %d, %Y') %></time> · <%= blog_post.posted_by ? link_to(blog_post.posted_by.display_name, [main_app, blog_post.posted_by]) : 'Unknown author' %><% if show_comment_count %> · <%= link_to pluralize(blog_post.approved_comments.size, 'comment'), blog_named_link(blog_post) + '#comments' %><% end %></div>
+
+	<br />
+
+	<% if show_comment_count %>
+        <p><%= truncate(Nokogiri::HTML.fragment(strip_tags(blog_post.body)).text, length: 260, omission: '…') %></p>
+    <% elsif blog_post.fck_created %>
+		<%= sanitize(blog_post.body) -%>
+	<% else %>
+		<%= simple_format(Rinku.auto_link(blog_post.body)) %>
+	<% end %>
+
+	<div class="heritage-article-taxonomy">
+	<% if blog_post.category %>
+		<%= link_to strip_tags(blog_post.category.name), {:controller => 'blog_posts', :action => :index, :blog_id => blog_post.blog_id, :category_id => blog_post.category_id} %>
+	<% end %>
+
+	<% unless blog_post.tags.blank? %>
+		<%= safe_join(blog_post.tags.collect { |t| link_to(strip_tags(t.name), {:controller => 'blog_posts', :action => :index, :blog_id => blog_post.blog_id}.merge(:tag_name => t.name)) }, " ") %>
+	<% end %>
+	</div>
+
+	<% if blog_logged_in? && (current_user.can_blog?(@blog_id) || current_user.can_moderate_blog_comments?(@blog_id)) %>
+		<% actions = []
+		actions << link_to('Edit', blog_named_link(blog_post, :edit)) if current_user.can_blog?(@blog_id)
+		actions << link_to('Delete article', blog_named_link(blog_post, :destroy), data: { confirm: 'Delete this article?' }, method: :delete) if current_user.can_blog?(@blog_id)
+		actions << link_to('Close commenting', blog_named_link(blog_post, :close), data: { confirm: 'Close this article to new comments?' }) if current_user.can_moderate_blog_comments?(@blog_id) && !blog_post.comments_closed?
+		%>
+		<div class="clr"></div>
+		<br />
+		<%= safe_join(actions, " or ") -%>
+	<% end %>
+</div>

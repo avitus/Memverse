@@ -2,6 +2,9 @@
 <html>
 <head>
 <meta charset="utf-8" />
+<% if heritage_enabled? %>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<% end %>
 <title><%= page_title %></title>
 
 <meta name="distribution" content="all" />
@@ -28,17 +31,19 @@
 <!-- Identify blog feed -->
 <link rel="alternate" type="application/rss+xml" title="Memverse Blog" href="http://feeds.feedburner.com/MemverseBlog" />
 
+<% unless heritage_enabled? %>
 <!-- Load fonts: Museo Slab from TypeKit (Memverse account) -->
 <script src="https://use.typekit.net/hlw5ykm.js"></script>
 <script>try{Typekit.load({ async: true });}catch(e){}</script>
 <!-- Load fonts: Open Sans from Google Web Fonts -->
 <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,400italic,700,700italic&subset=latin,greek' rel='stylesheet' type='text/css'>
 
+<% end %>
 <!-- Rails 3 XSS protection -->
 <%= csrf_meta_tag %>
 
 <!-- Main Stylesheet Manifest -->
-<%= stylesheet_link_tag "application" %>
+<%= stylesheet_link_tag(heritage_enabled? ? "heritage_application" : "application") %>
 
 <!-- Javascript -->
 
@@ -53,10 +58,12 @@
 
 <!-- Main Javascript Manifest -->
 <%= javascript_include_tag "application" %>
+<%= javascript_include_tag "heritage" if heritage_enabled? %>
 
 <!-- Auxiliary stylesheets, scripts, etc -->
 <%= yield(:head) %>
 
+<% unless heritage_enabled? %>
 <!--[if IE 6]>
 <style type="text/css">
 	.learn-area
@@ -85,19 +92,22 @@
 	behavior:url(PIE.htc);
 }
 </style>
+<% end %>
 
 <%# Page views are recorded server-side with Ahoy (see documentation/ANALYTICS.md); no client-side analytics script. %>
 
 </head>
 
 <% if user_signed_in? %>
-<body id="inner1-body" class="<%= controller_name %> <%= action_name %>" >
+<body id="inner1-body" class="<%= controller_name %> <%= action_name %> <%= 'mv-heritage' if heritage_enabled? %> <%= 'heritage-auth' if heritage_enabled? && heritage_auth_page? %>" >
 <% else %>
-<body class="<%= controller_name %> <%= action_name %>">
+<body class="<%= controller_name %> <%= action_name %> <%= 'mv-heritage' if heritage_enabled? %> <%= 'heritage-auth' if heritage_enabled? && heritage_auth_page? %>">
 <% end %>
 
-<noscript><div id="no-js"><p>Memverse requires Javascript, but you&rsquo;ve got Javascript disabled. <a href="http://www.google.com/search?btnI=1&amp;q=how+to+enable+javascript+in+my+browser">Fix that problem!</a></p></div></noscript>
+<noscript><div id="no-js"><p>Memverse requires Javascript, but you&rsquo;ve got Javascript disabled. <a href="<%= heritage_enabled? ? 'https://www.google.com/search?q=' : 'http://www.google.com/search?btnI=1&q=' %>how+to+enable+javascript+in+my+browser"><%= heritage_enabled? ? 'Search for instructions to enable JavaScript' : 'Fix that problem!' %></a></p></div></noscript>
+<% if heritage_enabled? %><a class="heritage-skip" href="#heritage-main">Skip to content</a><% end %>
 <div id="wrapper"><!--wrapper start-->
+<% if heritage_enabled? %><%= render 'layouts/heritage_header' %><%= flash_messages(heritage: true) %><% else %>
 	<div id="header"><!--header start-->
 
 		<!-- General messages -->
@@ -165,8 +175,10 @@
 
 	</div> <!--header end-->
 
+<% end %>
+
 	<!--Content Block -->
-	<div class="page-content">
+	<div class="page-content"<% if heritage_enabled? %> id="heritage-main" tabindex="-1"<% end %>>
 		<div <%= content_for?(:body_css) ? yield(:body_css) : "id=standard_page" %> >
 
 			<!-- Main Page Content -->
@@ -180,16 +192,18 @@
 
 	<div class="clr"></div>
 
-	<div id="footer"><!--footer start-->
+	<% if heritage_enabled? %><%= render "layouts/heritage_footer" %><% else %>
+<div id="footer"><!--footer start-->
 		<span><%= link_to 'Mission Statement', main_app.mission_path %> |</span>
 		<span>&copy; <%= Date.today.year %> Memverse | </span>
 		<span>Web Design: <a href="http://www.emekarajis.org">Emeka Rajis</a></span>
-	</div><!--footer end-->
+	</div>
+<% end %><!--footer end-->
 
 </div><!--wrapper end-->
 
 <!-- Start of Menu Tab Code  -->
-<% if user_signed_in? %>
+<% if user_signed_in? && !heritage_enabled? %>
 	<script type="text/javascript">
 		//initialize tab menu, by passing in ID of UL
 		initalizetab("maintab")
