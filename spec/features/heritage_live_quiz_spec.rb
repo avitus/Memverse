@@ -21,7 +21,13 @@ RSpec.describe 'Heritage live quiz', type: :feature, js: true do
     allow(Quiz).to receive(:next_knowledge_quiz_time).and_return(2.hours.from_now)
     page.driver.browser.execute_cdp('Emulation.setTimezoneOverride', timezoneId: 'Asia/Tokyo')
     visit '/live_quiz'
-    expect(page).to have_css('#quiz-countdown', text: /\d+/)
+    expect(page).to have_css('#quiz-countdown b', count: 4, text: /\A\d{2}\z/)
+    expect(page).to have_css('.mq-event img[alt=""]')
+    expect(page).to have_link('Add to calendar')
+    click_button 'How to play'
+    expect(page).to have_css('dialog[open]', text: 'Follow your score')
+    click_button 'Got it'
+    expect(page).to have_no_css('dialog[open]')
     page.execute_script('quizSchedule.showLocalTimes()')
     within('.schedule-time-item:last-child') do
       expect(page).to have_css('.schedule-day-name', text: 'Sunday')

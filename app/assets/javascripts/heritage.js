@@ -295,3 +295,19 @@ document.addEventListener('DOMContentLoaded', function () {
   compare();
   if (window.matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
 });
+
+document.addEventListener('DOMContentLoaded', function () {
+  var schedule = document.querySelector('.mq-schedule');
+  if (!schedule) return;
+
+  schedule.querySelector('.mq-help').addEventListener('click', function () {
+    schedule.querySelector('dialog').showModal();
+  });
+  if (schedule.querySelector('#quiz-countdown')) {
+    quizSchedule.init();
+  } else {
+    quizSchedule.showLocalTimes();
+  }
+  var zone = schedule.querySelector('.mq-details small');
+  if (zone) zone.hidden = false;
+});

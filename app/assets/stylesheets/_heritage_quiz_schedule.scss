@@ -1,0 +1,104 @@
+// Sea of Galilee schedule. The live room has its own layout.
+.mv-heritage .mq-schedule {
+  padding: 0;
+  max-width: 1136px;
+  margin: auto;
+  line-height: 1.45;
+
+  header, .mq-actions, .mq-facts, .schedule-time-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  header { justify-content: space-between; align-items: flex-end; flex-wrap: wrap; margin-bottom: 28px; }
+  h1 { margin: 8px 0 0; font: var(--mv-type-display); letter-spacing: -.025em; }
+  h2 { font: var(--mv-type-section); margin: 0 0 16px; }
+  svg {
+    width: 1.25em; height: 1.25em; fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.25em;
+  }
+  .mq-label { color: var(--mv-action); text-transform: uppercase; font: bold 13px/20px var(--mv-sans); letter-spacing: 2px; }
+  .mq-help, a, .mq-facts span {
+    display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
+  }
+  .mq-help, a { font: bold 15px var(--mv-sans); color: var(--mv-action); min-height: 44px; }
+  .mq-help { background: none; border: 0; padding: 0; }
+  .mq-help:hover, .mq-details a:hover { text-decoration: underline; }
+
+  .mq-event {
+    position: relative; isolation: isolate; overflow: hidden; border-radius: 6px;
+    background: #253b54; color: #fffefd; min-height: 310px;
+    display: flex; align-items: center; padding: 40px 44px;
+    img {
+      position: absolute; z-index: -1; top: 0; right: 0; height: 100%; width: 60%;
+      object-fit: contain; mask-image: linear-gradient(90deg, transparent 5%, black 30%);
+    }
+    .mq-label { color: #edc29e; }
+    h2 { margin: 15px 0 6px; font: 40px/1.15 var(--mv-serif); color: inherit; }
+    time { padding: 0; font: 25px/1.4 var(--mv-sans); }
+    a {
+      color: #253b54; background: #f7f4ee; padding: 0 23px;
+      min-height: 50px; border-radius: 5px; font-size: 16px;
+      &:hover { background: #f4dfce; }
+      &:focus-visible { outline-color: white; }
+    }
+  }
+  .mq-actions { gap: 24px; margin-top: 38px; }
+  #quiz-countdown:not([hidden]) {
+    display: flex; gap: 18px; text-align: center; padding-left: 24px;
+    border-left: 1px solid #ffffff40; font: var(--mv-type-meta); color: #dce7f2;
+    span { position: relative; min-width: 28px; }
+    b { display: block; font: bold 22px/1.2 var(--mv-sans); font-variant-numeric: tabular-nums; color: #fffefd; }
+    span + span::before { content: ':'; position: absolute; left: -11px; font-size: 18px; }
+  }
+  .mq-details {
+    display: grid; grid-template-columns: 1fr 1.1fr; margin: 40px 0 36px;
+    section:first-child { padding-right: 10%; }
+    section + section { padding-left: 10%; border-left: 1px solid var(--mv-border); }
+    section:only-child { grid-column: 1 / -1; }
+    small { font: var(--mv-type-control); color: var(--mv-muted); }
+    p { color: var(--mv-muted); line-height: 1.6; margin: 0 0 6px; }
+  }
+  .schedule-time-item {
+    border-bottom: 1px solid var(--mv-border); padding: 13px 0; font-size: 17px;
+    strong { margin-left: auto; }
+    &:last-child { margin-bottom: 16px; }
+  }
+  .mq-facts { flex-wrap: wrap; gap: 12px 22px; padding: 12px 0 17px; }
+  .mq-facts svg, .schedule-time-item svg { color: var(--mv-action); }
+  dialog {
+    width: 90%; max-width: 510px; margin: auto; padding: 28px; border-radius: 8px;
+    background: var(--mv-surface); color: var(--mv-ink); border: 1px solid var(--mv-border);
+    &::backdrop { background: rgba(16, 31, 50, .65); }
+    h3 { font: bold 17px var(--mv-sans); margin: 16px 0 4px; }
+    p { line-height: 1.6; margin: 0 0 16px; }
+  }
+  + nav.heritage-related {
+    max-width: 1136px; padding: 18px 0; border-top: 1px solid var(--mv-border);
+    a { color: var(--mv-action); display: inline-flex; align-items: center; min-height: 44px; }
+  }
+  @media (max-width: 1100px) {
+    .mq-event { padding: 26px 30px; }
+    .mq-actions { flex-direction: column-reverse; align-items: start; margin-top: 22px; }
+    #quiz-countdown:not([hidden]) { border: 0; padding: 0; }
+    .mq-event h2 { font-size: 33px; }
+    .mq-details section:first-child { padding-right: 6%; }
+    .mq-details section + section { padding-left: 6%; }
+  }
+  @media (max-width: 900px) {
+    .mq-details { display: block; margin: 24px 0; }
+    .mq-details section + section { padding: 24px 0 0; border: 0; border-top: 1px solid var(--mv-border); margin-top: 24px; }
+    .mq-details section:first-child { padding: 0; }
+  }
+  @media (max-width: 760px) {
+    header { gap: 4px; margin-bottom: 10px; }
+    h1 { font-size: clamp(28px, 8vw, 36px); }
+    .mq-event {
+      display: block; padding: 0; min-height: 0;
+      > div { padding: 26px 22px 8px; }
+      img { display: block; position: static; width: 100%; height: auto; max-height: 260px; }
+      time { font-size: 20px; }
+      h2 { font-size: clamp(24px, 6.9vw, 34px); }
+    }
+  }
+}

@@ -10,10 +10,7 @@
   <%= tag.div id: 'heritage-live-quiz', data: { config: config.to_json } %>
   <noscript>Enable JavaScript to join the live quiz.</noscript>
 <% else %>
-  <%= render 'quiz_schedule', heritage: true %>
-  <% if Rails.env.staging? %>
-    <p><%= link_to 'Preview the quiz room', url_for(only_path: true, quiz: @quiz.id, preview: 1), class: 'heritage-secondary' %></p>
-  <% end %>
+  <%= render 'heritage_schedule' %>
 <% end %>
 
 <nav class="heritage-related" aria-label="Quiz questions">

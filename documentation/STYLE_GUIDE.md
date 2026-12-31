@@ -112,11 +112,8 @@ and existing server actions.
 | Daily verse review · Heritage | /test_verse_quick | 488857569549492224 / 488857569549492225 |
 | Chapter review · Heritage | /pre_chapter, /test_chapter | 488857649136410624 / 488857649136410625 |
 | Community menu preview | Community menu | 480275779050151936 / 488858669811900416 |
-| Live quiz · 3 · Scoreboard rail | /live_quiz | 480241551688216576 / 488859083164753920 |
-| Live quiz · Schedule | /live_quiz schedule | 480238911268982784 / 488858938645815296 |
-| Live quiz · Welcome and instructions | /live_quiz welcome | 480238914993528832 / 488859090248937472 |
-| Live quiz · Question room | /live_quiz question | 480238917925343232 / 488858947915231232 |
-| Live quiz · Final standings | /live_quiz final | 480239322558246912 / 488859103217725440 |
+| Live quiz · Modern schedule (Sea of Galilee) | `/live_quiz` between quizzes | 489212055287644160 / 489230897317556224 |
+| Live quiz · 3 · Scoreboard rail | `/live_quiz` during a quiz and staging rehearsal | 480241551688216576 / 488859083164753920 |
 | Heritage · Leaderboards | /leaderboard | 482262937013202944 / 488857865336004608 |
 | Heritage · Try a review | /demo | 482262929031446528 / 488859413852069888 |
 | Mission · Heritage | /mission | 488859471901233152 / 488859471901233153 |
@@ -727,6 +724,14 @@ As part of the modernization effort:
 *Last Updated: November 7, 2026*
 
 ### Live quiz
+
+The Modern schedule pairs the next quiz time with the Sea of Galilee illustration.
+On phones, the boat moves below the countdown. The weekly schedule converts both the
+weekday and time to the visitor's time zone. The countdown and **Add to calendar**
+use the next session supplied by Rails, including one-off quizzes. The calendar file
+contains one event in UTC with the quiz duration and room link. Without a scheduled
+start, show the quiz details and omit the countdown and download. **How to play**
+opens the instructions without leaving the page.
 
 The Heritage live room uses a navy timer and scoreboard rail, a central question column,
 and a chat column. Reserve the Heritage serif for the page title. Inside the board, use the

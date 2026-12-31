@@ -44,6 +44,22 @@ RSpec.describe 'Heritage quiz room bootstrap', type: :request do
     expect(schedule.text).to include('1 minute 1 second', '1 question', 'The quiz starts automatically at the scheduled time.')
     expect(schedule.css('.schedule-card, .quiz-badge, .quiz-action-compact, .quiz-footer-note a')).to be_empty
     expect(schedule.text).not_to include('20 minutes', '25 questions', 'Get Notified', 'Upcoming')
+    calendar = schedule.at_css('a[download="memverse-quiz.ics"]')['href']
+    event = Base64.strict_decode64(calendar.split(',').last)
+    expect(event).to include("DTSTART:#{quiz.start_time.utc.strftime('%Y%m%dT%H%M%SZ')}",
+                             "DTEND:#{(quiz.start_time + 61).utc.strftime('%Y%m%dT%H%M%SZ')}",
+                             "URL:http://www.example.com/live_quiz/#{quiz.id}")
+  end
+
+  it 'omits the countdown and calendar when a custom quiz has no future start' do
+    Quiz.find_or_create_by!(id: 1) { |knowledge| knowledge.name = 'Knowledge Quiz'; knowledge.user = player }
+    quiz.update_columns(start_time: 2.hours.ago, quiz_length: 60)
+    session.cleanup_quiz_data
+    sign_in player
+    get "/live_quiz/#{quiz.id}"
+    schedule = Nokogiri::HTML(response.body).at_css('.mq-schedule')
+    expect(schedule.text).to include('No quiz scheduled yet')
+    expect(schedule.css('a[download], #quiz-countdown, .schedule-time-item')).to be_empty
   end
 
   it 'lists only available translation codes and keeps recitation answers private on reconnect' do

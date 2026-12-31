@@ -129,6 +129,7 @@ var quizSchedule = {
       // We want to reload shortly after the worker has started and set the quiz status
       var countdownEl = $('#quiz-countdown');
       if (countdownEl.length) {
+        countdownEl.prop('hidden', false);
         var targetTime = new Date(countdownEl.data('target-time'));
         var now = new Date();
         var diff = targetTime - now;
@@ -181,7 +182,11 @@ var quizSchedule = {
 
       this.updateCountdown();
       // Update more frequently as quiz approaches
-      this.startCountdownInterval();
+      if (countdownEl.is('[role="timer"]')) {
+        this.intervalId = setInterval(this.updateCountdown.bind(this), 1000);
+      } else {
+        this.startCountdownInterval();
+      }
       this.showLocalTimes();
       this.showNextQuizLocalTime();
     }
@@ -293,6 +298,14 @@ var quizSchedule = {
     var minutes = Math.floor((diff % 3600000) / 60000);
     var seconds = Math.floor((diff % 60000) / 1000);
 
+    if (countdownEl.is('[role="timer"]')) {
+      var values = [days, hours, minutes, seconds];
+      countdownEl.find('b').each(function(index) {
+        this.textContent = String(values[index]).padStart(2, '0');
+      });
+      return;
+    }
+
     var parts = [];
     if (days > 0) parts.push(days + 'd');
     if (hours > 0) parts.push(hours + 'h');
@@ -321,7 +334,7 @@ var quizSchedule = {
 
       if (utcDay) {
         $(this).siblings('.schedule-day-name').text(nextOccurrence.toLocaleDateString([], { weekday: 'long' }));
-        $(this).text(quizSchedule.localDateTime(nextOccurrence));
+        $(this).text(nextOccurrence.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
         return;
       }
 
@@ -373,6 +386,12 @@ var quizSchedule = {
 
     var utcDatetime = nextQuizEl.data('utc-datetime');
     var utcDate = new Date(utcDatetime);
+
+    if (nextQuizEl.is('time')) {
+      dayEl.text(utcDate.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }));
+      nextQuizEl.text(utcDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }));
+      return;
+    }
 
     // Get day of week in local timezone
     var localDay = utcDate.toLocaleDateString([], {
