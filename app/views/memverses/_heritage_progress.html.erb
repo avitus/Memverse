@@ -1,0 +1,7 @@
+<% config = progress_page_config %>
+<% page_title config[:labels][:title] %>
+<% content_for :head do %>
+  <%= javascript_include_tag 'heritage_progress_react', defer: true %>
+<% end %>
+<%= tag.div id: 'heritage-progress-page', data: { config: config.to_json } %>
+<noscript><p><%= config[:labels][:javascript_required] %></p></noscript>

@@ -1,0 +1,46 @@
+<% content = heritage_auth_content(mode) %>
+<% page_title content.fetch(:title) %>
+<div class="heritage-auth-layout">
+  <aside class="heritage-auth-aside">
+    <span class="heritage-eyebrow">Memverse</span>
+    <% if content[:copy] %>
+      <p><%= content[:copy] %></p>
+    <% end %>
+    <blockquote>“I have hidden your word in my heart that I might not sin against you.”<cite>Psalm 119:11 · NIV</cite></blockquote>
+  </aside>
+  <section class="heritage-auth-panel" aria-labelledby="auth-title">
+    <% if content[:eyebrow] %>
+      <span class="heritage-eyebrow"><%= content[:eyebrow] %></span>
+    <% end %>
+    <h1 id="auth-title"><%= content[:title] %></h1>
+    <% if content[:intro] %>
+      <p class="heritage-muted"><%= content[:intro] %></p>
+    <% end %>
+    <% signup = mode == 'registrations/new'; login = mode == 'sessions/new'; reset = mode == 'passwords/edit' %>
+    <% target = signup ? registration_path(resource_name) : login ? session_path(resource_name) : mode == 'confirmations/new' ? confirmation_path(resource_name) : password_path(resource_name) %>
+    <%= form_for(resource, as: resource_name, url: target, html: { method: reset ? :put : :post, class: 'heritage-auth-form' }) do |f| %>
+      <%= render 'devise/shared/error_messages', resource: resource %>
+      <%= f.hidden_field :reset_password_token if reset %>
+      <%= f.hidden_field :referred_by, value: session[:referrer] if signup && session[:referrer] %>
+      <% if signup %><div class="heritage-field"><%= f.label :name %><%= f.text_field :name, autocomplete: 'name', required: true %></div><% end %>
+      <% unless reset %><div class="heritage-field"><%= f.label :email, 'Email address' %><%= f.email_field :email, autocomplete: login ? 'username' : 'email', required: true %></div><% end %>
+      <% if signup || login || reset %>
+        <div class="heritage-field"><%= f.label :password, reset ? 'New password' : 'Password' %>
+          <div class="heritage-password"><%= f.password_field :password, autocomplete: login ? 'current-password' : 'new-password', required: true, minlength: login ? nil : 6, maxlength: login ? nil : 128, 'aria-describedby': login ? nil : 'password-help' %><button type="button" data-password-toggle="user_password" aria-label="Show password" aria-pressed="false">Show</button></div>
+          <% unless login %><small id="password-help">At least 6 characters. Use a unique password.</small><% end %>
+        </div>
+      <% end %>
+      <% if signup || reset %><div class="heritage-field"><%= f.label :password_confirmation, reset ? 'Confirm new password' : 'Confirm password' %><div class="heritage-password"><%= f.password_field :password_confirmation, autocomplete: 'new-password', required: true %><button type="button" data-password-toggle="user_password_confirmation" aria-label="Show password confirmation" aria-pressed="false">Show</button></div></div><% end %>
+      <% if login %><div class="heritage-auth-options"><label><%= f.check_box :remember_me %> Remember me</label><%= link_to 'Forgot password?', new_password_path(resource_name) %></div><% end %>
+      <%= f.submit signup ? 'Create a free account' : login ? 'Sign in' : reset ? 'Save new password' : mode == 'confirmations/new' ? 'Resend confirmation email' : 'Send reset instructions', class: 'heritage-primary', data: { disable_with: 'Please wait…' } %>
+      <% if signup %><p class="heritage-under">We’ll email you a link to confirm your account.</p><% end %>
+    <% end %>
+    <% if login || signup || (reset && resource.errors[:reset_password_token].any?) %>
+      <div class="heritage-auth-links">
+        <% if login %><%= link_to 'Need a confirmation email?', new_confirmation_path(resource_name) %>
+        <% elsif signup %><%= link_to 'Sign in', new_session_path(resource_name) %>
+        <% else %><%= link_to 'Request a new reset link', new_password_path(resource_name) %><% end %>
+      </div>
+    <% end %>
+  </section>
+</div>

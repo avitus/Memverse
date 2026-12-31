@@ -124,13 +124,17 @@ String.prototype.capitalize = function() {
  * Returns English book name
  ******************************************************************************/
 function unabbreviate(book_name) {
+	var book_index, possibilities, i;
 
 	if(!(book_name.split(" ")[0].match('[^Ii]'))) { // Check if first "word" contains only I's; then Roman numerals to Arabic numbers
 		book_name = book_name.replace(/III /i, "3 ").replace(/II /i, "2 ").replace(/I /i, "1 "); // replace first occurences
 	}
 
+	var abbreviation = book_name.toLowerCase();
 	$.each( BIBLEBOOKS, function( lang, books ) {
-		book_index = $.inArray ( book_name, Object.keys(books) );
+		book_index = Object.keys(books).findIndex(function (key) {
+			return key.toLowerCase() === abbreviation;
+		});
 
 		// break if match found
 		if (book_index !== -1) return false;
@@ -165,14 +169,10 @@ function unabbreviate(book_name) {
 }
 
 /******************************************************************************
- * Returns true if input is a valid _single_ verse reference
- * Accepts: Romans 8:1
- * Accepts: Romans 8: 1
- * Rejects: Romans 8
- * Rejects: Romans 8:1-3
+ * Use the same single-verse rules for input feedback and scoring.
  ******************************************************************************/
 function validVerseRef(verseref) {
-    return /([0-3]?\s+)?[a-záéíóúüñäõÄÕö\uAC00-\uD7A3]+\s+[0-9]+(:(\s)?|(\s?vs\s?))[0-9]+$/i.test(verseref);
+    return !!parseVerseRef(verseref);
 }
 
 /******************************************************************************
@@ -298,80 +298,46 @@ function calculateInputWidth(word) {
 }
 
 /******************************************************************************
- * Return width of word for blankify (hackish - would like a better way)
- * TODO: Should accept array of words and perform operations in bulk
+ * Classic measures blanks in a shared, larger-font span on the body.
  ******************************************************************************/
-word_width = function(word) {
-
-    if($("#word_width").length == 0) {
-
-        // style the span
-        styling = {
-            "font-size":"larger",   // note: based on current CSS settings for font-size
-            "position":"absolute",
-            "visibility":"hidden",
-            "height":"auto",
-            "width":"auto"
-        };
-
-        span = $("<span/>").attr("id","word_width").css(styling);
-
-        // make the span
-        $("body").append(span);
+var word_width = function (word) {
+    var probe = $("#word_width");
+    if (!probe.length) {
+        probe = $("<span/>").attr("id", "word_width").css({
+            "font-size": "larger",
+            "position": "absolute",
+            "visibility": "hidden",
+            "height": "auto",
+            "width": "auto"
+        }).appendTo("body");
     }
-
-    // add the word
-    $("#word_width").text(word);
-
-    return $("#word_width").width();
-
+    return probe.text(word).width();
 };
 
 /******************************************************************************
  * Blankify a verse
  ******************************************************************************/
+function verseBlankTokens(text, percentage) {
+    var words = splitByWords(text).map(function (word) { return word.trim(); });
+    var sorted = words.slice().sort(function (a, b) { return b.length - a.length; });
+    var blankWords = new Set(sorted.slice(0, Math.round(words.length * percentage / 100)));
+    return words.map(function (word) { return { word: word, blank: blankWords.has(word) }; });
+}
+
 function blankifyVerse(versetext, reduction_percentage) {
+    if (reduction_percentage == 0) return versetext;
 
-    var split_text, sort_by_length, text_with_blanks;
+    return verseBlankTokens(versetext, reduction_percentage).map(function (token) {
+        var x = token.word;
+        var word = x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        if (!token.blank) {
+            return "<span>" + word + " </span>";
+        }
 
-    if  ( reduction_percentage == 0 ) {
-
-    	return versetext;
-
-    }
-
-    else {
-
-	    split_text     = splitByWords(versetext);
-	    split_text.forEach(function (e, i){
-	    	split_text[i] = e.trim();
-	    });
-	    sort_by_length = split_text.slice(0);  // make a copy of the original array
-
-	    sort_by_length.sort(function(a, b) {
-	        return b.length - a.length;
-	    });
-
-	    // select the longest words to remove
-	    sort_by_length.length = Math.round(split_text.length * reduction_percentage / 100);
-
-	    text_with_blanks = split_text.map( function(x) {
-	        if ( sort_by_length.indexOf(x) < 0 ) {
-	            return "<span>" + x + " " + "</span>";
-	        }
-	        else {
-	            // Use enhanced width calculation to prevent layout shifts
-	            var inputWidth = calculateInputWidth(x);
-	            // Escape double quotes for HTML attributes, but keep apostrophes as-is
-	            // This handles both "brother's" and '"Why' correctly
-	            var escapedWord = x.replace(/"/g, '&quot;');
-	            return '<input name="' + escapedWord + '" class="blank-word" style="width:' + inputWidth + 'px" autocomplete="off">';
-	        };
-	    });
-
-	    return text_with_blanks.join(" ");
-    }
-
+        var name = word.replace(/"/g, '&quot;');
+        return '<input name="' + name + '" class="blank-word" style="width:' +
+            calculateInputWidth(x) + 'px" autocomplete="off">';
+    }).join(" ");
 };
 
 /******************************************************************************
@@ -379,43 +345,28 @@ function blankifyVerse(versetext, reduction_percentage) {
  * Always uses English book name
  ******************************************************************************/
 function parseVerseRef(verseref) {
+    if (typeof verseref !== 'string') return false;
 
-	var split_text;
-	var ch, bk, bi, vs;
+    // Keep the book intact and require a separator between chapter and verse.
+    var text = verseref.trim().replace(/\s+/g, ' ');
+    var parts = text.match(/^(.*[^\d ]) ?(\d+)(?: | ?(?:[:.,]|vs?\.?) ?)(\d+)$/i);
+    if (!parts) return false;
 
-	if (validVerseRef(verseref)) {
+    var book = parts[1].replace(/\.$/, '').replace(/^psalm$/i, 'Psalms');
+    var bk = unabbreviate(book);
+    // Preserve compact localized abbreviations before trying "1John" as "1 John".
+    if (/^[1-3][a-z]/i.test(book) && bk === book) {
+        bk = unabbreviate(book[0] + ' ' + book.slice(1));
+    }
 
-		// Handle corner cases
-		verseref = verseref.replace(/(song of songs)/i, "Song Of Songs")
-						   .replace(/(psalm )/i,        "Psalms ");
+    var bi;
+    $.each(BIBLEBOOKS, function (lang, books) {
+        bi = $.inArray(bk, Object.values(books));
+        if (bi !== -1) return false;
+    });
+    if (bi === -1) return false;
 
-		split_text = verseref.split(/:\s|:|\s/);
-
-		vs = parseInt(split_text.pop());
-		ch = parseInt(split_text.pop());
-		bk = unabbreviate( split_text.join(' ') );
-
-        $.each( BIBLEBOOKS, function( lang, books ) {
-            bi = $.inArray ( bk, Object.values(books) );
-            lang_ = lang;
-
-            // break if match found
-            if (bi !== -1) return false;
-        });
-
-		if (bi === -1) {
-			return false;
-		}
-
-        if (lang_ != "en")
-        {
-            bk = Object.values(BIBLEBOOKS.en)[bi];
-        }
-
-		return { bk: bk, ch: ch, vs: vs, bi: bi+1};
-	} else {
-		return false;
-	};
+    return { bk: Object.values(BIBLEBOOKS.en)[bi], ch: Number(parts[2]), vs: Number(parts[3]), bi: bi + 1 };
 }
 
 

@@ -51,7 +51,7 @@ function calculate_levenshtein_distance(s, t) {
  * Why an answer can't be submitted yet, or null if it can. Grading happens on
  * the server; this only catches answers the player would want to fix first.
  ******************************************************************************/
-function liveQuizAnswerProblem(questionType, answer) {
+function liveQuizAnswerProblem(questionType, answer, heritage) {
 
 	var text = (answer === undefined || answer === null) ? "" : String(answer).replace(/^\s+|\s+$/g, "");
 
@@ -60,10 +60,12 @@ function liveQuizAnswerProblem(questionType, answer) {
 			return text === "" ? "Please choose an answer first." : null;
 
 		case 'recitation':
+			if (heritage) { return text === "" ? "Type the verse before submitting." : null; }
 			return text === "" ? 'Please recite the verse. You clicked "Submit" without any words in the box.' : null;
 
 		case 'reference':
 			if (/^\S.*\s[^\s:]+:\S+$/.test(text)) { return null; }
+			if (heritage) { return "Enter a reference such as Genesis 1:1-2. You can earn partial credit for the book, chapter or verse."; }
 			return "Please format your reference answer as Book Chapter:Verse (for example, Genesis 1:1-2) and try again.\n\nIf you are unsure of part of the reference, just take your best guess. Thank you!";
 
 		default:
@@ -75,10 +77,15 @@ function liveQuizAnswerProblem(questionType, answer) {
  * Message for the server's response to an answer. The correct answer arrives
  * separately, once the question has closed.
  ******************************************************************************/
-function liveQuizFeedback(result) {
+function liveQuizFeedback(result, heritage) {
 
 	switch(result.status) {
 		case 'graded':
+			if (heritage) {
+				if (result.score == 10) { return "Correct. 10 out of 10 points."; }
+				if (result.score >= 1) { return "Partial credit. " + result.score + " out of 10 points."; }
+				return "Sorry. That was incorrect.";
+			}
 			if (result.score == 10) { return "You answered perfectly and scored 10 points! Good job."; }
 			if (result.score >= 1)  { return "Although that wasn't perfect, you still received " + result.score + " points. Keep trying!"; }
 			return "Sorry, but that was not correct.";
@@ -122,6 +129,7 @@ var quizSchedule = {
       // We want to reload shortly after the worker has started and set the quiz status
       var countdownEl = $('#quiz-countdown');
       if (countdownEl.length) {
+        countdownEl.prop('hidden', false);
         var targetTime = new Date(countdownEl.data('target-time'));
         var now = new Date();
         var diff = targetTime - now;
@@ -174,7 +182,11 @@ var quizSchedule = {
 
       this.updateCountdown();
       // Update more frequently as quiz approaches
-      this.startCountdownInterval();
+      if (countdownEl.is('[role="timer"]')) {
+        this.intervalId = setInterval(this.updateCountdown.bind(this), 1000);
+      } else {
+        this.startCountdownInterval();
+      }
       this.showLocalTimes();
       this.showNextQuizLocalTime();
     }
@@ -286,6 +298,14 @@ var quizSchedule = {
     var minutes = Math.floor((diff % 3600000) / 60000);
     var seconds = Math.floor((diff % 60000) / 1000);
 
+    if (countdownEl.is('[role="timer"]')) {
+      var values = [days, hours, minutes, seconds];
+      countdownEl.find('b').each(function(index) {
+        this.textContent = String(values[index]).padStart(2, '0');
+      });
+      return;
+    }
+
     var parts = [];
     if (days > 0) parts.push(days + 'd');
     if (hours > 0) parts.push(hours + 'h');
@@ -306,11 +326,17 @@ var quizSchedule = {
       var utcHours = parseInt(timeParts[0]);
       var utcMinutes = parseInt(timeParts[1]);
 
-      // Get the day name from the sibling element
-      var dayName = $(this).siblings('.schedule-day-name').text();
+      var utcDay = $(this).data('utc-day');
+      var dayName = utcDay || $(this).siblings('.schedule-day-name').text();
 
       // Calculate the next occurrence of this day/time combination
       var nextOccurrence = quizSchedule.getNextOccurrence(dayName, utcHours, utcMinutes);
+
+      if (utcDay) {
+        $(this).siblings('.schedule-day-name').text(nextOccurrence.toLocaleDateString([], { weekday: 'long' }));
+        $(this).text(nextOccurrence.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+        return;
+      }
 
       // Format in user's local time
       var localTimeStr = nextOccurrence.toLocaleString([], {
@@ -361,13 +387,23 @@ var quizSchedule = {
     var utcDatetime = nextQuizEl.data('utc-datetime');
     var utcDate = new Date(utcDatetime);
 
+    if (nextQuizEl.is('time')) {
+      dayEl.text(utcDate.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }));
+      nextQuizEl.text(utcDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }));
+      return;
+    }
+
     // Get day of week in local timezone
     var localDay = utcDate.toLocaleDateString([], {
       weekday: 'long'
     });
 
-    // Format the full date and time in user's local timezone
-    var localDateTimeStr = utcDate.toLocaleString([], {
+    dayEl.text(localDay);
+    nextQuizEl.html('<i class="fa fa-clock-o"></i> ' + this.localDateTime(utcDate));
+  },
+
+  localDateTime: function(date) {
+    return date.toLocaleString([], {
       month: 'short',
       day: 'numeric',
       hour: 'numeric',
@@ -375,9 +411,6 @@ var quizSchedule = {
       hour12: true,
       timeZoneName: 'short'
     });
-
-    dayEl.text(localDay);
-    nextQuizEl.html('<i class="fa fa-clock-o"></i> ' + localDateTimeStr);
   }
 };
 

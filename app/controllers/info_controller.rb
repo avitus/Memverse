@@ -62,6 +62,7 @@ class InfoController < ApplicationController
     @tab = "contact"
     @sub = "contact"
     add_breadcrumb I18n.t('menu.contact'), :contact_path
+    render :heritage_contact if helpers.heritage_enabled?
   end
 
   # ----------------------------------------------------------------------------------------------------------
@@ -235,11 +236,19 @@ class InfoController < ApplicationController
     add_breadcrumb I18n.t("menu.leaderboard"), leaderboard_path
     add_breadcrumb I18n.t("leader_menu.One Church"), memverse_clock_path
 
-    last_entry        = DailyStats.global.order("entry_date DESC").first
+    entries = DailyStats.global.order(entry_date: :desc, id: :desc)
+    if helpers.heritage_enabled?
+      # Historical data has the same sign-in requirement as ChartController#global_data.
+      entries = entries.limit(1) unless user_signed_in?
+      @statistics = entries.pluck(:entry_date, :memverses_memorized, :memverses_learning, :users_active_in_month)
+                           .uniq(&:first).reverse
+      @last_entry = @statistics.last&.first
+      return render :heritage_statistics
+    end
 
-    @global_users     = last_entry.users_active_in_month
-    @last_entry       = last_entry.entry_date
-    @memorized_verses = last_entry.memverses_memorized
+    last_entry = entries.first
+    @global_users = last_entry&.users_active_in_month
+    @last_entry = last_entry&.entry_date
   end
 
   # ----------------------------------------------------------------------------------------------------------

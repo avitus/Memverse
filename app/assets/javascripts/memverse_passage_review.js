@@ -8,7 +8,13 @@ var reviewState = {
 
             // Build list
             $.each(data, function( index, mv ) {
-                items.push('<li class="upcoming-verse-ref white2" id="' + mv.id + '">' + mv.ref + '</li>');
+                var item = $('<li/>', { 'class': 'upcoming-verse-ref white2', id: mv.id });
+                if ($('.heritage-passage-picker').length) {
+                    $('<button/>', { type: 'button', text: mv.ref }).appendTo(item);
+                } else {
+                    item.text(mv.ref);
+                }
+                items.push(item[0].outerHTML);
             });
 
             // Add entire list
@@ -120,7 +126,7 @@ function mvDisplayPassageForReview( passageRef, passageID, verses ) {
     var $new_vs
 
     // display reference
-    $('.passage-title').html( passageRef );
+    $('.passage-title').text( passageRef );
     $('.passage-id').html( passageID );
 
     // clear out existing passage
@@ -198,8 +204,7 @@ function buildVerseText( jsonMV ) {
 /******************************************************************************
  * Handle user input for Passage Review
  *
- * TODO: Since iOS does not allow focus to be moved around the DOM, we have to
- *       keep focus on a single input box and slide the verse around instead.
+ * Keep focus on the same input when advancing on mobile keyboards.
  *
  ******************************************************************************/
 function mvMirrorNextInput( $inputCell ) {

@@ -1,3 +1,6 @@
+<% if heritage_enabled? %>
+  <%= render 'heritage_learn' %>
+<% else %>
 <% page_title I18n.t :memory_verse_review, :scope => 'page_titles' %>
 
 <div class="white-box-bg">
@@ -184,3 +187,4 @@
     }); // End of jQuery document ready
 
 --></script>
+<% end %>

@@ -164,10 +164,11 @@ RSpec.describe KnowledgeQuiz, type: :worker do # skipcq: RB-R1001 (one example g
       end
       
       it 'sets execution window timestamp when acquiring lock' do
-        worker.send(:acquire_execution_window_lock)
-        timestamp = $redis.get(KnowledgeQuiz::EXECUTION_WINDOW_KEY)
-        expect(timestamp).not_to be_nil
-        expect(Time.parse(timestamp)).to be_within(1.second).of(Time.current.utc)
+        freeze_time do
+          worker.send(:acquire_execution_window_lock)
+          timestamp = $redis.get(KnowledgeQuiz::EXECUTION_WINDOW_KEY)
+          expect(timestamp).to eq(Time.current.utc.iso8601)
+        end
       end
     end
   end

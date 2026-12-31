@@ -245,6 +245,34 @@ class User < ApplicationRecord
   # extend FriendlyId
   # friendly_id :login
 
+  def self.design_mode
+    mode = ENV.fetch('MEMVERSE_HERITAGE', Rails.env.staging? ? 'members' : '0')
+    return mode unless mode == 'members' && !HeritagePreference.table_exists?
+
+    Rails.env.staging? ? '1' : '0'
+  end
+
+  has_one :heritage_preference
+  after_create :create_heritage_preference!, if: -> { User.design_mode == 'members' }
+
+  def heritage?
+    heritage_preference.present?
+  end
+
+  def choose_design!(design)
+    with_lock do
+      case design
+      when 'heritage'
+        create_heritage_preference! unless heritage?
+      when 'classic'
+        heritage_preference&.destroy!
+        reset_heritage_preference
+      else
+        raise ArgumentError, 'Unknown design'
+      end
+    end
+  end
+
   before_save :generate_login
 
   # Callbacks for email notifications (replacing rails-observers functionality)
@@ -373,6 +401,23 @@ class User < ApplicationRecord
       return mv.chapter
     else
       return nil
+    end
+  end
+
+  # Heritage reports a failed chapter as a unit. Classic saves each verse independently.
+  def add_chapter_verses(verses, atomic:)
+    if atomic
+      with_lock do
+        verses.order(:versenum).each do |verse|
+          memverses.create!(verse: verse) unless has_verse?(verse.book, verse.chapter, verse.versenum)
+        end
+      end
+    else
+      verses.each do |verse|
+        with_lock do
+          Memverse.create(user_id: id, verse_id: verse.id) unless has_verse?(verse.book, verse.chapter, verse.versenum)
+        end
+      end
     end
   end
 
@@ -944,6 +989,15 @@ class User < ApplicationRecord
   # @return [Integer]
   def due_verses
     self.memverses.active.where("next_test <= ?", Date.today).count
+  end
+
+  # A completed review yesterday remains current until today ends.
+  def current_review_streak(today: Date.today)
+    dates = progress_reports.where(session_complete: true, entry_date: ..today)
+                            .distinct.order(entry_date: :desc).pluck(:entry_date)
+    return 0 if dates.empty? || dates.first < today.yesterday
+
+    dates.each_with_index.take_while { |date, offset| date == dates.first - offset }.length
   end
 
   # Number of due verse references

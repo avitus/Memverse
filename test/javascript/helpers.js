@@ -96,7 +96,7 @@ export function loadJavaScriptFile(filePath) {
   const functionsToExport = [
     'mnemonic', 'unabbreviate', 'validVerseRef', 'validPassageRef',
     'validChapterRef', 'validSubChapterPassage', 'cleanseVerseText',
-    'blankifyVerse', 'parseVerseRef', 'parsePassageRef', 'verseFeedback',
+    'blankifyVerse', 'verseBlankTokens', 'parseVerseRef', 'parsePassageRef', 'verseFeedback',
     'accTestState', 'refTestState', 'splitByWords', 'BIBLEBOOKS', 'scrub_text',
     'calculate_levenshtein_distance', 'word_width', 'flexibleTextMatch',
     'calculateInputWidth', 'mvPassageReviewHandleInput',

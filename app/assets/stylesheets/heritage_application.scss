@@ -1,0 +1,25 @@
+/*
+ *= require micromodal
+ *= require jquery-ui
+ *= require thredded
+ */
+
+// Keep legacy component mechanics below the Heritage visual system in the cascade.
+@layer legacy {
+  @import "legacy_application";
+}
+@import "heritage";
+@import "heritage_pages";
+@import "heritage_landing";
+@import "heritage_canvas";
+@import "heritage_flashes";
+@import "heritage_verse_detail";
+@import "heritage_typography";
+@import "heritage_practice";
+@import "heritage_live_quiz";
+@import "heritage_quiz_schedule";
+@import "heritage_account_dashboard";
+@import "heritage_forum";
+@import "heritage_profile";
+@import "heritage_statistics";
+@import "heritage_contact";

@@ -1,0 +1,31 @@
+<% page_title 'Memverse statistics' %>
+<% page_description I18n.t(:global_stats, scope: 'page_descriptions') %>
+<% if user_signed_in? && @last_entry %>
+  <% content_for :head do %>
+    <%= javascript_include_tag 'heritage_progress_react', defer: true %>
+  <% end %>
+<% end %>
+
+<main class="clock-page">
+  <%= link_to '← Leaderboards', leaderboard_path, class: 'clock-back' %>
+  <header class="clock-heading">
+    <h1>Memverse statistics</h1>
+    <% if @last_entry %>
+      <span>As of <time datetime="<%= @last_entry.iso8601 %>"><%= @last_entry.strftime('%B %-d, %Y') %></time></span>
+    <% end %>
+  </header>
+  <% if @last_entry %>
+    <%= tag.div id: 'heritage-statistics', data: (user_signed_in? ? { rows: @statistics, year_start: @last_entry.prev_year.iso8601 } : {}) do %>
+      <div class="clock-totals">
+        <% ['Verses memorized', 'Verses in progress', 'Active members'].zip(@statistics.last.drop(1)).each do |name, value| %>
+          <div><span><%= name %></span> <strong><%= number_with_delimiter(value) || '—' %></strong></div>
+        <% end %>
+      </div>
+      <% unless user_signed_in? %>
+        <p><%= link_to 'Sign in', new_user_session_path %> to explore community history.</p>
+      <% end %>
+    <% end %>
+  <% else %>
+    <p role="status">No community statistics are available yet.</p>
+  <% end %>
+</main>

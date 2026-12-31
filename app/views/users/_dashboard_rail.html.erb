@@ -1,0 +1,34 @@
+<aside class="dashboard-rail">
+  <section class="level-panel">
+    <div class="level-heading"><span class="dashboard-eyebrow"><%= owner ? 'Your current level' : 'Current level' %></span><strong><%= @user.level %></strong></div>
+    <% if owner %>
+      <h2>Goals</h2>
+      <% @current_user_quests.each do |quest| %>
+        <p class="current-goal"><span aria-hidden="true">○</span><%= link_to_if quest.url.present?, quest.task, quest.url %></p>
+      <% end %>
+      <% if @current_completed_quests.empty? %>
+        <p class="completed-goals">Completed goals (0)</p>
+      <% else %>
+        <details class="completed-goals">
+          <summary>Completed goals (<%= @current_completed_quests.size %>)</summary>
+          <p>Milestones record past completion. Current recall scores can change with practice.</p>
+          <ul><% @current_completed_quests.each do |quest| %>
+            <li><span aria-hidden="true">✓</span><%= link_to_if quest.url.present?, quest.task, quest.url %></li>
+          <% end %></ul>
+        </details>
+      <% end %>
+    <% end %>
+  </section>
+  <details class="account-details">
+    <summary>Account details</summary>
+    <dl>
+      <dt>Member since</dt><dd><%= @user.created_at.strftime('%B %Y') %></dd>
+      <dt>Location</dt><dd><%= [@user.american_state&.name, @user.country&.printable_name].compact.join(', ').presence || 'Not set' %></dd>
+      <dt>Language</dt><dd><%= @user.language.presence || 'Not set' %></dd>
+      <dt>Church</dt><dd><%= @user.church ? link_to(@user.church.name, show_church_path(@user.church)) : 'Not set' %></dd>
+      <dt>Estimated daily review time</dt><dd><%= @user.work_load %> min / day</dd>
+      <dt>Pending verses</dt><dd><%= counts['Pending'].to_i %></dd>
+      <% if @user.show_email? %><dt>Email</dt><dd><%= @user.email %></dd><% end %>
+    </dl>
+  </details>
+</aside>

@@ -1,0 +1,11 @@
+<li>
+	<%= f.label 			:reminder_freq, t('profile.update_profile.Reminder frequency') %>
+	<%= f.select			:reminder_freq,
+				[["Daily", 		'Daily'		],
+				["Weekly",		'Weekly'	],
+				["Monthly", 	'Monthly'	],
+				["Quarterly", 	'Quarterly'	],
+				["Annually", 	'Annually'	],
+				["Never", 		'Never'		]]
+				 %>
+</li>

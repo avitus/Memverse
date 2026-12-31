@@ -1,0 +1,73 @@
+<main class="practice">
+  <header>
+    <div class="practice-kicker"><%= t('verse_practice.title') %> · <%= @mv.verse.translation %></div>
+    <h1><%= @mv.verse.ref_long %></h1>
+    <% if @prior_text %>
+      <p class="practice-prior" dir="auto"><sup><%= @prior_versenum %></sup><%= @prior_text %></p>
+    <% end %>
+  </header>
+
+  <%= form_tag mark_drill_path, id: 'mark_drill', data: { echo: @mv.show_feedback? } do %>
+    <div class="practice-tools">
+      <% if @prompts %>
+        <button type="button" aria-expanded="true" aria-controls="practice-prompts"
+                data-hide="<%= t('daily_review.hidePrompts') %>" data-show="<%= t('daily_review.showPrompts') %>">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12M9 7v12M5 19h8M15 12h6m-3 0v7"/></svg>
+          <span><%= t('daily_review.hidePrompts') %></span>
+        </button>
+      <% end %>
+      <button type="button" aria-expanded="false" aria-controls="practice-answer"
+              data-hide="<%= t('verse_practice.hide_verse') %>" data-show="<%= t('verse_practice.show_verse') %>">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 0 -6 0a3 3 0 1 0 6 0"/></svg>
+        <span><%= t('verse_practice.show_verse') %></span>
+      </button>
+    </div>
+    <% if @prompts %>
+      <p id="practice-prompts" class="practice-prompts" dir="auto"><%= @prompts %></p>
+    <% end %>
+    <p id="practice-answer" class="practice-answer" dir="auto" hidden>
+      <% if @prior_text %><sup><%= @current_versenum %></sup><% end %><span><%= @text %></span>
+    </p>
+
+    <div class="practice-sheet">
+      <%= label_tag :verseguess, t(@prompts ? 'daily_review.typeVerse' : 'verse_practice.initials') %>
+      <%= text_area_tag :verseguess, params[:verseguess], rows: 3, autocomplete: 'off',
+                        autocorrect: 'off', autocapitalize: 'off', spellcheck: false, dir: 'auto' %>
+      <div class="practice-echo">
+        <span role="status" data-correct="<%= t('daily_review.correct') %>"
+              data-extra="<%= t('verse_practice.extra') %>" data-feedback="<%= t('verse_practice.feedback') %>"><%= t(@mv.show_feedback? ? 'verse_practice.waiting' : 'daily_review.feedbackDisabled') %></span>
+        <p dir="auto" hidden>
+          <% if @prior_text %><sup><%= @current_versenum %></sup><% end %><span></span>
+        </p>
+      </div>
+    </div>
+
+    <div class="practice-actions">
+      <button type="button" id="practice-retry">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>
+        <%= t('verse_practice.retry') %>
+      </button>
+      <button type="submit" class="heritage-primary">
+        <%= t('verse_practice.next') %>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+      </button>
+    </div>
+  <% end %>
+
+  <div class="practice-bottom">
+    <% if @upcoming_verses.any? %>
+      <details>
+        <summary><%= t('verse_practice.upcoming') %></summary>
+        <ul>
+          <% @upcoming_verses.each do |item| %>
+            <li><%= item.verse.ref_long %></li>
+          <% end %>
+        </ul>
+      </details>
+    <% end %>
+    <%= link_to learn_path do %>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+      <%= t('learn_page.title') %>
+    <% end %>
+  </div>
+</main>

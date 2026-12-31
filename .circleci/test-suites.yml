@@ -21,6 +21,9 @@ options:
     - .circleci/*.yml
     - config/**
     - db/**
+    - app/assets/**
+    - lib/assets/**
+    - vendor/assets/**
     - spec/*.rb
     - spec/support/**
   dynamic-test-splitting: true
@@ -47,6 +50,8 @@ options:
     - config/**
     - db/**
     - app/assets/**
+    - lib/assets/**
+    - vendor/assets/**
     - features/support/**
     - script/cucumber-junit
   dynamic-test-splitting: true

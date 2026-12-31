@@ -105,7 +105,7 @@ class MemversesController < ApplicationController
 
   # Added 4/7/10 to prevent invalid authenticity token errors
   # http://ryandaigle.com/articles/2007/9/24/what-s-new-in-edge-rails-better-cross-site-request-forging-prevention
-  protect_from_forgery prepend: true, only:[:create, :update, :destroy]
+  protect_from_forgery prepend: true, only:[:create, :update, :destroy, :rate_passage]
 
   prawnto :prawn => { :top_margin     => 50 }
   prawnto :prawn => { :bottom_margin  => 50 }
@@ -121,13 +121,20 @@ class MemversesController < ApplicationController
   # ----------------------------------------------------------------------------------------------------------
   def index
 
-    passage = Passage.find(params[:passage_id])
+    passage = current_user.passages.find(params[:passage_id])
 
     @memverses = passage ? passage.memverses.active.includes(:verse).order('verses.versenum') : current_user.memverses
 
     respond_to do |format|
       format.html # index.html.erb
-      format.json { render json: @memverses }
+      format.json do
+        if params[:passage_review] == '1'
+          review = PassageRatingSession.for_passage(passage)
+          render json: @memverses.map { |mv| mv.as_json.merge(rating: review.state_for(mv)) }
+        else
+          render json: @memverses
+        end
+      end
     end
   end
 
@@ -144,6 +151,15 @@ class MemversesController < ApplicationController
 
     @due_today	= current_user.due_verses
     @due_refs   = current_user.due_refs
+
+    if helpers.heritage_enabled?
+      counts = current_user.memverses.group(:status).count
+      @memorized = counts.fetch('Memorized', 0)
+      @collection_size = counts.values.sum
+      @review_streak = current_user.current_review_streak
+      return
+    end
+
     @overdue		= current_user.overdue_verses
 
     # Level information
@@ -344,12 +360,15 @@ class MemversesController < ApplicationController
       add_breadcrumb I18n.t("home_menu.My Verses"), :manage_verses_path
       add_breadcrumb @mv.verse.ref_long, {:action => 'show', :id => params[:id] }
 
-      @user_tags  = @mv.tags
-      @tags       = @verse.tags
-      # @other_tags = @verse.all_user_tags  # TODO: this is a very expensive transaction
-
-      @next_mv = @mv.next_verse || @mv.next_verse_in_user_list
-      @prev_mv = @mv.prev_verse || @mv.prev_verse_in_user_list
+      @tags = @verse.tags
+      if helpers.heritage_enabled?
+        @user_tags = @mv.tags.distinct
+        @prev_mv, @next_mv = @mv.collection_neighbors
+      else
+        @user_tags = @mv.tags
+        @next_mv = @mv.next_verse || @mv.next_verse_in_user_list
+        @prev_mv = @mv.prev_verse || @mv.prev_verse_in_user_list
+      end
 
     # ==== Displaying multiple verses ====
     elsif (!mv_ids.blank?) and (params[:Show])
@@ -378,7 +397,7 @@ class MemversesController < ApplicationController
     end
 
     respond_to do |format|
-      format.html
+      format.html { render :heritage_detail if @mv && helpers.heritage_enabled? }
       format.pdf { render :layout => false } # if params[:format] == 'pdf'
         prawnto :filename => "Memverse.pdf", :prawn => { }
     end
@@ -431,28 +450,33 @@ class MemversesController < ApplicationController
   # In place editing support for tag addition
   # ----------------------------------------------------------------------------------------------------------
   def add_mv_tag
-    new_tag = params[:value].titleize # need to clean this up with hpricot or equivalent
-
-    # Notes on using the acts_as_taggable_on gem
-    #
-    # 1. Owned tags and regular tags are handled in two different modules in the library
-    # 2. The method 'tag_list' only returns tags without owners. The method 'all_tags_list' returns all tags
-    # 3. user.tag(mv, :with => 'TagA', :on => :tags) *replaces* any prior tags.
-    # 4. mv.tag_list = "tagC, tagD" does not appear to overwrite an existing tag list
-    #
-    # To clean up tag cloud:  ActsAsTaggableOn::Tagging.where(:taggable_type => 'Verse').delete_all
-
-    if !new_tag.empty?
-      tag_list = @mv.all_tags_list.to_s + ", " + new_tag
-      current_user.tag(@mv, :with => tag_list, :on => :tags)  # We're doing this for now to track which users are tagging
-
-      @mv.verse.update_tags # Update verse model with most popular tags
-
-      render :json => new_tag
-    else
-      render :json => "[Enter tag name here]"
+    unless params[:verse_detail]
+      # The Classic inline editor submits a comma-separated tag list.
+      new_tag = params[:value].to_s.titleize
+      if new_tag.present?
+        @mv.with_lock do
+          current_user.tag(@mv, with: "#{@mv.all_tags_list}, #{new_tag}", on: :tags)
+          @mv.verse.update_tags
+        end
+      end
+      return render json: new_tag.presence || "[Enter tag name here]"
     end
 
+    new_tag = params[:value].to_s.strip.titleize
+    if new_tag.present?
+      @mv.with_lock do
+        if @mv.tags.exists?(name: new_tag)
+          flash[:notice] = "You already have this tag."
+        else
+          @mv.tags_from(current_user).add(new_tag)
+          @mv.save!
+          @mv.verse.update_tags
+        end
+      end
+    else
+      flash[:alert] = "Enter a tag name."
+    end
+    redirect_to memory_verse_path(@mv, anchor: 'verse-tags'), status: :see_other
   end
 
   # ----------------------------------------------------------------------------------------------------------
@@ -474,26 +498,39 @@ class MemversesController < ApplicationController
   # Remove a verse tag
   # ----------------------------------------------------------------------------------------------------------
   def remove_verse_tag
-    dead_tag = ActsAsTaggableOn::Tagging
-      .where(tag_id: params[:id], taggable_id: params[:mv], taggable_type: 'Memverse')
-      .first
-
-    if dead_tag
-      dead_tag.destroy
-	    # We should remove the tag if it is no longer tagging anything
-	    if ActsAsTaggableOn::Tag.find(params[:id]).taggings.length == 0
-	      ActsAsTaggableOn::Tag.find(params[:id]).destroy
-	    end
+    mv = current_user.memverses.find(params[:mv])
+    mv.with_lock do
+      tag = mv.tags.find_by(id: params[:id])
+      if tag
+        taggings = mv.taggings.where(tag_id: tag.id, context: 'tags')
+        if params[:verse_detail]
+          taggings.destroy_all
+        else
+          taggings.first&.destroy!
+        end
+        tag.destroy! unless tag.taggings.exists?
+      end
     end
 
-    redirect_to(:action => 'show', :id => params[:mv])
-
+    if params[:verse_detail]
+      redirect_to memory_verse_path(mv, anchor: 'verse-tags'), status: :see_other
+    else
+      redirect_to action: 'show', id: mv.id
+    end
   end
 
   # ----------------------------------------------------------------------------------------------------------
   # Toggle verse from 'Active' to 'Pending' status
   # ----------------------------------------------------------------------------------------------------------
   def toggle_mv_status
+
+    if request.post?
+      review_state = params[:review_state]
+      return head :unprocessable_entity unless %w[paused active].include?(review_state)
+
+      @mv.with_lock { @mv.toggle_status if @mv.inactive? != (review_state == 'paused') }
+      return redirect_to memory_verse_path(@mv, anchor: 'review-schedule'), status: :see_other
+    end
 
     new_status = @mv.toggle_status
 
@@ -565,6 +602,7 @@ class MemversesController < ApplicationController
     add_breadcrumb I18n.t("home_menu.Add Verse"), :add_verse_path
 
     @translation  = current_user.translation? ? current_user.translation : "NIV" # fallback on NIV
+    render :heritage_add_verse if helpers.heritage_enabled?
   end
 
   # ----------------------------------------------------------------------------------------------------------
@@ -621,35 +659,10 @@ class MemversesController < ApplicationController
     # Find all the verses for the chapter
     chapter_verses = Verse.where("book = ? and chapter = ? and translation = ? and versenum not in (?)", bk, ch, tl, 0)
 
-    # Add verses one at a time
-    chapter_verses.each do |vs|
-
-      # We need to lock the user in order to prevent a race condition when two memverses are created simultaneously
-      # Without the lock, adding two adjacent verses occasionally results in two separate passages
-      ActiveRecord::Base.transaction do
-
-        current_user.lock! # hold lock on user for each verse using pessimistic locking at database level
-
-        if current_user.has_verse?(vs.book, vs.chapter, vs.versenum)
-          msg = "You already have #{vs.ref} in a different translation"
-
-        else
-          # Save verse as a memory verse for user
-          begin
-            Memverse.create(:user_id => current_user.id, :verse_id => vs.id)
-          rescue Exception => e
-            Rails.logger.error("=====> [Memverse save error] Exception while saving #{vs.ref} for user #{current_user.id}: #{e}")
-          else
-            msg = "Added"
-          end
-        end
-
-      end # of transaction
-
-    end
-
-    render :json => {:msg => "Added Chapter" }
-
+    current_user.add_chapter_verses(chapter_verses, atomic: helpers.heritage_enabled?)
+    render json: { msg: "Added Chapter" }
+  rescue ActiveRecord::RecordInvalid => error
+    render json: { msg: "Error", errors: error.record.errors.full_messages }, status: :unprocessable_entity
   end
 
   # ----------------------------------------------------------------------------------------------------------
@@ -895,12 +908,10 @@ class MemversesController < ApplicationController
 
     @show_feedback = true
 
-    if params[:book_chapter].split.length == 3
-      bk_num, bk_name, ch = params[:book_chapter].split
-      bk = bk_num + " " + bk_name
-    else
-      bk, ch = params[:book_chapter].split
-    end
+    reference = /\A(.+?)\s+([1-9]\d*)\z/.match(params[:book_chapter].to_s.strip)
+    return redirect_to pre_chapter_path unless reference
+
+    bk, ch = reference.captures
 
     logger.info("* Testing chapter: #{bk} #{ch}")
 
@@ -909,12 +920,8 @@ class MemversesController < ApplicationController
     if @chapter
       @bk_ch        = bk + " " + ch
 
-      bk = "Psalms" if bk == "Psalm"
-
       # verse could be 0 or 1
-      @verse        = current_user.memverses.joins(:verse).
-                      where("verses.book = ? and verses.chapter = ?", bk, ch).
-                      order("verses.versenum").first.verse.versenum
+      @verse        = @chapter.first.verse.versenum
       @final_verse  = @chapter.length
       @final_verse -= 1 if @verse == 0
     else
@@ -999,30 +1006,35 @@ class MemversesController < ApplicationController
       newly_memorized = mv.supermemo(q)
       ahoy.track "verse_rated", memverse_id: mv.id, verse_id: mv.verse_id, rating: q, newly_memorized: newly_memorized
 
-      # Give encouragement if verse transitions from "Learning" to "Memorized"
-      if newly_memorized
-        msg = "Congratulations. You have memorized #{mv.verse.ref}."
-        current_user.broadcast("memorized #{mv.verse.ref}", 5)
-
-        if current_user.reaching_milestone
-          current_user.tweet_milestone
-
-          milestone = current_user.memorized+1
-
-          msg << " That was your #{milestone}th memorized verse!"
-        end
-
-        if mv.chapter_memorized?
-          msg << " You have now memorized all of #{mv.verse.chapter_name}. Great job!"
-          current_user.broadcast("memorized #{mv.verse.chapter_name}", 3)
-        end
-      end
+      msg = memorization_message(mv) if newly_memorized
 
     else
       msg = "You are attempting to modify a memory verse that belongs to another user."
     end
 
     render :json => {:msg => msg }
+  end
+
+  def rate_passage
+    mv = current_user.memverses.find(params[:id])
+    quality = Integer(params[:quality], exception: false)
+    return head :unprocessable_entity unless (1..5).cover?(quality)
+
+    review = nil
+    result = mv.passage.with_lock do
+      mv.lock!
+      review = PassageRatingSession.for_passage(mv.passage)
+      review.rate!(mv, quality, day: params[:day], attempt: Integer(params[:attempt], exception: false),
+                   previous: Integer(params[:previous], exception: false))
+    end
+    if result == :rated || result == :memorized
+      ahoy.track "verse_rated", memverse_id: mv.id, verse_id: mv.verse_id, rating: quality, newly_memorized: result == :memorized
+    elsif result == :corrected
+      ahoy.track "verse_rating_changed", memverse_id: mv.id, verse_id: mv.verse_id, rating: quality
+    end
+    render json: { rating: review.state_for(mv), msg: (memorization_message(mv) if result == :memorized) }
+  rescue PassageRatingSession::StaleRating
+    render json: { rating: review.state_for(mv) }, status: :conflict
   end
 
   # ----------------------------------------------------------------------------------------------------------
@@ -1068,7 +1080,16 @@ class MemversesController < ApplicationController
       total_reference_pool = current_user.memverses.active.passage_start.count
     end
 
-    if total_reference_pool == 0
+    if helpers.heritage_enabled? && total_reference_pool <= 1
+      key = total_reference_pool.zero? ? 'empty' : 'single'
+      notice = I18n.t("reference_test.#{key}", default: I18n.t("reference_test.#{key}", locale: :en))
+      unless current_user.all_refs
+        rule = I18n.t('reference_test.firstOnly', default: I18n.t('reference_test.firstOnly', locale: :en))
+        notice = "#{notice} #{rule}"
+      end
+      flash[:notice] = notice
+      redirect_to action: 'add_verse' if total_reference_pool.zero?
+    elsif total_reference_pool == 0
       flash[:notice] = "You have not yet added any verses."
       redirect_to :action => 'add_verse'
 
@@ -1256,6 +1277,9 @@ class MemversesController < ApplicationController
     @sub = "learn"
 
     @hide_select = true # hide translation dropdown
+    if helpers.heritage_enabled? && params[:verse].blank?
+      @practice_list = current_user.memverses.learning.includes(:verse).order(id: :desc).limit(3)
+    end
 
     add_breadcrumb I18n.t("menu.learn"), :test_verse_quick_path
     add_breadcrumb I18n.t('learn_menu.Learn'), :drill_verse_path
@@ -1286,8 +1310,7 @@ class MemversesController < ApplicationController
       session[:memverse] = @mv.id
     else
       # Otherwise, find the verse with the shortest test_interval i.e. a new or difficult verse
-      @mv = current_user.memverses.active.where("last_tested < ?", Date.today).
-              order("test_interval ASC").first
+      @mv = practice_candidates.first
 
       if !@mv.nil? # We've found a verse
 
@@ -1308,8 +1331,7 @@ class MemversesController < ApplicationController
       else
         # There are no more verses to be tested today
         flash[:notice] = "You have been through all your memory verses for today."
-        @mv             = nil # clear out the loaded memory verse
-        redirect_to root_path
+        return redirect_to root_path
       end
 
     end
@@ -1322,7 +1344,13 @@ class MemversesController < ApplicationController
     end
 
     # --- Load upcoming verses ---
-    @upcoming_verses = current_user.upcoming_verses(limit = 15, mode = "drills" )
+    if helpers.heritage_enabled?
+      @upcoming_verses = practice_preview
+      @prompts = @mv.mnemonic_if_req.presence
+      @prompts = nil if @prompts == '-'
+    else
+      @upcoming_verses = current_user.upcoming_verses(15, 'drills')
+    end
 
   end
 
@@ -1391,8 +1419,38 @@ class MemversesController < ApplicationController
 
   private
 
+  def practice_candidates
+    current_user.memverses.active.where('last_tested < ?', Date.today).order(test_interval: :asc)
+  end
+
+  # Practice continues the current passage before choosing another verse by interval.
+  def practice_preview(limit = 14)
+    ids = Array(session[:mv_queue]).first(limit)
+    queued = current_user.memverses.includes(:verse).in_order_of(:id, ids).to_a
+    queued + practice_candidates.where.not(id: [@mv.id, *ids]).includes(:verse).limit(limit - queued.size).to_a
+  end
+
+  def memorization_message(mv)
+    msg = "Congratulations. You have memorized #{mv.verse.ref}."
+    current_user.broadcast("memorized #{mv.verse.ref}", 5)
+
+    if current_user.reaching_milestone
+      current_user.tweet_milestone
+
+      milestone = current_user.memorized+1
+
+      msg << " That was your #{milestone}th memorized verse!"
+    end
+
+    if mv.chapter_memorized?
+      msg << " You have now memorized all of #{mv.verse.chapter_name}. Great job!"
+      current_user.broadcast("memorized #{mv.verse.chapter_name}", 3)
+    end
+    msg
+  end
+
   def set_mv
-    @mv = Memverse.find(params[:id])
+    @mv = current_user.memverses.find(params[:id])
   end
 
 end

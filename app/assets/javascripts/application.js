@@ -12,4 +12,6 @@
 //= require i18n/translations
 //= require jquery.purr
 //= require best_in_place
+//= stub heritage
+//= stub heritage_collection
 //= require_tree .

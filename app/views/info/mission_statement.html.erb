@@ -37,7 +37,9 @@
 
 	</div>
 	
-	<% if !user_signed_in? %>	
+	<% if heritage_enabled? && !user_signed_in? %>
+		<%= link_to 'Try the demo →', demo_path, class: 'heritage-primary' %>
+	<% elsif !user_signed_in? %>
 	
 		<div class="banner-bottom"><!--banner-bottom start-->
 			<ul>

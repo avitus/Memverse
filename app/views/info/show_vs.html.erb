@@ -1,8 +1,9 @@
-<% page_title "#{@verse.book} #{@verse.chapter}:#{@verse.versenum} [#{@verse.translation}]" %>
+<% display_verse = public_display_verse(@verse) %>
+<% page_title "#{@verse.book} #{@verse.chapter}:#{@verse.versenum} [#{display_verse&.translation || 'NIV'}]" %>
 
 <div class="white-box-with-margins">
 		
-	<%= render :partial => 'verse_form' %>
+	<%= render 'verse_form', verse: display_verse %>
 	
 	<div class="clr"></div><br />
 

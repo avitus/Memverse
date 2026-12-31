@@ -1,0 +1,20 @@
+<% destinations = community_menu_destinations %>
+<% highlights = destinations.filter_map { |destination| destination[:highlight] } %>
+<%= tag.div id: 'heritage-community-menu', data: { destinations: destinations.to_json } do %>
+  <%# Reserve the menu's final header width on first paint, including its signal. %>
+  <details class="heritage-menu community-menu" name="header-menu">
+    <summary>Community<% if highlights.any? %> <span class="community-signal"><%= highlights.first[:label] %></span><% end %></summary>
+    <div class="<%= class_names('community-links', 'with-highlights': highlights.any?, 'both-highlights': highlights.size == 2) %>">
+      <% destinations.each do |destination| %>
+        <section>
+          <%= link_to destination[:label], destination[:href] %>
+          <% if (highlight = destination[:highlight]) %>
+            <small><%= highlight[:label] %></small>
+            <%= link_to highlight[:title], highlight[:href], class: 'community-headline' %>
+          <% end %>
+        </section>
+      <% end %>
+    </div>
+  </details>
+<% end %>
+<%= javascript_include_tag 'heritage_community_menu', defer: true %>

@@ -1,8 +1,9 @@
-<% page_title I18n.t :global_stats, :scope => 'page_titles' %>
+<% page_title I18n.t(:global_stats, scope: 'page_titles') %>
 <% page_description I18n.t :global_stats, :scope => 'page_descriptions' %>
 
 <div class="white-box-with-margins">
 
+	<% if @last_entry %>
 	<div id="container" style="width: 100%; height: 500px"></div>
 
 	<br>
@@ -13,9 +14,13 @@
 			As a church, we have <%= number_with_delimiter(Memverse.memorized.count) %> verses memorized.
 		</p>
 	</div>
+	<% else %>
+		<p>No community statistics are available yet.</p>
+	<% end %>
 </div>
 
 
+<% if @last_entry %>
 <script type="text/javascript">
 
 var chart; // globally available
@@ -122,10 +127,10 @@ $(document).ready(function() {
     	learning_data.name = "Learning"
 
     	memorized_data.data = data[1];
-    	memorized_data.name = "Memorized";
+		memorized_data.name = "Memorized";
 
     	active_users.data = data[2];
-    	active_users.name = "Active Users";
+		active_users.name = "Active Users";
 
     	dates = data[3];
 
@@ -142,3 +147,4 @@ $(document).ready(function() {
 });
 
 </script>
+<% end %>

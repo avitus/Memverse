@@ -1,0 +1,11 @@
+<% page_title 'Search articles · Memverse journal' %>
+<% content_for :body_css do %>id='bloggity_container'<% end %>
+<div class="heritage-page-heading"><div><span class="heritage-eyebrow">The Memverse journal</span><h1>Search articles</h1></div><%= link_to 'All articles →', bloggity.root_path %></div>
+<%= form_tag blog_search_path, method: :get, class: 'heritage-blog-search' do %>
+  <%= label_tag :search_param, 'Title or words' %>
+  <div class="heritage-actions">
+    <%= search_field_tag :search_param, params[:search_param], maxlength: 200 %>
+    <%= submit_tag 'Search', name: nil, class: 'heritage-primary' %>
+  </div>
+<% end %>
+<div id="search_results"><%= render 'blog_search_results' %></div>

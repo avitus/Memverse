@@ -3,8 +3,9 @@
 	<div class='verse-text'>
 		<div id='verse-show'>
 
-			<h2><%= @verse.book %> <%= @verse.chapter %>:<%= @verse.versenum %> [<%=@verse.translation%>] </h2>			
-			<div id="show-verse"> <%=@verse.text%> </div>
+      <% display_verse = public_display_verse(@verse) %>
+      <h2><%= @verse.book %> <%= @verse.chapter %>:<%= @verse.versenum %> [<%= display_verse&.translation || 'NIV' %>]</h2>
+      <div id="show-verse"><%= display_verse&.text || 'NIV text unavailable for this verse.' %></div>
 
 			<br />
 

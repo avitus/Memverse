@@ -54,3 +54,20 @@ describe('liveQuizFeedback', () => {
     expect(liveQuizFeedback({ status: 'duplicate', score: null })).toMatch(/already answered/i);
   });
 });
+
+describe('Heritage quiz messages', () => {
+  it('gives a direct next step for each invalid answer', () => {
+    expect(liveQuizAnswerProblem('recitation', ' ', true)).toBe('Type the verse before submitting.');
+    expect(liveQuizAnswerProblem('reference', 'John', true)).toBe(
+      'Enter a reference such as Genesis 1:1-2. You can earn partial credit for the book, chapter or verse.'
+    );
+  });
+
+  it.each([
+    [10, 'Correct. 10 out of 10 points.'],
+    [3, 'Partial credit. 3 out of 10 points.'],
+    [0, 'Sorry. That was incorrect.'],
+  ])('reports the result for a score of %i', (score, message) => {
+    expect(liveQuizFeedback({ status: 'graded', score }, true)).toBe(message);
+  });
+});

@@ -1,0 +1,93 @@
+<% page_title 'Know Scripture by heart · Memverse' %>
+<div class="lp heritage palette">
+  <section class="landing-hero">
+    <div class="hero-copy">
+      <span class="hero-kicker"><i></i>A free tool for Scripture memorization</span>
+      <h1>Treasure God’s word.<br><em>Know it by heart.</em></h1>
+      <p>Memverse helps you memorize Scripture through regular review so you can obey what you learn.</p>
+      <blockquote class="biblical-foundation">
+        <p>“I have hidden your word in my heart that I might not sin against you.”</p>
+        <cite><a href="https://www.biblegateway.com/passage/?search=Psalm+119%3A11&amp;version=NIV">Psalm 119:11 · NIV</a></cite>
+      </blockquote>
+      <div class="hero-actions">
+        <a class="cta" href="#scripture-practice" data-demo-start>Try a missing-word exercise ↓</a>
+        <%= link_to 'Create a free account', new_user_registration_path %>
+      </div>
+      <span class="hero-note">Practice Psalm 23:1 below. No account required.</span>
+    </div>
+    <figure class="sample-visual">
+      <div class="verse-window">
+        <div class="verse-window-content">
+          <span class="kicker">Psalm 23:1 · NIV</span>
+          <p>The LORD is my shepherd,<br>I shall not be in want.</p>
+          <div class="verse-underline"></div>
+        </div>
+      </div>
+      <figcaption class="return-card"><small>Review intervals adapt to your recall.</small></figcaption>
+    </figure>
+  </section>
+
+  <section class="belief-strip">
+    <h2>One verse or a thousand</h2>
+    <p>You don’t review everything every day.</p>
+  </section>
+
+  <section id="how-it-works" class="how-section" aria-label="How it works">
+    <div class="how-grid">
+      <article>
+        <span class="feature-icon" aria-hidden="true">⌕</span>
+        <h3>Choose a passage.</h3>
+        <p>Search by reference or words. Choose individual verses or passages, in the translation you use.</p>
+        <%= link_to 'Browse the top 100 verses', popular_path %>
+      </article>
+      <article>
+        <span class="feature-icon" aria-hidden="true">Aa</span>
+        <h3>Learn it by heart.</h3>
+        <p>Read the text carefully. Recall it from memory, compare your answer, and practice until you know the words.</p>
+      </article>
+      <article>
+        <span class="feature-icon" aria-hidden="true">↻</span>
+        <h3>Retain what you learn.</h3>
+        <p>Rate how well you remembered each verse. Memverse uses that rating to schedule your next review.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="scripture-practice" class="landing-demo" aria-label="Memorize Psalm 23:1">
+    <div>
+      <span class="kicker">Psalm 23:1 · NIV</span>
+      <p data-demo-instruction>Read the verse carefully.</p>
+    </div>
+    <div class="demo-card">
+      <div data-demo-reading>
+        <p>The LORD is my shepherd,<br>I shall not be in want.</p>
+        <button type="button" class="text-cta" data-demo-start>Recall the missing word →</button>
+      </div>
+      <div data-demo-exercise hidden>
+        <p>The LORD is my <input id="heritage-demo-answer" aria-label="Missing word in Psalm 23:1" autocomplete="off" spellcheck="false" placeholder="…">,<br>I shall not be in want.</p>
+        <div class="demo-controls">
+          <button type="button" data-demo-reveal>Reveal the word</button>
+          <span role="status" data-demo-status></span>
+        </div>
+        <%= link_to 'Keep learning with a free account →', new_user_registration_path, class: 'text-cta', data: { demo_continue: true }, hidden: true %>
+      </div>
+      <%= link_to 'Try one verse →', demo_path, class: 'full-review' %>
+    </div>
+  </section>
+
+  <section id="community" class="landing-community">
+    <h2>Community</h2>
+    <div class="community-links">
+      <%= link_to thredded.root_path do %>
+        <b>Forum</b><small>Ask questions about memorizing Scripture</small>
+      <% end %>
+      <%= link_to live_quiz_path do %><b>Live quiz</b><% end %>
+      <%= link_to bloggity.root_path do %><b>Blog</b><% end %>
+      <%= link_to leaderboard_path do %><b>Leaderboards</b><% end %>
+    </div>
+  </section>
+
+  <section class="final-invitation">
+    <%= link_to 'Create a free account', new_user_registration_path, class: 'cta' %>
+  </section>
+</div>

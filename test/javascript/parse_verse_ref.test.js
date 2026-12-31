@@ -6,6 +6,28 @@ describe("parseVerseRef", () => {
     expect(memverseLib.parseVerseRef("Genesis 1:27")).toEqual( { bk: 'Genesis', ch: 1, vs: 27, bi: 1 } );
   });
 
+  it.each([
+    "john 3 16", "  JOHN   3   16  ", "John 3 : 16", "Jn3:16", "jn. 3.16",
+    "John 3,16", "John 3v16", "John 3 vs 16", "John 3 VS. 16", "Juan 3 16"
+  ])("recognizes and parses %s as John 3:16", input => {
+    expect(memverseLib.validVerseRef(input)).toBe(true);
+    expect(memverseLib.parseVerseRef(input)).toEqual({ bk: "John", ch: 3, vs: 16, bi: 43 });
+  });
+
+  it.each([
+    ["1john 1 9", "1 John 1:9"], ["II Cor 5 17", "2 Corinthians 5:17"],
+    ["song  of songs 2 4", "Song of Songs 2:4"], ["PS 117 1", "Psalm 117:1"]
+  ])("keeps the book in %s distinct from the chapter and verse", (input, canonical) => {
+    expect(memverseLib.parseVerseRef(input)).toEqual(memverseLib.parseVerseRef(canonical));
+  });
+
+  it.each(["John 3", "John 316", "John 3 16-18", "John 3:16 17", "John 3 16 xyz", "Unknown 3 16", "3 16"])(
+    "rejects %s as a single verse", input => {
+      expect(memverseLib.validVerseRef(input)).toBe(false);
+      expect(memverseLib.parseVerseRef(input)).toBe(false);
+    }
+  );
+
   it("allows leading numbers", () => {
     expect(memverseLib.parseVerseRef("2 Corinthians 1:27")).toEqual( { bk: '2 Corinthians', ch: 1, vs: 27, bi: 47 } );
   });
