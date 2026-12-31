@@ -71,6 +71,14 @@ RSpec.describe 'Heritage staging pages', type: :request do
     expect(links.first['href']).to eq(demo_path)
   end
 
+  it 'shows signed-in members the mission statement without a volunteer link' do
+    sign_in FactoryBot.create(:user)
+    get mission_path
+    main = Nokogiri::HTML(response.body).at_css('#heritage-main')
+    expect(main.text).to include('Mission Statement')
+    expect(main.css('a').map { |link| link['href'] }).not_to include(volunteer_path)
+  end
+
   it 'preserves ranking links and identifies each board and its scoring rules' do
     boards = {
       leaderboard_path => ['Individual leaderboard', '250 members', 'Reference recall'],
