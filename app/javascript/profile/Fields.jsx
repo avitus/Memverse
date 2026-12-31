@@ -11,12 +11,17 @@ export function Field({ id, label, help, children, className }) {
 }
 
 export function CheckRow({ label, description, checked, onChange }) {
-  return (
-    <label className="profile-check">
-      <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} />
-      <span><strong>{label}</strong>{description && <small>{description}</small>}</span>
-    </label>
-  );
+  const [open, setOpen] = useState(false);
+  return <div className="profile-check">
+    <label><input type="checkbox" checked={checked} onChange={event => onChange(event.target.checked)} />{label}</label>
+    {description && <button className="profile-info" type="button" aria-label={'About ' + label}
+      aria-expanded={open} onClick={() => setOpen(!open)}>
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <circle cx="10" cy="10" r="8.5"/><path d="M10 9v5m0-9v2"/>
+      </svg>
+    </button>}
+    {open && <p>{description}</p>}
+  </div>;
 }
 
 export function SuggestionField({ id, label, url, value, onChange, className }) {

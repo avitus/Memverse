@@ -97,7 +97,7 @@ and existing server actions.
 | Navy & copper · Landing | Signed-out `/` | 462396588447387648 / 488859400203800576 |
 | Signed-in home · Review cards | Signed-in `/` | 476447666843291648 / 489265850096947200 |
 | Dashboard · Heritage | `/users/:id` | 469887795507384320 / 488857060633620480 |
-| Profile · Heritage settings (Modern) | `/update_profile` | 469886147158487040 / 489102737338937344 |
+| Profile · Heritage settings (Modern) | `/update_profile` | 469886147158487040 / 489275252468232192 |
 | Profile · Classic settings | `/update_profile` | 489188611485478912 / 489188611485478913 |
 | Manage verses | `/manage_verses` | 469890787795161088 / 488857826744217600 |
 | Memory verse detail · Heritage | `/memory_verse/:id` | 477309810883305472 / 488857844981051392 |
@@ -137,7 +137,11 @@ and existing server actions.
 | Memverse · Design system | Shared tokens, controls, forms, and charts | 469884063197564928 / 488857857123553280 |
 
 Both member profile designs use React in `app/javascript/profile`. Rebuild the checked-in bundle
-with `npm run build:profile`. In member mode, the Classic and Modern cards use native
+with `npm run build:profile`. Modern places personal information and affiliations
+side by side above a full-width application settings panel. At 900px and below
+the panels stack in reading order. Account access and deletion sit below the save bar.
+
+In member mode, the Classic and Modern cards use native
 radio inputs. “Current” identifies the saved design until “Save changes” succeeds.
 “Discard” restores all saved settings. A design-only save leaves profile fields and
 practice data unchanged. Classic keeps its green masthead and tabs, with one light

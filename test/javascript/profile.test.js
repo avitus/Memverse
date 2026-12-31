@@ -70,11 +70,27 @@ describe('Modern profile', () => {
     expect(find('[role=alert]')).toBeNull();
   });
 
-  it('hides both the selector and its section link in forced mode', async () => {
+  it('starts with personal information in forced mode', async () => {
     await render({ canSwitch: false });
     expect(find('#design')).toBeNull();
-    expect(find('[href="#design"]')).toBeNull();
-    expect(find('.profile-nav a').hash).toBe('#personal');
+    expect(find('.profile-form fieldset section').id).toBe('personal');
+  });
+
+  it('groups practice and privacy choices and shows help without changing settings', async () => {
+    await render({ help: { pending: 'Start pending verses automatically', pending_help: 'About pending verses' } });
+    expect([...document.querySelectorAll('.profile-grid > section')].map(panel => panel.id))
+      .toEqual(['personal', 'affiliations', 'practice']);
+    expect(document.querySelectorAll('#practice select')).toHaveLength(4);
+    expect(document.querySelectorAll('#practice input[type=checkbox]')).toHaveLength(6);
+    expect(find('#practice #privacy')).not.toBeNull();
+    const help = 'button[aria-label="About Start pending verses automatically"]';
+    await click(help);
+    expect(find(help).getAttribute('aria-expanded')).toBe('true');
+    expect(find('.profile-check p').textContent).toBe('About pending verses');
+    await click(help);
+    expect(find('.profile-check p')).toBeNull();
+    expect(submitted()).toEqual({});
+    expect(find('.profile-form .delete-disclosure')).toBeNull();
   });
 
   it('uses the existing country lookup and omits state when leaving the US', async () => {
