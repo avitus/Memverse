@@ -73,10 +73,6 @@
     h3 { font: bold 17px var(--mv-sans); margin: 16px 0 4px; }
     p { line-height: 1.6; margin: 0 0 16px; }
   }
-  + nav.heritage-related {
-    max-width: 1136px; padding: 18px 0; border-top: 1px solid var(--mv-border);
-    a { color: var(--mv-action); display: inline-flex; align-items: center; min-height: 44px; }
-  }
   @media (max-width: 1100px) {
     .mq-event { padding: 26px 30px; }
     .mq-actions { flex-direction: column-reverse; align-items: start; margin-top: 22px; }

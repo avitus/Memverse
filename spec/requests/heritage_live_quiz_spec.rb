@@ -39,7 +39,9 @@ RSpec.describe 'Heritage quiz room bootstrap', type: :request do
     session.cleanup_quiz_data
     sign_in player
     get "/live_quiz/#{quiz.id}"
-    schedule = Nokogiri::HTML(response.body).at_css('.quiz-schedule-compact')
+    page = Nokogiri::HTML(response.body)
+    expect(page.css('a[href="/quiz_questions"], a[href="/submit_question"]')).to be_empty
+    schedule = page.at_css('.quiz-schedule-compact')
     expect(schedule.at_css('#quiz-countdown')['data-target-time']).to eq(quiz.reload.start_time.iso8601)
     expect(schedule.text).to include('1 minute 1 second', '1 question', 'The quiz starts automatically at the scheduled time.')
     expect(schedule.css('.schedule-card, .quiz-badge, .quiz-action-compact, .quiz-footer-note a')).to be_empty
@@ -79,7 +81,9 @@ RSpec.describe 'Heritage quiz room bootstrap', type: :request do
     allow(Rails.env).to receive(:staging?).and_return(true)
     sign_in player
     get "/live_quiz/#{quiz.id}", params: { preview: 1 }
-    node = Nokogiri::HTML(response.body).at_css('#heritage-live-quiz')
+    page = Nokogiri::HTML(response.body)
+    expect(page.css('a[href="/quiz_questions"], a[href="/submit_question"]')).to be_empty
+    node = page.at_css('#heritage-live-quiz')
     config = JSON.parse(node['data-config'])
     expect(config).to include('rehearsal' => true)
     expect(config.keys).not_to include('subscribeKey', 'publishKey')

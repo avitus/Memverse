@@ -112,7 +112,7 @@ and existing server actions.
 | Daily verse review · Heritage | /test_verse_quick | 488857569549492224 / 488857569549492225 |
 | Chapter review · Heritage | /pre_chapter, /test_chapter | 488857649136410624 / 488857649136410625 |
 | Community menu preview | Community menu | 480275779050151936 / 488858669811900416 |
-| Live quiz · Modern schedule (Sea of Galilee) | `/live_quiz` between quizzes | 489212055287644160 / 489230897317556224 |
+| Live quiz · Modern schedule (Sea of Galilee) | `/live_quiz` between quizzes | 489212055287644160 / 489262847025627136 |
 | Live quiz · 3 · Scoreboard rail | `/live_quiz` during a quiz and staging rehearsal | 480241551688216576 / 488859083164753920 |
 | Heritage · Leaderboards | /leaderboard | 482262937013202944 / 488857865336004608 |
 | Heritage · Try a review | /demo | 482262929031446528 / 488859413852069888 |
