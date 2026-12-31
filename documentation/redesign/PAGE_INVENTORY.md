@@ -138,7 +138,7 @@ verses, add verse).
 | `/demo` | `info#demo_test_verse` | Try-a-verse demo | 90 | 71 | **T3** | Linked twice from landing. |
 | `/tutorial` | `info#tutorial` | Text tutorial (en, es) | 81 | 70 | **T3** | 12 active users/week. |
 | `/faq` | `info#faq` | FAQ | 67 | 57 | **T3** | Help tab landing. |
-| `/contact` | `info#contact` | Contact form | 94 | 70 | **T3** | |
+| `/contact` | `info#contact` | Contact and feedback | 94 | 70 | **T3** | Modern links to the feedback board, FAQs, newsletter preferences and social accounts. |
 | `/supermemo` | `info#sm_description` | Algorithm explainer | 43 | 40 | **T4** | |
 | `/mission` | `info#mission_statement` | Mission | 36 | 33 | **T4** | Footer only. |
 | `/volunteer` | `info#volunteer` | Volunteer | 49 | 38 | **T4** | |

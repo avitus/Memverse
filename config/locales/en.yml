@@ -645,6 +645,7 @@ en:
     today_msg_html: "You have <span>%{due_today} verses</span> and <span>%{due_refs} references</span> to review today. You currently need about <span>%{time} minutes</span> per day."
   
   page_descriptions:
+    contact_feedback: "Ask a question, suggest a feature, or report a bug on the Memverse feedback board."
     default: "A free online tool for memorizing the Bible."
     progress: "Track your Bible memorization progress and statistics."
   

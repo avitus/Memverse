@@ -1,0 +1,33 @@
+<% page_title t('page_titles.contact_feedback') %>
+<% page_description t('page_descriptions.contact_feedback') %>
+
+<main class="contact-page">
+  <div class="contact-intro">
+    <div>
+      <span class="heritage-eyebrow">Memverse community</span>
+      <h1>Contact us</h1>
+      <p>Ask a question, suggest a feature, or report a bug on our public feedback board. The Memverse team checks it daily, and other members can help too.</p>
+      <div class="contact-actions">
+        <a class="heritage-primary" href="<%= thredded.messageboard_topics_path('feedback') %>">Visit the feedback board <span aria-hidden="true">→</span></a>
+        <a href="<%= faq_path %>">Browse FAQs</a>
+      </div>
+    </div>
+    <%= image_tag 'contact-letter.svg', alt: '', width: 440, height: 300 %>
+  </div>
+
+  <div class="contact-more">
+    <section>
+      <h2>Newsletter</h2>
+      <p>Get memorization tips, encouragement, and news from Memverse. Select “Receive newsletters” in your profile.</p>
+      <a href="<%= update_profile_path(anchor: 'privacy') %>">Email preferences <span aria-hidden="true">→</span></a>
+    </section>
+    <section>
+      <h2>Social media</h2>
+      <p>Follow Memverse and meet others who are learning Scripture by heart.</p>
+      <div class="contact-actions">
+        <a href="https://www.facebook.com/pages/Memverse/197413925309">Facebook <span aria-hidden="true">↗</span></a>
+        <a href="https://twitter.com/Memverse">X (Twitter) <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </div>
+</main>

@@ -62,6 +62,7 @@ class InfoController < ApplicationController
     @tab = "contact"
     @sub = "contact"
     add_breadcrumb I18n.t('menu.contact'), :contact_path
+    render :heritage_contact if helpers.heritage_enabled?
   end
 
   # ----------------------------------------------------------------------------------------------------------
