@@ -2,6 +2,9 @@ class HomeController < ApplicationController
 
   before_action :authenticate_user!, :except => :index
 
+  include GoogleAdsRegistration
+  before_action :prepare_google_ads_registration, only: :index
+
   def index
     redirect_to :controller => "memverses", :action => "index" and return if user_signed_in?
 

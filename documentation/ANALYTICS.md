@@ -6,8 +6,9 @@ Analytics snippet and the only usage data was in server logs.
 
 ## What is tracked
 
-Analytics are first-party, server-side, via the `ahoy_matey` gem. Nothing is sent to a
-third party. Visitors are identified by two first-party cookies (`ahoy_visitor`,
+First-party analytics use the server-side `ahoy_matey` gem. Ahoy data stays in MySQL.
+Google Ads registration measurement is separate.
+Visitors are identified by two first-party cookies (`ahoy_visitor`,
 `ahoy_visit`; the cookieless mode was rejected because it merges people behind one
 network and can attach one user's events to another user's visit). IPs are stored masked.
 Logged-in activity is attributed by `user_id`, set on the visit at sign-in and on the
@@ -43,6 +44,33 @@ Configuration lives in `config/initializers/ahoy.rb`. Models are `Ahoy::Visit` a
 The page-view hook is one method (`AnalyticsTracking#track_page_view`). To add GA4 or
 Plausible alongside, add their script to the layout; to replace Ahoy, change that method
 and the four `ahoy.track` calls listed above. Do not reintroduce the UA snippet.
+
+### Google Ads registration measurement
+
+The existing **Memverse - Quickstart** website action (ID `5893328`) keeps its
+historical name and sign-up category. Its old tag ran on the Quick Start page.
+After deployment, a conversion means Devise saved a new web account, before email
+confirmation. Visiting Quick Start, opening the form, failed submissions, logins
+and API registrations do not issue a conversion.
+
+In production, the Google tag initializes on homepage or signup links carrying
+`gclid`, `gbraid` or `wbraid`. Keep auto-tagging enabled and preserve these parameters
+on redirects. The tag can set first-party attribution cookies. A successful HTML
+signup places a random transaction ID in the encrypted session for five minutes.
+The first homepage redirect consumes it and returns a private, non-cacheable page.
+Both designs queue the same Google Ads event. Google can deduplicate repeated
+delivery using the transaction ID. The action counts one conversion per ad click.
+
+The tag disables ad personalization signals and automatic page views. The event
+contains no account details, form fields, verse data or Ahoy properties. Global
+Privacy Control and Do Not Track suppress the tag. These signals do not collect
+consent. No Google Ads API key belongs in Rails or the browser.
+
+After release, use Tag Assistant with a new web registration to verify one
+`conversion` for `AW-1055933402/s1AWCNDZ5wIQ2ofB9wM` after the redirect and none on
+refresh. Check the action's diagnostics for a recent tag ping. A ping confirms
+delivery. Attribution also requires an eligible ad interaction. Blocked scripts or
+abandoned redirects can prevent delivery. Earlier missed signups are not backfilled.
 
 ## Queries
 
