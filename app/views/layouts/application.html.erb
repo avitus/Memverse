@@ -12,6 +12,8 @@
 <meta name="resource-type" content="document" />
 <meta name="MSSmartTagsPreventParsing" content="true" />
 
+<%= javascript_include_tag 'google_ads_registration', defer: true, data: { transaction_id: @google_ads_transaction_id } if @load_google_ads %>
+
 <meta name="description" content="<%= page_description %>" />
 <meta name="keywords" content="memory verses, memorize bible, memorize scripture, popular bible verses, memorize bible verses" />
 

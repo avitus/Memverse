@@ -2,11 +2,17 @@ module Users
   # Devise sign-up, adjusted so a confirmation email Postmark refused to send is
   # reported to the user rather than promised.
   class RegistrationsController < Devise::RegistrationsController
+    include GoogleAdsRegistration
+    before_action :prepare_google_ads_landing, only: :new
+
     # Devise's flash promises a confirmation email. When Postmark refused to send it
     # (see User#send_devise_notification), warn the user instead of leaving them waiting.
     def create
       super
-      track_signed_up(resource) if resource.persisted?
+      if resource.persisted?
+        remember_google_ads_registration
+        track_signed_up(resource)
+      end
       return unless resource.undelivered_devise_notification
 
       flash.delete(:notice)
