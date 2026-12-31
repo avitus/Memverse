@@ -1,0 +1,13 @@
+<% page_title t('profile.update_profile.Update profile') %>
+<% content_for :head do %>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <%= stylesheet_link_tag 'classic_profile' %>
+  <%= javascript_include_tag 'heritage_profile', defer: true %>
+<% end %>
+<% config = profile_settings_config(design: 'classic').merge(
+  designUrl: profile_design_path,
+  infoIcon: asset_path('blue-icon.png'),
+  switchLabel: 'Try Modern',
+  syncWarning: 'Experimental - Use with Caution!'
+) %>
+<%= tag.div id: 'classic-profile', data: { config: config.to_json } %>

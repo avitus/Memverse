@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 
-export function Field({ id, label, help, children }) {
+export function Field({ id, label, help, children, className }) {
   return (
-    <div className="profile-field">
+    <div className={className || 'profile-field'}>
       <label htmlFor={id}>{label}</label>
       {children}
       {help && <p id={id + '-help'}>{help}</p>}
@@ -19,7 +19,7 @@ export function CheckRow({ label, description, checked, onChange }) {
   );
 }
 
-export function SuggestionField({ id, label, url, value, onChange }) {
+export function SuggestionField({ id, label, url, value, onChange, className }) {
   const [term, setTerm] = useState('');
   const [options, setOptions] = useState([]);
   const [failed, setFailed] = useState(false);
@@ -47,7 +47,7 @@ export function SuggestionField({ id, label, url, value, onChange }) {
   }, [term, url, value]);
 
   return (
-    <Field id={id} label={label}>
+    <Field id={id} label={label} className={className}>
       <input id={id} type="text" list={id + '-matches'} autoComplete="off" value={value}
         placeholder={'Enter your ' + label.toLowerCase()} onChange={event => {
           onChange(event.target.value);
@@ -59,4 +59,24 @@ export function SuggestionField({ id, label, url, value, onChange }) {
       {failed && <p role="status">Suggestions unavailable. You can still type the name.</p>}
     </Field>
   );
+}
+
+export function ChoiceOptions({ choices, value, format }) {
+  return <>
+    {!choices.includes(value) && <option value={value} disabled>{value || 'Choose an option'}</option>}
+    {choices.map(item => <option value={item} key={item}>{format(item)}</option>)}
+  </>;
+}
+
+export function TranslationOptions({ translations, value }) {
+  const groups = Object.entries(translations);
+  return <>
+    {!groups.some(([, items]) => items.some(([, code]) => code === value)) &&
+      <option value={value} disabled>{value || 'Choose a translation'}</option>}
+    {groups.map(([language, items]) => (
+      <optgroup key={language} label={language}>
+        {items.map(([name, code]) => <option value={code} key={code}>{name}</option>)}
+      </optgroup>
+    ))}
+  </>;
 }

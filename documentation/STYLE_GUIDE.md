@@ -86,6 +86,7 @@ and existing server actions.
 | Signed-in home · Review cards | Signed-in `/` | 476447666843291648 / 488858658982207488 |
 | Dashboard · Heritage | `/users/:id` | 469887795507384320 / 488857060633620480 |
 | Profile · Heritage settings (Modern) | `/update_profile` | 469886147158487040 / 489102737338937344 |
+| Profile · Classic settings | `/update_profile` | 489188611485478912 / 489188611485478913 |
 | Manage verses | `/manage_verses` | 469890787795161088 / 488857826744217600 |
 | Memory verse detail · Heritage | `/memory_verse/:id` | 477309810883305472 / 488857844981051392 |
 | Progress | `/progress` | 469897030748221440 / 488857851134095360 |
@@ -126,11 +127,15 @@ and existing server actions.
 | Forum · Moderation queue | Forum moderation | 480253325518979072 / 488863079380160512 |
 | Memverse · Design system | Shared tokens, controls, forms, and charts | 469884063197564928 / 488857857123553280 |
 
-The Modern profile uses React in `app/javascript/profile`. Rebuild its checked-in bundle
+Both member profile designs use React in `app/javascript/profile`. Rebuild the checked-in bundle
 with `npm run build:profile`. In member mode, the Classic and Modern cards use native
 radio inputs. “Current” identifies the saved design until “Save changes” succeeds.
 “Discard” restores all saved settings. A design-only save leaves profile fields and
-practice data unchanged. Classic retains its existing form and “Try Modern” action.
+practice data unchanged. Classic keeps its green masthead and tabs, with one light
+preview above the form. “Try Modern” changes the design immediately and carries
+unsaved edits into Modern for review. The edits are saved only on “Save changes”.
+The Classic profile stylesheet and mobile viewport apply only to this member page.
+When the rollout is disabled, the original Classic form still renders.
 
 Sign-in and registration open with “Sign in.” and “Create a free account” respectively.
 Both forms keep the title above the fields at every width. The wide sidebar shows

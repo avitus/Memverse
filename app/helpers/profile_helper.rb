@@ -1,7 +1,7 @@
 module ProfileHelper
-  def profile_settings_config
+  def profile_settings_config(design: 'modern')
     {
-      saved: ProfileSettings.new(current_user).values,
+      saved: ProfileSettings.new(current_user).values(design: design),
       edits: @edits || {},
       error: @settings_error,
       unconfirmedEmail: current_user.unconfirmed_email,
@@ -10,6 +10,7 @@ module ProfileHelper
       flags: ProfileSettings::FLAGS,
       translations: Translation.select_options(except: %i[SMPB SMPC]),
       authenticityToken: form_authenticity_token,
+      profileUrl: update_profile_path,
       updateUrl: url_for(controller: 'profile', action: 'update', id: current_user.id, only_path: true),
       dashboardUrl: user_path(current_user),
       loginSettingsUrl: edit_user_registration_path,

@@ -1,4 +1,4 @@
-# Modern profile forms submit only the values that changed. In particular, changing
+# Profile forms submit only the values that changed. In particular, changing
 # the site design alone must not save the user or change their practice settings.
 class ProfileSettings
   CHOICES = {
@@ -17,11 +17,11 @@ class ProfileSettings
     @user = user
   end
 
-  def values
+  def values(design: 'modern')
     fields = @user.slice(*FIELDS).symbolize_keys
     fields[:reminder_freq] = fields[:reminder_freq].to_s.capitalize
     fields.merge(country: @user.country&.printable_name, american_state: @user.american_state&.name,
-                 church: @user.church&.name, group: @user.group&.name, design: 'modern')
+                 church: @user.church&.name, group: @user.group&.name, design: design)
   end
 
   def save!(changes)

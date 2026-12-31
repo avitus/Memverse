@@ -2,9 +2,6 @@
 <div class="white-box-with-margins">
 <h1><%=t('.Update profile')%></h1>
 
-<% if User.design_mode == 'members' %>
-  <%= button_to "Try Modern", profile_design_path, method: :patch, params: { design: "heritage" } %>
-<% end %>
 <div class="entry-form" id="edit-profile-form">
 
 	<%= form_for @user, :url => { :action => "update", :id => @user.id } do |f| %>

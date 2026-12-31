@@ -38,8 +38,8 @@ RSpec.describe 'Modern profile settings', type: :request do
     expect(member.reload).not_to be_heritage
     expect([member.attributes, verse.reload.attributes, member.quest_ids]).to eq(before)
     follow_redirect!
-    expect(response.body).to include('Try Modern')
-    expect(response.body).not_to include('heritage_profile')
+    expect(response.body).to include('Try Modern', 'classic-profile', 'classic_profile')
+    expect(response.body).not_to include('heritage-profile', 'heritage_application')
   end
 
   it 'saves changed settings, ignores protected attributes and preserves untouched fields' do

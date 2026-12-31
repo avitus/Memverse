@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Field, CheckRow, SuggestionField } from './Fields';
+import { Field, CheckRow, SuggestionField, ChoiceOptions, TranslationOptions } from './Fields';
+import { useProfileForm, ChangedFields, DeleteForm, DeleteControls, intervals } from './ProfileForm';
 import { SiteDesign } from './SiteDesign';
 
 const sections = [
   ['design', 'Site design'], ['personal', 'Personal information'], ['affiliations', 'Affiliations'],
   ['practice', 'Preferences'], ['privacy', 'Privacy'], ['account', 'Delete account']
 ];
-const intervals = { 31: '1 Month', 91: '3 Months', 183: '6 Months', 273: '9 Months', 366: '1 Year' };
 
 function SectionTitle({ title, children }) {
   return <div className="section-title">
@@ -16,22 +16,11 @@ function SectionTitle({ title, children }) {
 }
 
 function Account({ config }) {
-  const [open, setOpen] = useState(false);
-  const [confirmation, setConfirmation] = useState('');
   return (
     <section id="account" className="profile-section profile-account">
       <a href={config.loginSettingsUrl}>Account access and password →</a>
       <SectionTitle title="Delete account">{config.help.confirm_delete}</SectionTitle>
-      <button className="delete-disclosure" type="button" aria-expanded={open} onClick={() => {
-        setOpen(!open);
-        setConfirmation('');
-      }}>{open ? 'Cancel account deletion' : 'Delete account'}</button>
-      {open && <div className="delete-confirm">
-        <label htmlFor="confirm-delete">Type DELETE to confirm</label>
-        <input id="confirm-delete" form="delete-profile" required pattern="DELETE" autoComplete="off"
-          value={confirmation} onChange={e => setConfirmation(e.target.value)} />
-        <button type="submit" form="delete-profile" disabled={confirmation !== 'DELETE'}>Permanently delete account</button>
-      </div>}
+      <DeleteControls />
     </section>
   );
 }
@@ -43,8 +32,7 @@ function ProfileFields({ config, values, set }) {
   const select = (id, label, hint, format = value => value) => (
     <Field id={id} label={label} help={hint}>
       <select {...input(id)} aria-describedby={hint ? id + '-help' : undefined}>
-        {!choices[id].includes(values[id]) && <option value={values[id]} disabled>{values[id] || 'Choose an option'}</option>}
-        {choices[id].map(value => <option key={value} value={value}>{format(value)}</option>)}
+        <ChoiceOptions choices={choices[id]} value={values[id]} format={format} />
       </select>
     </Field>
   );
@@ -76,13 +64,7 @@ function ProfileFields({ config, values, set }) {
         <div className="wide">
           <Field id="translation" label="Preferred Bible translation">
             <select {...input('translation')}>
-              {!Object.values(translations).flat().some(([, code]) => code === values.translation) &&
-                <option value={values.translation} disabled>{values.translation || 'Choose a translation'}</option>}
-              {Object.entries(translations).map(([language, items]) => (
-                <optgroup key={language} label={language}>
-                  {items.map(([name, code]) => <option value={code} key={code}>{name}</option>)}
-                </optgroup>
-              ))}
+              <TranslationOptions translations={translations} value={values.translation} />
             </select>
           </Field>
         </div>
@@ -131,30 +113,15 @@ function ProfileFields({ config, values, set }) {
   </>;
 }
 
-// Rails sends typed saved values and string form fields after validation failures.
-function normalize(values, flags) {
-  return Object.fromEntries(Object.entries(values).map(([id, value]) => [
-    id, flags.includes(id) ? ['true', '1'].includes(String(value)) : String(value ?? '')
-  ]));
-}
-
 export function Profile({ config }) {
   const { canSwitch, authenticityToken } = config;
   const links = canSwitch ? sections : sections.slice(1);
   const [active, setActive] = useState(links[0][0]);
   const [dark, setDark] = useState(document.body.dataset.theme === 'dark');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(config.error);
-  const [saved] = useState(() => normalize(config.saved, config.flags));
-  const [values, setValues] = useState(() => ({ ...saved, ...normalize(config.edits, config.flags) }));
-  const set = (id, value) => setValues(previous => ({ ...previous, [id]: value }));
-  const changes = Object.keys(saved).filter(id => values[id] !== saved[id] &&
-    (id !== 'american_state' || values.country === 'United States'));
-  const dirty = changes.length > 0;
+  const { values, saved, changes, dirty, busy, error, set, discard, submit } = useProfileForm(config);
 
   useEffect(() => {
     const updateTheme = () => setDark(document.body.dataset.theme === 'dark');
-    const ready = () => setBusy(false);
     const updateSection = () => {
       const current = links.filter(([id]) => document.getElementById(id).getBoundingClientRect().top <= 48);
       const bottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
@@ -164,11 +131,9 @@ export function Profile({ config }) {
     const target = links.find(([id]) => '#' + id === window.location.hash);
     if (target) document.getElementById(target[0]).scrollIntoView();
     document.addEventListener('heritage:theme', updateTheme);
-    window.addEventListener('pageshow', ready);
     window.addEventListener('scroll', updateSection, { passive: true });
     return () => {
       document.removeEventListener('heritage:theme', updateTheme);
-      window.removeEventListener('pageshow', ready);
       window.removeEventListener('scroll', updateSection);
     };
   }, [canSwitch]);
@@ -187,13 +152,10 @@ export function Profile({ config }) {
           </a>)}
         </nav>
       </aside>
-      <form className="profile-form" action={config.updateUrl} method="post" onSubmit={event => {
-        if (!dirty || busy) event.preventDefault();
-        else setBusy(true);
-      }}>
+      <form className="profile-form" action={config.updateUrl} method="post" onSubmit={submit}>
         <input type="hidden" name="_method" value="patch" />
         <input type="hidden" name="authenticity_token" value={authenticityToken} />
-        {changes.map(key => <input type="hidden" key={key} name={'settings[' + key + ']'} value={String(values[key])} />)}
+        <ChangedFields changes={changes} values={values} scope="settings" />
         {error && <p role="alert">{error}</p>}
         <fieldset disabled={busy}>
           {canSwitch && <SiteDesign value={values.design} saved={saved.design} dark={dark} onChange={value => set('design', value)} />}
@@ -202,18 +164,12 @@ export function Profile({ config }) {
         <div className="profile-save">
           <div role="status"><strong>{status}</strong></div>
           <div className="save-buttons">
-            <button type="button" disabled={!dirty || busy} onClick={() => {
-              setValues(saved);
-              setError(null);
-            }}>Discard</button>
+            <button type="button" disabled={!dirty || busy} onClick={discard}>Discard</button>
             <button type="submit" disabled={!dirty || busy}>Save changes</button>
           </div>
         </div>
       </form>
     </div>
-    <form id="delete-profile" action={config.deleteUrl} method="post">
-      <input type="hidden" name="_method" value="delete" />
-      <input type="hidden" name="authenticity_token" value={authenticityToken} />
-    </form>
+    <DeleteForm config={config} />
   </main>;
 }

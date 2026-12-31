@@ -2,6 +2,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { Profile } from '../../app/javascript/profile/Profile';
+import { ClassicProfile } from '../../app/javascript/profile/ClassicProfile';
 
 let root;
 const find = selector => document.querySelector(selector);
@@ -17,14 +18,14 @@ const saved = {
   sync_subsections: false, all_refs: true, show_echo: true, show_email: false, newsletters: true, design: 'modern'
 };
 
-async function render(overrides = {}) {
+async function render(overrides = {}, Component = Profile) {
   const config = {
     choices, flags, saved, edits: {}, labels: { Country: 'Country', State: 'State', Church: 'Church', Group: 'Group' },
     help: {}, suggestions: { country: '/countries' }, canSwitch: true, authenticityToken: 'token',
     translations: { English: [['New International Version', 'NIV']] },
     updateUrl: '/profile/update/1', deleteUrl: '/users', ...overrides
   };
-  await act(async () => root.render(React.createElement(Profile, { config })));
+  await act(async () => root.render(React.createElement(Component, { config })));
 }
 
 const click = selector => act(async () => find(selector).click());
@@ -105,5 +106,40 @@ describe('Modern profile', () => {
     expect(find('.delete-confirm button').disabled).toBe(true);
     expect(new FormData(find('#delete-profile')).get('_method')).toBe('delete');
     expect(new FormData(find('.profile-form')).get('_method')).toBe('patch');
+  });
+});
+
+describe('Classic profile', () => {
+  const classic = {
+    saved: { ...saved, design: 'classic' }, switchLabel: 'Try Modern', designUrl: '/profile/design',
+    infoIcon: '/blue-icon.png', syncWarning: 'Experimental - Use with Caution!'
+  };
+
+  it('shows a single light preview and separates draft fields from saved settings', async () => {
+    await render(classic, ClassicProfile);
+    const design = find('.cp-try').form;
+    expect(design.getAttribute('action')).toBe('/profile/design');
+    expect(document.querySelectorAll('.cp-invitation [role=img]')).toHaveLength(1);
+    expect(Object.fromEntries(new FormData(design))).toEqual({
+      _method: 'patch', authenticity_token: 'token', design: 'heritage'
+    });
+    expect(find('#user_translation').value).toBe('NIV');
+    await click('#user_newsletters');
+    expect(new FormData(design).get('draft[newsletters]')).toBe('false');
+    expect(Object.fromEntries(new FormData(find('.cp-edit')))).toEqual({
+      _method: 'patch', authenticity_token: 'token', 'classic_settings[newsletters]': 'false'
+    });
+    await click('.cp-save .cp-link');
+    expect(find('#user_newsletters').checked).toBe(true);
+    expect(new FormData(design).has('draft[newsletters]')).toBe(false);
+  });
+
+  it('keeps deletion separate from editing and trying Modern', async () => {
+    await render(classic, ClassicProfile);
+    await click('.delete-disclosure');
+    expect(find('#confirm-delete').form).toBe(find('#delete-profile'));
+    expect(find('.delete-confirm button').disabled).toBe(true);
+    expect(find('.cp-try').form).not.toBe(find('#delete-profile'));
+    expect(find('.cp-save button').form).toBe(find('.cp-edit'));
   });
 });

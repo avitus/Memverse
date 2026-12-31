@@ -37,8 +37,8 @@ RSpec.describe 'Member design preference', type: :request do
     sign_in member
     original = member.reload.attributes
     get update_profile_path
-    expect(response.body).to include('Try Modern', 'Experimental - Use with Caution!')
-    expect(response.body).not_to include('name="viewport"', 'heritage_application')
+    expect(response.body).to include('classic-profile', 'classic_profile', 'Try Modern', 'Experimental - Use with Caution!', 'name="viewport"')
+    expect(response.body).not_to include('heritage_application')
     2.times { patch profile_design_path, params: { design: 'heritage', id: other.id } }
     expect(member.reload).to be_heritage
     expect(other.reload).not_to be_heritage
@@ -47,6 +47,51 @@ RSpec.describe 'Member design preference', type: :request do
     2.times { patch profile_design_path, params: { design: 'classic' } }
     expect(member.reload).not_to be_heritage
     expect(member.attributes).to eq(original)
+  end
+
+  it 'carries unfinished Classic changes to Modern only as a draft for the current request' do
+    member = existing_member
+    sign_in member
+    original = member.reload.attributes
+    draft = { name: 'Unsaved name', newsletters: 'false', country: 'Canada' }
+    patch profile_design_path, params: { design: 'heritage', draft: draft.merge(admin: '1', design: 'classic') }
+    expect(response).to have_http_status(:ok)
+    expect(member.reload).to be_heritage
+    expect(member.attributes).to eq(original)
+    config = JSON.parse(Nokogiri::HTML(response.body).at_css('#heritage-profile')['data-config'])
+    expect(config['edits']).to eq(draft.stringify_keys)
+    expect(config['saved']).to include('name' => member.name, 'design' => 'modern')
+    get update_profile_path
+    expect(response.body).not_to include('Unsaved name', 'classic_profile')
+  end
+
+  it 'rejects malformed drafts before opting in' do
+    member = existing_member
+    sign_in member
+    patch profile_design_path, params: { design: 'heritage', draft: 'invalid' }
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(member.reload).not_to be_heritage
+  end
+
+  it 'restricts Classic edits to the signed-in Classic account and checks its active design' do
+    member = existing_member
+    other = existing_member
+    sign_in member
+    edits = { classic_settings: { newsletters: 'false', admin: '1', name: 'Updated name', design: 'heritage' } }
+    patch "/profile/update/#{other.id}", params: edits
+    expect(response).to have_http_status(:forbidden)
+    patch "/profile/update/#{member.id}", params: edits
+    expect(response).to redirect_to(update_profile_path)
+    expect(member.reload).to have_attributes(admin: false, name: 'Updated name', newsletters: false, translation: 'NIV')
+    expect(member).not_to be_heritage
+    patch "/profile/update/#{member.id}", params: { classic_settings: { country: 'Invalid country', name: 'Invalid edit' } }
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.body).to include('classic-profile', 'Invalid edit')
+    expect(member.reload.name).to eq('Updated name')
+    member.choose_design!('heritage')
+    patch "/profile/update/#{member.id}", params: { classic_settings: { name: 'Stale edit' } }
+    expect(response).to redirect_to(update_profile_path)
+    expect(member.reload.name).to eq('Updated name')
   end
 
   it 'preserves Classic navigation, filtering, inline tags, help and review until opt-in' do
@@ -109,7 +154,8 @@ RSpec.describe 'Member design preference', type: :request do
     expect(response.parsed_body).to eq(before)
     sign_in member
     get update_profile_path
-    expect(response.body).not_to include('Try Modern', 'heritage-profile', 'name="viewport"')
+    expect(response.body).not_to include('Try Modern', 'heritage-profile', 'classic-profile', 'classic_profile', 'name="viewport"')
+    expect(response.body).to include('edit-profile-form')
     patch profile_design_path, params: { design: 'classic' }
     expect(response).to have_http_status(:not_found)
     expect(member.reload).to be_heritage
