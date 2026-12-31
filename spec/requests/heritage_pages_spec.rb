@@ -9,14 +9,14 @@ RSpec.describe 'Heritage staging pages', type: :request do
     ENV['MEMVERSE_HERITAGE'] = original
   end
 
-  it 'keeps passage review primary and takes learners directly to practice' do
+  it 'links Practice to the four-step exercise and Review to the passage reader' do
     member = FactoryBot.create(:user)
     FactoryBot.create(:memverse, user: member)
     sign_in member
     get root_path
     header = Nokogiri::HTML(response.body).at_css('.heritage-header')
-    expect(header.at_xpath(".//a[text()='Practice']")['href']).to eq(drill_verse_path)
-    expect(header.at_xpath(".//a[text()='Review passages']")['href']).to eq(passage_review_path)
+    expect(header.at_xpath(".//a[text()='Practice']")['href']).to eq(learn_path)
+    expect(header.at_xpath(".//a[text()='Review']")['href']).to eq(passage_review_path)
     expect(header.css('summary').map(&:text)).to include('Account')
     expect(header.css('a').map { |link| link['href'] }).not_to include(search_verse_path)
   end
@@ -380,7 +380,7 @@ RSpec.describe 'Heritage staging pages', type: :request do
     expect(home['collection']).to include('memorized' => 1, 'total' => 1, 'value' => '1', 'remainingText' => 'of 1')
     expect(response.body).to include('heritage_home_dashboard')
     navigation = document.at_css('nav[aria-label="Main navigation"]')
-    expect(navigation.css('a').find { |link| link.text == 'Review passages' }['href']).to eq(passage_review_path)
+    expect(navigation.css('a').find { |link| link.text == 'Review' }['href']).to eq(passage_review_path)
     expect(navigation.css('a').find { |link| link.text == 'Today' }['href']).to eq(root_path)
 
     verse.update_columns(next_test: Date.tomorrow)

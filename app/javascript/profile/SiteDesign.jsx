@@ -51,7 +51,7 @@ function ModernPage({ dark }) {
         <path d="M8 31V19c0-6 8-6 8 0v12m0-12c0-6 8-6 8 0v12m4-15 6.5 15L41 16" fill="none" stroke={surface} strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" />
       </g>
       <text x="30" y="17.2" fill={ink} fontSize="11" fontWeight="bold" letterSpacing="-.4">memverse</text>
-      {['Today', 'Review passages', 'Practice', 'My verses', 'Account'].map((t, i) => <text key={t} x={[120, 148, 207, 243, 281][i]} y="16.2" fontSize="5.8" fill={i ? ink : accent}>{t}</text>)}
+      {['Today', 'Review', 'Practice', 'My verses', 'Account'].map((t, i) => <text key={t} x={[120, 151, 187, 225, 269][i]} y="16.2" fontSize="5.8" fill={i ? ink : accent}>{t}</text>)}
       <text x="35" y="53" fill={ink} fontFamily="Georgia, serif" fontSize="16.8" letterSpacing="-.25">Today’s review</text>
       {[35, 164].map((x, i) => <g transform={'translate(' + x + ' 63)'} key={x}>
         <rect width="121" height="60" fill={surface} rx="2" stroke={rule} />

@@ -3,7 +3,7 @@
   <% unless heritage_auth_page? %>
     <nav aria-label="Main navigation">
     <% if user_signed_in? %>
-      <% [['Today', main_app.root_path], ['Review passages', main_app.passage_review_path], ['Practice', main_app.drill_verse_path], ['My verses', main_app.manage_verses_path], ['Progress', main_app.progress_path]].each do |label, path| %>
+      <% [['Today', main_app.root_path], ['Review', main_app.passage_review_path], ['Practice', main_app.learn_path], ['My verses', main_app.manage_verses_path], ['Progress', main_app.progress_path]].each do |label, path| %>
         <% current = current_page?(path) || (label == 'Today' && controller_name == 'memverses' && action_name == 'home') %>
       <% in_collection = label == 'My verses' && controller_name == 'memverses' && action_name == 'show' %>
       <%= link_to label, path, 'aria-current': (current ? 'page' : ('location' if in_collection)) %>

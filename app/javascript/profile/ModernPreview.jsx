@@ -17,8 +17,8 @@ function Review() {
     <rect y="0" width="1200" height="5" fill={brand}/>
     <path d="M0 88H1200" stroke={line} strokeWidth="2"/>
     <Wordmark x={40} y={24} scale={.9}/>
-    {['Today','Review passages','Practice','My verses','Progress','Community','Account','Dark'].map((t,i)=>
-      <text key={t} x={[353,480,628,740,863,982,1092,1160][i]} y="52" fontSize="18" fill={i===7?accent:ink} textAnchor="middle">{t}</text>)}
+    {['Today','Review','Practice','My verses','Progress','Community','Account','Dark'].map((t,i)=>
+      <text key={t} x={[353,449,557,674,793,921,1045,1141][i]} y="52" fontSize="18" fill={i===7?accent:ink} textAnchor="middle">{t}</text>)}
     <text x="160" y="180" fill={ink} fontFamily="Georgia,serif" fontSize="55" letterSpacing="-1.3">Today’s review</text>
     {[0,1].map(i=><g key={i} transform={'translate('+(160+i*452)+' 216)'}>
       <rect width="428" height="198" fill={surface} rx="5" stroke={line} strokeWidth="2.6"/>

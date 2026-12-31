@@ -42,7 +42,9 @@ RSpec.describe 'React Learn a Verse', type: :request do
     expect(config['initial'].pluck('id')).to eq(saved.last(3).reverse.map(&:id))
     expect(config['initial'].first['text']).to eq(saved.last.verse.text)
     expect(page.at_css('#heritage-learn-tools')).to be_present
-    expect(page.at_css('.heritage-header nav').text).to include('Review passages', 'Practice', 'My verses', 'Progress')
+    navigation = page.at_css('.heritage-header nav')
+    expect(navigation.css('a').map(&:text)).to include('Review', 'Practice', 'My verses', 'Progress')
+    expect(navigation.at_css('a[aria-current="page"]').text).to eq('Practice')
     get learn_path, params: { verse: 'Hope' }
     expect(JSON.parse(Nokogiri::HTML(response.body).at_css('#heritage-learn')['data-config'])['initial']).to be_empty
   end
