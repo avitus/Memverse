@@ -28,6 +28,13 @@ RSpec.describe 'React passage review flow', type: :feature, js: true do
     expect(page).to have_css('.upcoming-passages', count: 1, visible: :all)
     expect(page).to have_css('.heritage-review-header details.heritage-passage-picker:not([open])')
     find('.heritage-passage-picker summary').click
+    find_field('Find a passage').click
+    expect(page).to have_css('.heritage-passage-picker[open]')
+    find('.heritage-reading-settings summary').click
+    expect(page).to have_css('.heritage-passage-picker:not([open])')
+    expect(page).to have_css('.heritage-reading-settings[open]')
+    find('.heritage-reading-settings summary').click
+    find('.heritage-passage-picker summary').click
     fill_in 'Find a passage', with: '118'
     within('.passage-list') { click_button verses.last.passage.reference }
     expect(page).to have_css('.passage-title', text: verses.last.passage.reference)

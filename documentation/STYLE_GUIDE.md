@@ -414,6 +414,7 @@ increased the score over the primary reference.
 
 The Heritage `/review` page mounts `app/javascript/passage_review/reader.jsx` and
 renders Other passages and Settings and help below the main menu through a React portal.
+Clicking outside Other passages closes the dropdown. Clicking its search field keeps it open.
 In Other passages, each button fills the list width and its row grows with wrapped
 references. On phones the dropdown aligns with the right edge of the review toolbar.
 React owns passage selection, incomplete-passage requeueing, rating controls,

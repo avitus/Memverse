@@ -1,22 +1,32 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export function ReviewTools({ config, queue, activeId, disabled, translation, select, onSize }) {
   const labels = config.labels;
+  const picker = useRef(null);
   const [search, setSearch] = useState('');
   const [size, setSize] = useState('medium');
   const others = queue.filter(passage => passage.id !== activeId);
+
+  useEffect(() => {
+    function closeOutside(event) {
+      const menu = picker.current;
+      if (menu?.open && !menu.contains(event.target)) menu.open = false;
+    }
+    document.addEventListener('click', closeOutside, true);
+    return () => document.removeEventListener('click', closeOutside, true);
+  }, []);
+
   return <>
-    {others.length > 0 && <details className="heritage-queue heritage-passage-picker">
+    {others.length > 0 && <details ref={picker} className="heritage-queue heritage-passage-picker">
       <summary>{labels.passages}<span className="heritage-queue-count">{others.length}</span></summary>
       <div className="upcoming-passages upcoming" aria-label={labels.upcoming}>
         <input className="heritage-queue-search" type="search" aria-label={labels.find} placeholder={labels.find}
           value={search} onChange={event => setSearch(event.target.value)} />
         <ul className="passage-list">{others.map(passage =>
           <li key={passage.id} hidden={!passage.ref.toLowerCase().includes(search.trim().toLowerCase())}>
-            <button type="button" disabled={disabled} onClick={event => {
-              const picker = event.currentTarget.closest('details');
-              picker.open = false;
-              picker.querySelector('summary').focus({ preventScroll: true });
+            <button type="button" disabled={disabled} onClick={() => {
+              picker.current.open = false;
+              picker.current.querySelector('summary').focus({ preventScroll: true });
               select(passage);
             }}>{passage.ref}</button>
           </li>)}</ul>
