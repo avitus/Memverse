@@ -4,6 +4,21 @@ const source = fs.readFileSync('app/assets/javascripts/heritage.js', 'utf8');
 
 new Function(source)();
 
+it('keeps Account open for inside clicks and dismisses it even if the outside click stops bubbling', () => {
+  document.body.innerHTML = `<header class="heritage-header">
+    <details name="header-menu"><summary>Account</summary><div>Profile settings</div></details>
+  </header><button>Outside</button>`;
+  const menu = document.querySelector('details');
+  const outside = document.querySelector('button');
+  outside.addEventListener('click', event => event.stopPropagation());
+
+  menu.querySelector('summary').click();
+  menu.querySelector('div').click();
+  expect(menu.open).toBe(true);
+  outside.click();
+  expect(menu.open).toBe(false);
+});
+
 it('searches a suggested passage without adding it to the account', () => {
   document.body.innerHTML = '<input id="js_flex-verse-search"><button data-verse-suggestion="Psalm 23"><strong>Psalm 23</strong></button>';
   globalThis.flexversesearch = vi.fn();

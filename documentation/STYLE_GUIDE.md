@@ -37,6 +37,7 @@ in the browser.
 
 The signed-in header centers links, menu labels and the appearance button on the same line.
 The Community and Account summaries use 12px of padding above and below a 20px line.
+Clicking outside either menu closes it and still activates the clicked control.
 An inset underline marks the current page or section without moving its label.
 On narrow screens, wrap whole controls so each menu label stays with its arrow.
 

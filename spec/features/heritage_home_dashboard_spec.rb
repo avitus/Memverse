@@ -48,6 +48,21 @@ RSpec.describe 'Heritage React Home Dashboard', type: :feature, js: true do
     browser&.execute_cdp('Emulation.clearDeviceMetricsOverride')
   end
 
+  it 'dismisses Account without swallowing the click on another control' do
+    login_as(FactoryBot.create(:user), scope: :user)
+    visit root_path
+
+    account = find('.heritage-header-actions details')
+    account.find('summary', exact_text: 'Account').click
+    expect(account).to have_link('Profile settings')
+    theme = find('#heritage-theme')
+    previous_label = theme.text
+    theme.click
+    expect(account).not_to have_link('Profile settings')
+    expect(theme.text).not_to eq(previous_label)
+    theme.click
+  end
+
   it 'shows completed cards without an empty progress meter for an empty collection' do
     login_as(FactoryBot.create(:user, translation: 'KJV'), scope: :user)
     visit root_path

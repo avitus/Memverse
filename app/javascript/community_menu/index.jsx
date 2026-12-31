@@ -10,19 +10,14 @@ function CommunityMenu({ destinations, initiallyOpen }) {
 
   useEffect(() => {
     const menu = details.current;
-    function closeOutside(event) {
-      if (menu.open && !menu.contains(event.target)) menu.open = false;
-    }
     function closeOnEscape(event) {
       if (menu.open && event.key === 'Escape') {
         menu.open = false;
         summary.current.focus();
       }
     }
-    document.addEventListener('click', closeOutside);
     document.addEventListener('keydown', closeOnEscape);
     return () => {
-      document.removeEventListener('click', closeOutside);
       document.removeEventListener('keydown', closeOnEscape);
     };
   }, []);

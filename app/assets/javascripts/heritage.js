@@ -2,6 +2,11 @@
 (function () {
   'use strict';
   document.addEventListener('click', function (event) {
+    var menu = document.querySelector('.heritage-header details[name="header-menu"][open]');
+    if (menu && !menu.contains(event.target)) menu.open = false;
+  }, true);
+
+  document.addEventListener('click', function (event) {
     var toggle = event.target.closest('[data-password-toggle]');
     if (!toggle) return;
     var input = document.getElementById(toggle.getAttribute('data-password-toggle'));
