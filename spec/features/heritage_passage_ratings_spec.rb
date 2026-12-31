@@ -114,7 +114,9 @@ RSpec.describe 'Heritage passage review', type: :feature, js: true do
     chip.click
     first_verse.find('button[aria-label="Verse 1, 3 of 5, Fair"]').click
     expect(first_verse).to have_css('button[aria-label="Verse 1, rated 3. Change rating"]')
-    expect(page).to have_text('1 of 2 verses rated')
+    expect(page).to have_no_text('verses rated')
+    expect(page).to have_no_css('.heritage-review-footer')
+    expect(page).to have_no_css('.passage-entry .heritage-niv-credit', visible: :all)
     expect(verses.first.reload.attempts).to eq(1)
     [1280, 390, 320].each do |width|
       page.current_window.resize_to(width, 800)

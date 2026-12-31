@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-export function ReviewTools({ config, queue, activeId, disabled, select, onSize }) {
+export function ReviewTools({ config, queue, activeId, disabled, translation, select, onSize }) {
   const labels = config.labels;
   const [search, setSearch] = useState('');
   const [size, setSize] = useState('medium');
@@ -33,6 +33,7 @@ export function ReviewTools({ config, queue, activeId, disabled, select, onSize 
         </label>
         <h3>{labels.keyboard}</h3><p>{labels.instructions}</p><p>{labels.hints}</p>
         <a href={config.individualUrl}>{labels.individual}</a><a href={config.referenceUrl}>{labels.references}</a>
+        {translation === 'NIV' && <p className="heritage-niv-credit">{labels.copyright}</p>}
       </div>
     </details>
   </>;

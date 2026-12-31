@@ -23,8 +23,7 @@ export function PassageReview({ config, toolsHost, navigate }) {
   const mounted = useRef(false);
   const locked = useRef(false);
   const request = useRef(null);
-  const remaining = records?.filter(isDue).length || 0;
-  const total = records?.filter(record => isDue(record) || record.rating.quality).length || 0;
+  const hasDueVerses = records?.some(isDue);
 
   function newRequest() {
     request.current?.abort();
@@ -101,7 +100,7 @@ export function PassageReview({ config, toolsHost, navigate }) {
     if (locked.current || blocked) return;
     // An unfinished passage stays at the end of the queue when switching away.
     const others = queue.filter(item => item.id !== active?.id);
-    const updated = active && (records === null || remaining) ? [...others, active] : others;
+    const updated = active && (records === null || hasDueVerses) ? [...others, active] : others;
     setQueue(updated);
     if (passage) loadPassage(passage);
     else if (updated.length) loadPassage(updated[0]);
@@ -138,7 +137,7 @@ export function PassageReview({ config, toolsHost, navigate }) {
   });
   const translation = records?.[0]?.tl;
   const controls = <ReviewTools config={config} queue={queue} activeId={active?.id} disabled={busy || blocked || phase === 'finishing'}
-    select={select} onSize={setReadingSize} />;
+    translation={translation} select={select} onSize={setReadingSize} />;
   return <>
     {toolsHost ? createPortal(controls, toolsHost) : controls}
     <div className="white-box-bg"><div className="main-verse-review"><div className="passage-entry">
@@ -160,11 +159,10 @@ export function PassageReview({ config, toolsHost, navigate }) {
             {group.map(record => <Fragment key={record.id}><ReviewVerse record={record} due={isDue(record)} busy={busy || blocked} labels={labels} rate={rate} />{' '}</Fragment>)}
           </p>)}</>}
       </div>
-      {records && <div className="heritage-review-footer">
-        <span className="heritage-review-count">{remaining ? `${total - remaining} ${labels.of} ${total} ${labels.rated}` : labels.reviewed}</span>
-        <button ref={next} type="button" className="heritage-next-passage" hidden={remaining > 0} disabled={busy || blocked} onClick={() => select()}>{queue.some(item => item.id !== active?.id) ? labels.next + ' →' : labels.finish}</button>
+      {records && !hasDueVerses && <div className="heritage-review-footer">
+        <span>{labels.reviewed}</span>
+        <button ref={next} type="button" className="heritage-next-passage" disabled={busy || blocked} onClick={() => select()}>{queue.some(item => item.id !== active?.id) ? labels.next + ' →' : labels.finish}</button>
       </div>}
-      {translation === 'NIV' && <p className="heritage-niv-credit">{labels.copyright}</p>}
     </div></div></div>
   </>;
 }

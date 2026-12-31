@@ -9,7 +9,7 @@ const labels = { title: 'Passage review', passages: 'Passages', upcoming: 'Upcom
   light: 'Light', dark: 'Dark', lightAppearance: 'Use light appearance', darkAppearance: 'Use dark appearance',
   keyboard: 'Keyboard', instructions: 'Fill the blanks', hints: 'Arrow hints', individual: 'Individual verses', references: 'References',
   ratings: ['Forgot', 'Difficult', 'Fair', 'Good', 'Easy'], bible: 'Holy Bible', romans: 'Romans', psalms: 'The Psalms', niv: 'NIV 1984',
-  copyright: 'NIV copyright', yourRating: 'Your rating', of: 'of', rated: 'verses rated', reviewed: 'Passage reviewed.', next: 'Next passage',
+  copyright: 'NIV copyright', yourRating: 'Your rating', reviewed: 'Passage reviewed.', next: 'Next passage',
   loading: 'Loading', saving: 'Saving rating', finishing: 'Saving progress', loadError: 'Load failed', progressError: 'Progress failed',
   saveError: 'Save failed', conflict: 'Check current rating', stale: 'Attempt changed; reload', reload: 'Reload', retry: 'Retry' };
 const config = { labels, csrf: 'token', dueUrl: '/passages/due.json', saveProgressUrl: '/save_progress_report?user_id=1',
@@ -64,7 +64,9 @@ describe('React passage reader', () => {
     expect(document.querySelectorAll('.verse-rating')).toHaveLength(1);
     expect(document.querySelector('.full-text').textContent).toContain('<img src=x>');
     expect(document.querySelector('img')).toBeNull();
-    expect(document.querySelector('.heritage-review-count').textContent).toBe('0 of 1 verses rated');
+    expect(document.querySelector('.heritage-review-footer')).toBeNull();
+    expect(document.querySelector('#root').textContent).not.toContain(labels.copyright);
+    expect(document.querySelector('#tools .heritage-reading-panel').textContent).toContain(labels.copyright);
     expect(patches()).toHaveLength(0);
     expect(document.querySelector('#tools .heritage-passage-picker')).toBeNull();
     expect(document.querySelector('#tools .heritage-reading-settings summary').textContent).toBe(labels.settingsHelp);
@@ -92,11 +94,12 @@ describe('React passage reader', () => {
     await rate(4); await rate(4);
     expect(patches()).toHaveLength(1);
     expect(document.querySelector('.due-mv')).not.toBeNull();
-    expect(document.querySelector('.heritage-next-passage').hidden).toBe(true);
+    expect(document.querySelector('.heritage-next-passage')).toBeNull();
     expect(JSON.parse(patches()[0][1].body)).toEqual({ quality: 4, previous: null, day: '2026-12-04', attempt: 0 });
     expect(patches()[0][1].headers['X-CSRF-Token']).toBe('token');
     await act(async () => finish(response({ rating: rating(4) })));
     expect(document.querySelector('.due-mv')).toBeNull();
+    expect(document.querySelector('.heritage-review-footer').textContent).toContain(labels.reviewed);
     expect(document.activeElement).toBe(document.querySelector('.heritage-next-passage'));
     await act(async () => document.querySelector('.saved-grade').click());
     fetch.mockResolvedValueOnce(response({ rating: rating(3) })); await rate(3);
@@ -169,7 +172,8 @@ describe('React passage reader', () => {
     expect([...document.querySelectorAll('.passage-list li')].filter(item => !item.hidden).map(item => item.textContent)).toEqual(['Psalm 3:1']);
     await change('#passage-reading-size', 'large');
     expect(document.body.dataset.readingSize).toBe('large');
-    fetch.mockResolvedValueOnce(response([verse(3)])); await click('Psalm 3:1');
+    fetch.mockResolvedValueOnce(response([verse(3, { tl: 'KJV' })])); await click('Psalm 3:1');
+    expect(document.body.textContent).not.toContain(labels.copyright);
     expect(document.querySelector('#passage-reading-size').value).toBe('large');
   });
 

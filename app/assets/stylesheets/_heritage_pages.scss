@@ -81,7 +81,7 @@
 .mv-heritage {
   .heritage-resource, .heritage-related { max-width: 68rem; margin: 2rem auto; padding: 0 1.25rem; }
   .heritage-resource h1 { font: 3rem/1.15 var(--mv-display, Georgia, serif); margin-bottom: 1rem; }
-  .heritage-resource nav, nav.heritage-related, .heritage-related nav {
+  .heritage-resource nav, nav.heritage-related {
     display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-block: 1rem;
   }
   .heritage-resource nav a { padding: .6rem .9rem; border: 1px solid var(--mv-border); border-radius: .35rem; }

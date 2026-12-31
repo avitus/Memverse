@@ -83,7 +83,7 @@ and existing server actions.
 | Canvas design | Rails destination | Component / pinned revision |
 | --- | --- | --- |
 | Navy & copper · Landing | Signed-out `/` | 462396588447387648 / 488859400203800576 |
-| Signed-in home · Review cards | Signed-in `/` | 476447666843291648 / 488858658982207488 |
+| Signed-in home · Review cards | Signed-in `/` | 476447666843291648 / 489265850096947200 |
 | Dashboard · Heritage | `/users/:id` | 469887795507384320 / 488857060633620480 |
 | Profile · Heritage settings (Modern) | `/update_profile` | 469886147158487040 / 489102737338937344 |
 | Profile · Classic settings | `/update_profile` | 489188611485478912 / 489188611485478913 |
@@ -93,7 +93,7 @@ and existing server actions.
 | Add verses | `/add_verse` | 469904081952063488 / 488857833685786624 |
 | Practice · Heritage | `/drill_verse` | 488911549013041152 / 488911549013041153 |
 | Learn · Fading cues | `/learn` | 488760960325136384 / 488861849668952064 |
-| Passage review | `/review` | 462399451038912512 / 488858676896083968 |
+| Passage review | `/review` | 462399451038912512 / 489264979120365568 |
 | Sign in | `/users/sign_in` | 469907834654568448 / 488857588033785856 |
 | Create account | `/users/sign_up` | 469907844456681472 / 488857596019744768 |
 | Forgot password | `/users/password/new` | 469907849682780160 / 488857610695618560 |
@@ -150,9 +150,7 @@ Popular verses and individual verse pages show NIV for guests in every layout. S
 readers retain their translation choices.
 
 The signed-in Today page shows two review cards, with the copper action on the first
-card that has work due. A finished card shows only its zero count. “Practice references”
-appears under Other review modes only when no reference review is due. The cards
-stack on phones.
+card that has work due. A finished card shows only its zero count. The cards stack on phones.
 Below them, the current streak counts consecutive completed review days through today or
 yesterday. Collection progress is the number of memorized verses out of all verses in the
 account, including pending verses.
@@ -403,8 +401,10 @@ the existing placement algorithm and recalculate when the reader resizes.
 
 The reader uses the existing due-passage and authenticated verse endpoints, and
 PATCHes ratings with the original day, attempt, and previous-quality receipt.
-Only confirmed ratings advance focus and update the remaining count. Duplicate
-submissions are locked; retrying uses the same receipt. Same-attempt conflicts
+Only confirmed ratings advance focus. The NIV source notice appears in Settings
+and help. The footer appears only after the last due verse is rated, with
+“Passage reviewed.” and the next action. Duplicate submissions are locked.
+Retries use the same receipt. Same-attempt conflicts
 reconcile to the server's rating, while superseded attempts require a reload.
 Completed passages leave the queue; unfinished passages move to its end when the
 reader switches passages. Progress is saved before navigating to `/progress`,

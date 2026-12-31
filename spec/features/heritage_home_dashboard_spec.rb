@@ -21,7 +21,7 @@ RSpec.describe 'Heritage React Home Dashboard', type: :feature, js: true do
     expect(page).to have_css('a.review-card[aria-label="Review passages, 1 verse due today"][href="/review"]')
     expect(page).to have_css('a.review-card[aria-label="Review 1 reference due today"][href="/test_ref"]')
     expect(find('.first-due')['href']).to end_with(passage_review_path)
-    expect(page).to have_no_css('.heritage-related a[href="/test_ref"]', visible: :all)
+    expect(page).to have_no_css('summary', text: 'Other review modes', visible: :all)
     expect(all('.practice-summary dd').map(&:text)).to eq(['1 day', '1 of 1'])
     expect(find('progress')['value']).to eq('1')
     expect(find('progress')['max']).to eq('1')
@@ -42,7 +42,7 @@ RSpec.describe 'Heritage React Home Dashboard', type: :feature, js: true do
     visit root_path
     expect(page).to have_css('section.review-card', count: 2)
     expect(page).to have_no_text('Review complete')
-    expect(page).to have_css('.heritage-related a[href="/test_ref"]', text: 'Practice references', visible: :all)
+    expect(page).to have_no_link('Practice references', visible: :all)
     expect(page).to have_no_css('.heritage-review-home a, .first-due')
   ensure
     browser&.execute_cdp('Emulation.clearDeviceMetricsOverride')
@@ -53,7 +53,7 @@ RSpec.describe 'Heritage React Home Dashboard', type: :feature, js: true do
     visit root_path
     expect(page).to have_css('section.review-card', count: 2)
     expect(page).to have_no_text('Review complete')
-    expect(page).to have_css('.heritage-related a[href="/test_ref"]', text: 'Practice references', visible: :all)
+    expect(page).to have_no_css('summary', text: 'Other review modes', visible: :all)
     expect(all('.practice-summary dd').map(&:text)).to eq(['0 days', '0 of 0'])
     expect(page).to have_no_css('.heritage-review-home a, .heritage-review-home progress')
   end
