@@ -177,8 +177,6 @@ sealed partial class ReviewVersesViewModel
     public bool CanRate => voiceRatingEnabled || !voice.Active && CorrectVerse is not null;
     public bool VoiceRatingsLocked => voice.Active && !voiceRatingEnabled;
     public bool UsesLearningPrompt => learningPrompt is not null;
-    private (int NextIndex, string? Mistake)? PromptSpeech =>
-        voice.Active || voiceRatingEnabled ? voice.GetProgress(CurrentVerse) : null;
     private bool IsLastVerse => VerseIndex == CurrentSection.Count - 1;
     private bool AllVersesRated => ratings.Count == CurrentSection.Count;
     private bool HasStartedCurrentVerse => learningPrompt?.HasProgress ??
@@ -203,17 +201,21 @@ sealed partial class ReviewVersesViewModel
     }
     public string PassageReference =>
         CurrentSection[0].Reference + (CurrentSection.Count > 1 ? $"-{CurrentSection[^1].VerseNumber}" : "");
-    public IReadOnlyList<ReviewWord> FeedbackWords
+    public (IReadOnlyList<ReviewWord> Words, int NextIndex) CurrentFeedback
     {
         get
         {
             if (learningPrompt is { } prompt)
-                return prompt.GetFeedback(PromptSpeech);
+                return prompt.GetFeedback(voice.Active || voiceRatingEnabled ? voice.GetProgress(CurrentVerse) : null);
 
-            return Feedback.ClassifyText(InputText, CurrentVerse.Text!).Words
-                .Select<Word, ReviewWord>(word => word).ToArray();
+            return (GetSpokenWords(CurrentVerse) ?? Feedback.ClassifyText(InputText, CurrentVerse.Text!).Words
+                .Select<Word, ReviewWord>(word => word).ToArray(), 0);
         }
     }
+
+    public IReadOnlyList<ReviewWord>? GetSpokenWords(Memverse verse) =>
+        GetVoiceFeedback(verse)?.Select<Word, ReviewWord>(word => word.Kind == MatchKind.Error
+            ? new ReviewWord.SpokenMistake(word.Text) : word).ToArray();
 
     public Memverse? PreviousVerse => allVerses.GetPreviousVerse(CurrentVerse);
 
@@ -372,8 +374,9 @@ readonly struct Word
     }
 }
 
-union ReviewWord(Word, ReviewWord.Cue, ReviewWord.Blank)
+union ReviewWord(Word, ReviewWord.Cue, ReviewWord.Blank, ReviewWord.SpokenMistake)
 {
-    public sealed record Cue(string Text, bool Muted);
+    public sealed record Cue(string Text);
     public sealed record Blank(string Text, string? Mistake = null);
+    public sealed record SpokenMistake(string Text);
 }

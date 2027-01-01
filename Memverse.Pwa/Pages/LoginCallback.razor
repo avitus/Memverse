@@ -53,14 +53,7 @@
         try
         {
             await Authentication.CompleteSignInAsync(Code, StateValue);
-            var destination = UserSetupPipeline.GetNextStep(
-                State.User,
-                State.AccessToken,
-                State.RefreshToken,
-                State.Verses);
-            Navigation.NavigateTo(
-                UserSetup.GetLandingRoute(destination),
-                replace: true);
+            Navigation.NavigateTo(UserSetup.GetRequiredRoute(State) ?? "", replace: true);
         }
         catch (Exception exception) when (
             exception is HttpRequestException or JsonException or

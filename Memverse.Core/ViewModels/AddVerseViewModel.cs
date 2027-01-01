@@ -1,206 +1,85 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using System.Text.Json;
 using MemverseApp.Core.Data;
-using MemverseApp.Core.Services;
 
 namespace MemverseApp.Core.ViewModels;
 
-class AddVerseViewModel
+class AddVerseViewModel(string translation, IEnumerable<Memverse> existingVerses, IOnlineOperations online)
 {
-    private readonly IOnlineOperations? apiClient;
-    private readonly IOfflineOperations? database;
-    private readonly ITelemetryService? telemetry;
-    private IReadOnlyList<Memverse> existing = new List<Memverse>();
-    private Book? selectedBook;
-    private int? selectedChapter;
-    private IList<object>? selectedVerses;
-    private AddVerseStage stage;
+    private readonly List<Memverse> existing = existingVerses.ToList();
 
-    public AddVerseViewModel()
-    {
-        this.stage = AddVerseStage.ChooseBook;
-    }
-
-    public AddVerseViewModel(
-        IOnlineOperations apiClient,
-        IOfflineOperations? database,
-        object? eventAggregator,
-        ITelemetryService? telemetry)
-    {
-        this.apiClient = apiClient;
-        this.database = database;
-        this.telemetry = telemetry;
-        this.stage = AddVerseStage.ChooseBook;
-        _ = apiClient.FlushBackgroundTasksAsync();
-    }
-
-    public void ChooseBook() { this.Stage = AddVerseStage.ChooseBook; }
-    public void ChooseChapter() { this.Stage = AddVerseStage.ChooseChapter; }
-    public bool CanChooseChapter { get { return this.SelectedBook != null; } }
-    public bool CanAddSelectedVerses
-    {
-        get
-        {
-            return this.selectedVerses != null && this.selectedVerses.Any() ||
-                this.SelectedIds.Any();
-        }
-    }
-
-    public IList<Book> Books { get { return Bible.Books; } }
-    public IEnumerable<int>? Chapters { get; private set; }
+    public AddVerseStage Stage { get; private set; } = AddVerseStage.ChooseBook;
+    public IReadOnlyList<Book> Books => Bible.Books;
+    public Book? SelectedBook { get; private set; }
+    public int? SelectedChapter { get; private set; }
+    public IEnumerable<int> Chapters => Enumerable.Range(1, SelectedBook!.ChapterEndings.Length);
     public List<Verse>? Verses { get; private set; }
-
-    public Book? SelectedBook
-    {
-        get { return selectedBook; }
-        set
-        {
-            this.selectedBook = value;
-            if (value != null) this.Stage = AddVerseStage.ChooseChapter;
-        }
-    }
-
-    public int? SelectedChapter
-    {
-        get { return selectedChapter; }
-        set
-        {
-            this.selectedChapter = value;
-            if (value != null) this.Stage = AddVerseStage.ChooseVerses;
-        }
-    }
-
-    public IList<object>? SelectedVerses
-    {
-        get { return this.selectedVerses; }
-        set { this.selectedVerses = value; }
-    }
-
-    public bool SelectAllEnabled { get; private set; }
-    public bool AddVersesInProgress { get; private set; }
-    public bool ShowProgress { get; private set; }
+    public bool CanChooseChapter => SelectedBook is not null;
+    public bool CanAddSelectedVerses => SelectedIds.Count > 0;
+    public bool SelectAllEnabled => Verses?.Count > 0;
     public bool HasMissingVerses { get; private set; }
-    public bool ShowMissingVersesWarning { get; private set; }
 
-    public AddVerseStage Stage
+    public void ChooseBook()
     {
-        get { return stage; }
-        set
-        {
-            switch (value)
-            {
-            case AddVerseStage.ChooseBook:
-                this.selectedBook = null;
-                this.selectedChapter = null;
-                this.SelectedVerses = null;
-                this.Chapters = null;
-                this.SelectAllEnabled = false;
-                this.HasMissingVerses = false;
-                this.ShowMissingVersesWarning = false;
-                this.Verses = null;
-                break;
-            case AddVerseStage.ChooseChapter:
-                this.Verses = null;
-                this.SelectedVerses = null;
-                this.SelectAllEnabled = false;
-                this.HasMissingVerses = false;
-                this.ShowMissingVersesWarning = false;
-                this.Chapters = Enumerable.Range(1, this.SelectedBook!.ChapterEndings.Length);
-                if (this.selectedBook!.ChapterEndings.Length == 1)
-                {
-                    this.selectedChapter = 1;
-                    this.Stage = AddVerseStage.ChooseVerses;
-                    return;
-                }
-                else
-                {
-                    this.selectedChapter = null;
-                }
-                break;
-            case AddVerseStage.ChooseVerses:
-                if (apiClient != null)
-                    LoadVersesAsync();
-                break;
-            }
-
-            this.stage = value;
-        }
+        SelectedBook = null;
+        SelectedChapter = null;
+        ClearChapter();
+        Stage = AddVerseStage.ChooseBook;
     }
 
-    private async void LoadVersesAsync()
+    public Task SelectBookAsync(Book book)
     {
-        this.ShowProgress = true;
-        this.Verses = new List<Verse>();
-        for (int i = 1; i <= this.SelectedBook!.ChapterEndings[this.SelectedChapter!.Value - 1]; i++)
-        {
-            try
-            {
-                this.Verses!.Add(await apiClient!.GetVerseAsync(
-                    this.SelectedBook!.Id, this.SelectedChapter!.Value, i));
-            }
-            catch (MemverseException)
-            {
-                this.HasMissingVerses = true;
-            }
-        }
-        this.ShowMissingVersesWarning = !this.Verses!.Any();
-        this.SelectAllEnabled = true;
-        this.ShowProgress = false;
+        SelectedBook = book;
+        if (book.ChapterEndings.Length == 1)
+            return SelectChapterAsync(1);
+        ChooseChapter();
+        return Task.CompletedTask;
     }
 
-    public HashSet<long> SelectedIds { get; } = new HashSet<long>();
-    public string? Translation { get; set; } = "NIV";
-    public bool Busy { get; private set; }
-    public string? Error { get; private set; }
-    public bool AllSelected
+    public void ChooseChapter()
     {
-        get
-        {
-            var available = (Verses ?? new List<Verse>())
-                .Where(verse => !Exists(verse)).ToList();
-            return available.Count > 0 &&
-                available.All(verse => SelectedIds.Contains(verse.Id));
-        }
+        if (SelectedBook!.ChapterEndings.Length == 1)
+            return;
+        ClearChapter();
+        SelectedChapter = null;
+        Stage = AddVerseStage.ChooseChapter;
     }
 
-    public void Initialize(User? user, IEnumerable<Memverse> existingVerses)
+    public async Task SelectChapterAsync(int chapter)
     {
-        Translation = user == null ? "NIV" : user.Translation;
-        existing = existingVerses.ToList();
-    }
-
-    public void BeginLoading()
-    {
+        var book = SelectedBook!;
+        SelectedChapter = chapter;
+        Stage = AddVerseStage.ChooseVerses;
         Busy = true;
         Error = null;
-        Verses = new List<Verse>();
+        ClearChapter();
+        try
+        {
+            Verses = (await online.GetChapterAsync(translation, book.Name, chapter)).ToList();
+            HasMissingVerses = Verses.Count < book.ChapterEndings[chapter - 1];
+            if (Verses.Count == 0)
+                Error = "No verses were returned for this chapter and translation.";
+        }
+        catch (Exception exception) when (
+            exception is HttpRequestException or JsonException or InvalidOperationException)
+        {
+            Error = $"The chapter could not be loaded. Adding passages requires an online connection. {exception.Message}";
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private void ClearChapter()
+    {
+        Verses = null;
         SelectedIds.Clear();
-        SelectAllEnabled = false;
         HasMissingVerses = false;
-        ShowMissingVersesWarning = false;
     }
 
-    public void SetChapter(IEnumerable<Verse> verses)
-    {
-        Verses = verses.ToList();
-        SelectAllEnabled = Verses.Count > 0;
-        HasMissingVerses =
-            SelectedBook != null &&
-            SelectedChapter.HasValue &&
-            Verses.Count < SelectedBook.ChapterEndings[SelectedChapter.Value - 1];
-        ShowMissingVersesWarning = Verses.Count == 0;
-        Busy = false;
-        if (Verses.Count == 0)
-            Error = "No verses were returned for this chapter and translation.";
-    }
-
-    public void SetError(string error)
-    {
-        Error = error;
-        Busy = false;
-    }
+    public HashSet<long> SelectedIds { get; } = [];
+    public bool Busy { get; private set; }
+    public string? Error { get; private set; }
 
     public bool Exists(Verse verse)
     {
@@ -218,36 +97,54 @@ class AddVerseViewModel
             SelectedIds.Remove(id);
     }
 
-    public void ToggleAll(bool selected)
+    public void SelectAll()
     {
         SelectedIds.Clear();
-        if (!selected)
-            return;
-
-        foreach (var verse in Verses!.Where(verse => !Exists(verse)))
-            SelectedIds.Add(verse.Id);
+        SelectedIds.UnionWith(Verses!.Where(verse => !Exists(verse)).Select(verse => verse.Id));
     }
 
-    public IReadOnlyList<Verse> BeginAdding()
+    public async Task<bool> AddSelectedAsync()
     {
+        if (Busy)
+            return false;
+
+        var bookName = SelectedBook!.Name;
+        var selected = Verses!.Where(verse => SelectedIds.Contains(verse.Id)).ToList();
         Busy = true;
         Error = null;
-        return Verses!.Where(verse => SelectedIds.Contains(verse.Id)).ToList();
+        var failures = new List<string>();
+        try
+        {
+            foreach (var verse in selected)
+            {
+                if (await AddVerseAsync(verse, bookName) is { } failure)
+                    failures.Add(failure);
+            }
+            if (failures.Count == 0)
+                return true;
+
+            Error = "Some verses were not added: " + string.Join("; ", failures);
+            return false;
+        }
+        finally
+        {
+            Busy = false;
+        }
     }
 
-    public void Added(Verse verse, Memverse added)
+    private async Task<string?> AddVerseAsync(Verse verse, string bookName)
     {
-        SelectedIds.Remove(verse.Id);
-        existing = existing.Append(added).ToList();
-    }
-
-    public void CompleteAdding(IEnumerable<string> failures)
-    {
-        var errors = failures.ToList();
-        Error = errors.Count == 0
-            ? null
-            : "Some verses were not added: " + string.Join("; ", errors);
-        Busy = false;
+        try
+        {
+            existing.Add(await online.AddMemverseAsync(verse));
+            SelectedIds.Remove(verse.Id);
+            return null;
+        }
+        catch (Exception exception) when (
+            exception is HttpRequestException or JsonException or InvalidOperationException)
+        {
+            return $"{bookName} {verse.Chapter}:{verse.VerseNumber}: {exception.Message}";
+        }
     }
 }
 

@@ -59,7 +59,7 @@ sealed class LearningReviewPrompt
         return start;
     }
 
-    public IReadOnlyList<ReviewWord> GetFeedback((int NextIndex, string? Mistake)? spoken)
+    public (IReadOnlyList<ReviewWord> Words, int NextIndex) GetFeedback((int NextIndex, string? Mistake)? spoken)
     {
         var (next, error) = spoken ?? (nextBlank, wrongInitial?.ToString());
 
@@ -69,11 +69,11 @@ sealed class LearningReviewPrompt
             var word = words[index];
             result[index] = word.IsBlank switch
             {
-                false => new ReviewWord.Cue(word.Text, Muted: index >= next),
+                false => new ReviewWord.Cue(word.Text),
                 true when index < next => new Word(word.Text, MatchKind.Correct),
                 _ => new ReviewWord.Blank(word.Text, index == next ? error : null)
             };
         }
-        return result;
+        return (result, next);
     }
 }

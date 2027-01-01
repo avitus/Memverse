@@ -10,13 +10,13 @@
 
 <div class="card add-card">
     <div class="add-toolbar">
-        <button class="add-step @(model.SelectedBook is null ? "" : "selected")" @onclick="model.ChooseBook">
+        <button class="add-step @(model.SelectedBook is null ? "" : "selected")" @onclick="model.ChooseBook" disabled="@model.Busy">
             @(model.SelectedBook?.Abbreviation ?? "Book")
         </button>
-        <button class="add-step @(model.SelectedChapter is null ? "" : "selected")" @onclick="model.ChooseChapter" disabled="@(!model.CanChooseChapter)">
+        <button class="add-step @(model.SelectedChapter is null ? "" : "selected")" @onclick="model.ChooseChapter" disabled="@(!model.CanChooseChapter || model.Busy)">
             @(model.SelectedChapter?.ToString() ?? "Chap")
         </button>
-        <button class="add-action" @onclick="SelectAll" disabled="@(!model.SelectAllEnabled || model.Busy)">
+        <button class="add-action" @onclick="model.SelectAll" disabled="@(!model.SelectAllEnabled || model.Busy)">
             Select All
         </button>
         <button class="add-action add-primary" @onclick="AddSelected" disabled="@(!model.CanAddSelectedVerses || model.Busy)">
@@ -28,9 +28,9 @@
     {
         <div class="add-progress" role="status">Loading...</div>
     }
-    @if (!string.IsNullOrWhiteSpace(model.Error))
+    @if (model.Error is { } error)
     {
-        <p class="error" role="alert">@model.Error</p>
+        <p class="error" role="alert">@error</p>
     }
 
     @if (model.Stage == AddVerseStage.ChooseBook)
@@ -39,7 +39,7 @@
         <div class="add-choice-grid" aria-label="Choose a book">
             @foreach (var book in model.Books)
             {
-                <button class="add-choice" title="@book.Name" @onclick="() => SelectBook(book)">
+                <button class="add-choice" title="@book.Name" @onclick="() => model.SelectBookAsync(book)">
                     @book.Abbreviation
                 </button>
             }
@@ -49,9 +49,9 @@
     {
         <h2 class="add-prompt">Choose a chapter</h2>
         <div class="add-choice-grid" aria-label="Choose a chapter">
-            @foreach (var chapter in model.Chapters!)
+            @foreach (var chapter in model.Chapters)
             {
-                <button class="add-choice" @onclick="() => SelectChapter(chapter)">
+                <button class="add-choice" @onclick="() => model.SelectChapterAsync(chapter)">
                     @chapter
                 </button>
             }
@@ -73,10 +73,6 @@
             }
         </div>
     }
-    else if (!model.Busy && model.ShowMissingVersesWarning)
-    {
-        <p class="empty">No results found.</p>
-    }
 
     @if (model.HasMissingVerses)
     {
@@ -88,78 +84,17 @@
 </div>
 
 @code {
-    private readonly AddVerseViewModel model = new();
+    private AddVerseViewModel model = null!;
 
     protected override void OnInitialized() =>
-        model.Initialize(State.User, State.Verses);
-
-    private async Task SelectBook(Book book)
-    {
-        model.SelectedBook = book;
-        if (model.Stage == AddVerseStage.ChooseVerses)
-            await LoadChapter();
-    }
-
-    private async Task SelectChapter(int chapter)
-    {
-        model.SelectedChapter = chapter;
-        await LoadChapter();
-    }
-
-    private async Task LoadChapter()
-    {
-        if (State.AccessToken is null || model.SelectedBook is null ||
-            model.SelectedChapter is null)
-        {
-            model.SetError("Sign in before adding passages.");
-            return;
-        }
-
-        model.BeginLoading();
-        try
-        {
-            model.SetChapter(await Online.GetChapterAsync(
-                model.Translation!,
-                model.SelectedBook.Name,
-                model.SelectedChapter.Value));
-        }
-        catch (Exception exception) when (
-            exception is HttpRequestException or JsonException or InvalidOperationException)
-        {
-            model.SetError(
-                $"The chapter could not be loaded. Adding passages requires an online connection. {exception.Message}");
-        }
-    }
+        model = new(State.User!.Translation!, State.Verses, Online);
 
     private void Toggle(long id, ChangeEventArgs args) =>
         model.Toggle(id, args.Value is true);
 
-    private void SelectAll() => model.ToggleAll(true);
-
     private async Task AddSelected()
     {
-        if (State.AccessToken is null)
-            return;
-
-        var selected = model.BeginAdding();
-        var failures = new List<string>();
-        foreach (var verse in selected)
-        {
-            try
-            {
-                var added = await Online.AddMemverseAsync(verse);
-                model.Added(verse, added);
-            }
-            catch (Exception exception) when (
-                exception is HttpRequestException or JsonException or InvalidOperationException)
-            {
-                failures.Add(
-                    $"{model.SelectedBook!.Name} {verse.Chapter}:{verse.VerseNumber}: {exception.Message}");
-            }
-        }
-
-        model.CompleteAdding(failures);
-        if (model.Error is null)
+        if (await model.AddSelectedAsync())
             Navigation.NavigateTo("passages");
     }
 }

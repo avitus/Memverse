@@ -5,7 +5,7 @@
 @inject IOnlineOperations Online
 @inject NavigationManager Navigation
 
-@if (!initialized)
+@if (!showPage)
 {
     <div class="page-loading" role="status">Loading Memverse...</div>
 }
@@ -32,12 +32,12 @@ else
 }
 
 @code {
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnParametersSetAsync()
     {
         await State.LoadAsync();
-        var destination = UserSetupPipeline.GetNextStep(
-            State.User, State.AccessToken, State.RefreshToken, State.Verses);
-        var requiredRoute = UserSetup.GetRequiredRoute(destination);
+        var firstNavigation = !initialized;
+        initialized = true;
+        var requiredRoute = UserSetup.GetRequiredRoute(State);
         var currentRoute = Navigation.ToBaseRelativePath(Navigation.Uri)
             .Split('?', '#')[0]
             .Trim('/');
@@ -45,15 +45,20 @@ else
             currentRoute,
             "authentication/login-callback",
             StringComparison.OrdinalIgnoreCase);
+        showPage = true;
         if (!isLoginCallback && requiredRoute is not null &&
+            (firstNavigation || requiredRoute != "add") &&
             !string.Equals(currentRoute, requiredRoute, StringComparison.OrdinalIgnoreCase))
         {
+            showPage = false;
             Navigation.NavigateTo(requiredRoute, replace: true);
         }
 
-        initialized = true;
+        if (!firstNavigation)
+            return;
+
         StateHasChanged();
-        if (State.IsSignedIn && !string.IsNullOrWhiteSpace(State.AccessToken))
+        if (State.IsSignedIn)
         {
             try
             {
@@ -70,6 +75,7 @@ else
     }
 
     private bool initialized;
+    private bool showPage;
     private string? syncMessage;
     [CascadingParameter] private RouteData? CurrentRoute { get; set; }
     private bool IsReviewPage => CurrentRoute?.PageType == typeof(MemverseApp.Pwa.Pages.Review);

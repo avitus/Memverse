@@ -23,8 +23,6 @@ interface IOnlineOperations
         string redirectUri);
     Task FlushBackgroundTasksAsync();
     Task<Memverse> AddMemverseAsync(Verse verse);
-    Task<Verse> GetVerseAsync(long id);
-    Task<Verse> GetVerseAsync(int book, int chapter, int verse);
     Task<IReadOnlyList<Verse>> GetChapterAsync(
         string translation,
         string book,

@@ -235,11 +235,11 @@ public class ReviewVerseViewModelTests
 
         model.UpdateInput(input);
 
-        model.FeedbackWords.Should().ContainSingle().Which.Value
+        model.CurrentFeedback.Words.Should().ContainSingle().Which.Value
             .Should().BeOfType<Word>().Which.Kind.ToString().Should().Be(expectedKind);
         model.IsCorrect.Should().BeFalse();
         model.UpdateInput("");
-        model.FeedbackWords.Should().BeEmpty();
+        model.CurrentFeedback.Words.Should().BeEmpty();
     }
 
     [Theory]
@@ -258,7 +258,7 @@ public class ReviewVerseViewModelTests
 
         model.UpdateInput(input);
 
-        model.FeedbackWords.Count(word => word is Word { Kind: MatchKind.Correct })
+        model.CurrentFeedback.Words.Count(word => word is Word { Kind: MatchKind.Correct })
             .Should().Be(correctCount);
         model.IsCorrect.Should().Be(correctCount == 3);
     }
@@ -275,7 +275,7 @@ public class ReviewVerseViewModelTests
 
         model.UseHint();
         model.InputText.Should().Be("The");
-        model.FeedbackWords.Should().ContainSingle().Which.Value
+        model.CurrentFeedback.Words.Should().ContainSingle().Which.Value
             .Should().BeOfType<Word>().Which.Kind.Should().Be(MatchKind.Correct);
 
         model.UpdateInput("tx");

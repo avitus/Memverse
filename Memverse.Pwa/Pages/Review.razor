@@ -26,18 +26,40 @@
         }
     </span>;
 
-    RenderFragment<IReadOnlyList<Word>> voiceWords = words => @<span class="review-voice-words">
-        @foreach (var word in words)
+    RenderFragment<(IReadOnlyList<ReviewWord> Words, int NextIndex)> reviewWords = feedback => @<span class="review-words">
+        @for (var index = 0; index < feedback.Words.Count; index++)
         {
-            if (word.Kind == MatchKind.Error)
+            switch (feedback.Words[index])
             {
-                <del class="review-word-error">@word.Text.Trim()</del>
+                case ReviewWord.Cue cue:
+                    <span class="@(index >= feedback.NextIndex ? "review-word-muted" : null)">@cue.Text</span>
+                    break;
+                case Word { Kind: MatchKind.Correct } match:
+                    <span class="review-word-correct">@match.Text.Trim()</span>@(" ")
+                    break;
+                case ReviewWord.SpokenMistake spoken:
+                    <del class="review-word-error">@spoken.Text.Trim()</del>@(" ")
+                    break;
+                case Word match:
+                    <span class="review-word-slot review-word-error">
+                        <span class="review-word-measure" aria-hidden="true">@match.Text</span>
+                        <span class="review-word-value">...</span>
+                    </span>
+                    break;
+                case ReviewWord.Blank blank:
+                    var label = blank.Mistake is { } guess ? $"Incorrect guess: {guess}" : "Blank word";
+                    <span class="review-word-slot review-word-blank @(blank.Mistake is not null ? "review-word-retry" : null)"
+                          role="img" aria-label="@label">
+                        <span class="review-word-measure" aria-hidden="true">@blank.Text</span>
+                        <span class="review-word-value">
+                            @if (blank.Mistake is { } mistake)
+                            {
+                                <del class="review-word-error">@mistake</del>
+                            }
+                        </span>
+                    </span>
+                    break;
             }
-            else
-            {
-                <span class="review-word-correct">@word.Text.Trim()</span>
-            }
-            @(" ")
         }
     </span>;
 
@@ -56,7 +78,7 @@
                 @foreach (var verse in model.CurrentSection.Take(model.VerseIndex))
                 {
                     <p @key="verse.Id">
-                        <sup>@verse.VerseNumber</sup> @if (model.GetRating(verse) is null && model.GetVoiceFeedback(verse) is { } spoken) { @voiceWords(spoken) } else { @verse.Text }
+                        <sup>@verse.VerseNumber</sup> @if (model.GetRating(verse) is null && model.GetSpokenWords(verse) is { } spoken) { @reviewWords((spoken, 0)) } else { @verse.Text }
                         @if (showRatings)
                         {
                             @ratingChips(verse)
@@ -68,46 +90,14 @@
 
         <div class="review-live-text" aria-live="polite">
             <sup>@model.CurrentVerse.VerseNumber</sup>
-            @if (!model.UsesLearningPrompt && model.GetVoiceFeedback(model.CurrentVerse) is { } currentSpoken)
+            @{ var feedback = model.CurrentFeedback; }
+            @if (feedback.Words.Count == 0)
             {
-                @voiceWords(currentSpoken)
+                <span class="review-waiting">@(voiceState is null ? "Waiting for you to begin typing..." : "Listening...")</span>
             }
             else
             {
-                var feedbackWords = model.FeedbackWords;
-                if (feedbackWords.Count == 0)
-                {
-                    <span class="review-waiting">@(voiceState is null ? "Waiting for you to begin typing..." : "Listening...")</span>
-                }
-                foreach (var word in feedbackWords)
-                {
-                    switch (word)
-                    {
-                        case ReviewWord.Cue cue:
-                            <span class="@(cue.Muted ? "review-word-muted" : null)">@cue.Text</span>
-                            break;
-                        case Word match:
-                            var correct = match.Kind == MatchKind.Correct;
-                            <span class="review-word-slot @(correct ? "review-word-correct" : "review-word-error")">
-                                <span class="review-word-measure" aria-hidden="true">@match.Text</span>
-                                <span class="review-word-value">@(correct ? match.Text : "...")</span>
-                            </span>
-                            break;
-                        case ReviewWord.Blank blank:
-                            var blankLabel = blank.Mistake is { } guess ? $"Incorrect guess: {guess}" : "Blank word";
-                            <span class="review-word-slot review-word-blank @(blank.Mistake is not null ? "review-word-retry" : null)"
-                                  role="img" aria-label="@blankLabel">
-                                <span class="review-word-measure" aria-hidden="true">@blank.Text</span>
-                                <span class="review-word-value">
-                                    @if (blank.Mistake is { } mistake)
-                                    {
-                                        <del class="review-word-error">@mistake</del>
-                                    }
-                                </span>
-                            </span>
-                            break;
-                    }
-                }
+                @reviewWords(feedback)
             }
             @if (showRatings && (model.IsCorrect || voiceOnLastVerse || model.GetRating(model.CurrentVerse) is not null))
             {

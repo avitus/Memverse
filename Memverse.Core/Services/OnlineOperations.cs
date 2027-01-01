@@ -36,12 +36,6 @@ sealed class OnlineOperations(
         return added;
     }
 
-    public Task<Verse> GetVerseAsync(long id) =>
-        client.GetVerseAsync(id);
-
-    public Task<Verse> GetVerseAsync(int book, int chapter, int verse) =>
-        client.GetVerseAsync(book, chapter, verse);
-
     public Task<IReadOnlyList<Verse>> GetChapterAsync(
         string translation,
         string book,

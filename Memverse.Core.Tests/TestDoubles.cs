@@ -1,5 +1,4 @@
 using MemverseApp.Core.Data;
-using MemverseApp.Core.ViewModels;
 
 namespace MemverseApp.Core.Tests;
 
@@ -80,37 +79,4 @@ sealed class MemoryDatabaseStore
     public List<Memverse> Memverses { get; set; } = [];
     public List<ApiRequest> Mutations { get; } = [];
     public int NextMutationId { get; set; } = 1;
-}
-
-sealed class MemoryOfflineOperations : IOfflineOperations
-{
-    private readonly List<Memverse> memverses = [];
-    private User? user;
-
-    public void CreateUser(User value) => user = value;
-    public void AddMemverse(Memverse verse) => memverses.Add(verse);
-    public IReadOnlyList<Memverse> GetMemverses() => memverses;
-    public User? GetUser() => user;
-    public Task DeleteMemverseAsync(Memverse verse)
-    {
-        memverses.Remove(verse);
-        return Task.CompletedTask;
-    }
-    public void QueueReviewChanges(IReadOnlyList<VerseReviewChange> changes)
-    {
-        foreach (var change in changes)
-            if (change.Rating is { } rating)
-                RatingClient.RateVerse(change.Verse, rating);
-    }
-    public Task ToggleStatusAsync(Memverse verse)
-    {
-        verse.ToggleStatus();
-        return Task.CompletedTask;
-    }
-    public Task UpdateUserAsync(User value)
-    {
-        user = value;
-        return Task.CompletedTask;
-    }
-    public Task AdjustWorkLoadAsync() => Task.CompletedTask;
 }
