@@ -31,7 +31,7 @@
             if ((await memverseDb.get("settings", lastDay))?.value === today) return;
             const verses = await memverseDb.getAll("memverses");
             if (!verses.some(verse => verse.status !== "Pending" && verse.dueDate?.slice(0, 10) <= today)) return;
-            await self.registration.showNotification("Time to review", { body: "You have verses due for review.", tag, ...androidIcon });
+            await self.registration.showNotification("Time to review", { tag, ...androidIcon });
             await memverseDb.put("settings", { key: lastDay, value: today });
         }));
     });
